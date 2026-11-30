@@ -2,7 +2,6 @@ import { createClient } from '@supabase/supabase-js';
 
 const supabaseUrl = process.env.VITE_SUPABASE_URL || '';
 const supabaseAnonKey = process.env.VITE_SUPABASE_ANON_KEY || '';
-const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 
 const json = (res: any, status: number, body: Record<string, unknown>) => {
   res.statusCode = status;
@@ -41,7 +40,7 @@ export default async function handler(req: any, res: any) {
     return json(res, 405, { ok: false, error: 'Method not allowed' });
   }
 
-  if (!supabaseUrl || !supabaseAnonKey || !supabaseServiceRoleKey) {
+  if (!supabaseUrl || !supabaseAnonKey) {
     return json(res, 500, {
       ok: false,
       error: 'Supabase server configuration is incomplete',
@@ -54,10 +53,9 @@ export default async function handler(req: any, res: any) {
     return json(res, 401, { ok: false, error: 'Missing access token' });
   }
 
-  const authClient = createClient(supabaseUrl, supabaseAnonKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const adminClient = createClient(supabaseUrl, supabaseServiceRoleKey, {
+  // Use the verified caller's JWT for every database request so RLS enforces ownership.
+  const userClient = createClient(supabaseUrl, supabaseAnonKey, {
+    global: { headers: { Authorization: `Bearer ${token}` } },
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
@@ -70,7 +68,7 @@ export default async function handler(req: any, res: any) {
   const {
     data: { user },
     error: authError,
-  } = await authClient.auth.getUser(token);
+  } = await userClient.auth.getUser(token);
 
   if (authError || !user) {
     return json(res, 401, {
@@ -142,18 +140,18 @@ export default async function handler(req: any, res: any) {
     let persistedClubs: any[] = dedupedClubs;
     let supportsExtendedClubColumns = true;
 
-    const profileResult = await adminClient.from('profiles').upsert(sanitizedProfilePayload);
+    const profileResult = await userClient.from('profiles').upsert(sanitizedProfilePayload);
     if (profileResult.error) {
       throw new Error(`profiles save: ${profileResult.error.message}`);
     }
 
     let insertedCount = 0;
     if (dedupedClubs.length > 0) {
-      let insertResult = await adminClient.from('clubs').upsert(dedupedClubs, { onConflict: 'id' });
+      let insertResult = await userClient.from('clubs').upsert(dedupedClubs, { onConflict: 'id' });
       if (insertResult.error && isUndefinedColumnError(insertResult.error)) {
         supportsExtendedClubColumns = false;
         persistedClubs = dedupedBaseClubs;
-        insertResult = await adminClient.from('clubs').upsert(dedupedBaseClubs, { onConflict: 'id' });
+        insertResult = await userClient.from('clubs').upsert(dedupedBaseClubs, { onConflict: 'id' });
       }
       if (insertResult.error) {
         throw new Error(`clubs upsert: ${insertResult.error.message}`);
@@ -162,7 +160,7 @@ export default async function handler(req: any, res: any) {
     }
 
     const persistedIds = persistedClubs.map((club) => club.id).filter(Boolean);
-    const deleteQuery = adminClient.from('clubs').delete().eq('user_id', user.id);
+    const deleteQuery = userClient.from('clubs').delete().eq('user_id', user.id);
     const deleteResult = persistedIds.length > 0
       ? await deleteQuery.not('id', 'in', `(${persistedIds.join(',')})`)
       : await deleteQuery;
@@ -170,7 +168,7 @@ export default async function handler(req: any, res: any) {
       throw new Error(`clubs cleanup: ${deleteResult.error.message}`);
     }
 
-    const verifyResult = await adminClient
+    const verifyResult = await userClient
       .from('clubs')
       .select('id')
       .eq('user_id', user.id);
