@@ -17,9 +17,6 @@ export type GolfIdLoadResult = {
 
 const PUBLIC_QUERY_TIMEOUT_MS = 7000;
 const PUBLIC_LIST_QUERY_TIMEOUT_MS = 1800;
-const FALLBACK_JSON_PATH = '/golf-id-profiles-fallback.json';
-let fallbackGolfIdProfilesCache: GolfIdRecord[] | null = null;
-let aggregateProfileSourceAvailable: boolean | null = null;
 
 export type AggregateProfilePayload = {
   profile?: {
@@ -177,31 +174,8 @@ const withTimeout = async <T,>(promise: PromiseLike<T>, label: string, timeoutMs
   }
 };
 
-export const loadFallbackGolfIdProfiles = async (): Promise<GolfIdRecord[]> => {
-  if (fallbackGolfIdProfilesCache) return fallbackGolfIdProfilesCache;
-  if (typeof fetch !== 'function') return [];
-  try {
-    const response = await withTimeout(
-      fetch(FALLBACK_JSON_PATH, { cache: 'force-cache' }),
-      'Golf ID fallback JSON',
-      3000,
-    );
-    if (!response.ok) return [];
-    const rows = await response.json();
-    fallbackGolfIdProfilesCache = Array.isArray(rows) ? (rows as GolfIdRecord[]) : [];
-    return fallbackGolfIdProfilesCache;
-  } catch {
-    return [];
-  }
-};
-
-const loadFallbackGolfIdProfile = async (username: string): Promise<GolfIdLoadResult> => {
-  const normalizedUsername = normalizeGolfIdUsername(username);
-  const rows = await loadFallbackGolfIdProfiles();
-  const profile = rows.find((row) => normalizeGolfIdUsername(row.username || row.nickname || '') === normalizedUsername);
-  if (!profile) return { status: 'not_found', profile: null };
-  return { status: 'ok', profile: { ...profile, username: normalizeGolfIdUsername(profile.username || normalizedUsername) } };
-};
+// Never publish or reuse static copies of user profiles: visibility may change at any time.
+export const loadFallbackGolfIdProfiles = async (): Promise<GolfIdRecord[]> => [];
 
 const toNumberOrNull = (value: unknown) => {
   if (value === null || value === undefined || value === '') return null;
@@ -255,39 +229,6 @@ const mapAggregateProfileToGolfId = (row: AggregateProfileRow, requestedUsername
     is_public: profile.isPublic ?? true,
     updated_at: row.source_updated_at || payload.meta?.sourceUpdatedAt || row.rebuilt_at || payload.meta?.rebuiltAt || null,
   };
-};
-
-const loadAggregatePublicProfile = async (username: string): Promise<GolfIdLoadResult | null> => {
-  if (aggregateProfileSourceAvailable === false) return null;
-  try {
-    const result = await withTimeout(
-      supabase
-        .from('public_profiles')
-        .select('username,payload,source_updated_at,rebuilt_at')
-        .eq('username', username)
-        .maybeSingle(),
-      'public profile snapshot query',
-      1200,
-    );
-
-    if (result.error) {
-      if (isMissingAggregateProfileSourceError(result.error)) {
-        aggregateProfileSourceAvailable = false;
-        return null;
-      }
-      return { status: classifyGolfIdError(result.error), profile: null, message: result.error.message };
-    }
-    aggregateProfileSourceAvailable = true;
-    if (!result.data) return { status: 'not_found', profile: null };
-    return { status: 'ok', profile: mapAggregateProfileToGolfId(result.data as AggregateProfileRow, username) };
-  } catch (error) {
-    if (isMissingAggregateProfileSourceError(error)) return null;
-    if (error instanceof Error && /timed out/i.test(error.message)) {
-      aggregateProfileSourceAvailable = false;
-      return null;
-    }
-    return { status: 'connection_error', profile: null, message: error instanceof Error ? error.message : 'snapshot query failed' };
-  }
 };
 
 export const loadOwnProfileDisplaySnapshot = async (): Promise<OwnProfileSnapshotResult> => {
@@ -406,7 +347,7 @@ export const loadLegacyGolfIdProfile = async (username: string): Promise<GolfIdL
   try {
     const nameResult = await withTimeout(
       supabase
-        .from('profiles')
+        .from('public_profile_cards')
         .select('id,name,head_speed,golf_history,current_ball,sns_links,is_public,updated_at')
         .ilike('name', username)
         .eq('is_public', true)
@@ -424,7 +365,7 @@ export const loadLegacyGolfIdProfile = async (username: string): Promise<GolfIdL
 
     const embeddedUsernameResult = await withTimeout(
       supabase
-        .from('profiles')
+        .from('public_profile_cards')
         .select('id,name,head_speed,golf_history,current_ball,sns_links,is_public,updated_at')
         .filter('sns_links->golfId->>username', 'eq', username)
         .eq('is_public', true)
@@ -448,18 +389,7 @@ export const loadLegacyGolfIdProfile = async (username: string): Promise<GolfIdL
 export const loadPublicGolfIdProfile = async (username: string): Promise<GolfIdLoadResult> => {
   const normalizedUsername = normalizeGolfIdUsername(username);
   if (!normalizedUsername) return { status: 'not_found', profile: null };
-
-  // Fast path: one row already containing every public display field.
-  const aggregate = await loadAggregatePublicProfile(normalizedUsername);
-  if (aggregate) return aggregate;
-
-  const legacy = await loadLegacyGolfIdProfile(normalizedUsername);
-  if (legacy.status === 'ok') return legacy;
-
-  const fallback = await loadFallbackGolfIdProfile(normalizedUsername);
-  if (fallback.status === 'ok') return fallback;
-  if (legacy.status !== 'not_found') return legacy;
-  return { status: 'not_found', profile: null };
+  return loadLegacyGolfIdProfile(normalizedUsername);
 };
 
 export const loadOwnGolfIdProfile = async (userId: string): Promise<GolfIdLoadResult> => {
@@ -524,62 +454,14 @@ export const loadOwnLegacyGolfIdProfile = async (userId: string): Promise<GolfId
 };
 
 export const loadPublicGolfIdProfiles = async (limit = 30): Promise<GolfIdRecord[]> => {
-  try {
-    const aggregate = await withTimeout(
-      supabase
-        .from('public_profiles')
-        .select('username,summary,source_updated_at,rebuilt_at')
-        .order('rebuilt_at', { ascending: false })
-        .limit(limit),
-      'public profile snapshot list query',
-      1000,
-    );
-    if (!aggregate.error) {
-      return ((aggregate.data || []) as AggregateProfileRow[]).map((row) => mapAggregateProfileToGolfId({
-        ...row,
-        payload: row.summary || row.payload,
-      }));
-    }
-    if (!isMissingAggregateProfileSourceError(aggregate.error)) throw aggregate.error;
-  } catch (error) {
-    if (!isMissingAggregateProfileSourceError(error)) {
-      const fallback = await loadFallbackGolfIdProfiles();
-      if (fallback.length > 0) return fallback;
-    }
-  }
-
-  try {
-    const legacy = await withTimeout(
-      supabase
-        .from('profiles')
-        .select('id,name,head_speed,golf_history,current_ball,sns_links,is_public,updated_at')
-        .eq('is_public', true)
-        .order('updated_at', { ascending: false })
-        .limit(limit),
-      'legacy public Golf ID profiles query',
-      PUBLIC_LIST_QUERY_TIMEOUT_MS,
-    );
-
-    if (legacy.error) throw legacy.error;
-    const legacyProfiles = ((legacy.data || []) as LegacyProfileRow[]).map((row) => mapLegacyProfileToGolfId(row));
-    if (legacyProfiles.length > 0) return legacyProfiles;
-  } catch {
-    const fallback = await loadFallbackGolfIdProfiles();
-    if (fallback.length > 0) return fallback;
-  }
-
   const { data, error } = await withTimeout(
-    supabase
-      .from('golf_profiles')
-      .select('id,username,nickname,best_score,target_score,head_speed,current_issue,visibility,diagnosis_result,social_links,updated_at')
-      .eq('is_public', true)
+    supabase.from('public_profile_cards')
+      .select('id,name,head_speed,golf_history,current_ball,sns_links,is_public,updated_at')
       .order('updated_at', { ascending: false })
       .limit(limit),
     'public Golf ID profiles query',
-    900,
-  ).catch(async () => ({ data: await loadFallbackGolfIdProfiles(), error: null }));
-
-  if (!error && data) return data as GolfIdRecord[];
-  if (error && !isMissingGolfProfilesTableError(error)) throw error;
-  return loadFallbackGolfIdProfiles();
+    PUBLIC_LIST_QUERY_TIMEOUT_MS,
+  );
+  if (error) throw error;
+  return ((data || []) as LegacyProfileRow[]).map((row) => mapLegacyProfileToGolfId(row));
 };
