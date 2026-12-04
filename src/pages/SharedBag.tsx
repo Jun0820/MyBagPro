@@ -48,7 +48,7 @@ export const SharedBag = () => {
       if (profileId) {
         try {
           const { data: profile, error: profileError } = await supabase
-            .from('profiles')
+            .from('public_profile_cards')
             .select('*')
             .eq('id', profileId)
             .single();
@@ -66,7 +66,7 @@ export const SharedBag = () => {
           }
 
           const { data: clubs, error: clubsError } = await supabase
-            .from('clubs')
+            .from('public_club_cards')
             .select('*')
             .eq('user_id', profileId);
 
