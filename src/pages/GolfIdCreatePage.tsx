@@ -433,7 +433,7 @@ export const GolfIdCreatePage = () => {
       const [legacyNameOwner, legacyGolfIdOwner] = await Promise.all([
         withGolfIdSaveTimeout(
           supabase
-            .from('profiles')
+            .from('public_profile_cards')
             .select('id')
             .eq('name', username)
             .limit(5),
@@ -441,7 +441,7 @@ export const GolfIdCreatePage = () => {
         ),
         withGolfIdSaveTimeout(
           supabase
-            .from('profiles')
+            .from('public_profile_cards')
             .select('id')
             .filter('sns_links->golfId->>username', 'eq', username)
             .limit(5),
