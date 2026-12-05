@@ -1557,7 +1557,8 @@ export const DiagnosisProvider = ({ children }: { children: ReactNode }) => {
         setIsAnalyzing(true);
         setDiagnosisError(null);
         // API Key logic matched from App.tsx
-        const apiKey = import.meta.env.VITE_GEMINI_API_KEY || (window as any).process?.env?.API_KEY || '';
+        // Temporary containment: do not embed a provider credential in browser assets.
+        const apiKey = '';
         const diagnosisCategory = profile.targetCategory || 'unknown';
         const diagnosisMode = profile.diagnosisMode || 'unknown';
 
