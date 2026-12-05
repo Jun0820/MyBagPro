@@ -15,8 +15,8 @@ export type GolfIdLoadResult = {
   message?: string;
 };
 
-const PUBLIC_QUERY_TIMEOUT_MS = 7000;
-const PUBLIC_LIST_QUERY_TIMEOUT_MS = 1800;
+const PUBLIC_QUERY_TIMEOUT_MS = 12000;
+const PUBLIC_LIST_QUERY_TIMEOUT_MS = 12000;
 
 export type AggregateProfilePayload = {
   profile?: {
