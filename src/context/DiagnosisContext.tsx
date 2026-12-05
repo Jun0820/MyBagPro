@@ -792,7 +792,8 @@ export const DiagnosisProvider = ({ children }: { children: ReactNode }) => {
 
     // Handle Supabase Auth State
     useEffect(() => {
-        const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+        let syncTimer: ReturnType<typeof window.setTimeout> | undefined;
+        const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
             if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session) {
                 setUser({
                     id: session.user.id,
@@ -802,8 +803,17 @@ export const DiagnosisProvider = ({ children }: { children: ReactNode }) => {
                     isLoggedIn: true,
                     history: []
                 });
-                await syncWithSupabase();
+                // Release the auth event lock before making another Supabase call.
+                if (syncTimer !== undefined) window.clearTimeout(syncTimer);
+                syncTimer = window.setTimeout(() => {
+                    syncTimer = undefined;
+                    void syncWithSupabase().catch(() => {
+                        console.warn('Initial profile synchronization failed.');
+                    });
+                }, 0);
             } else if (event === 'SIGNED_OUT') {
+                if (syncTimer !== undefined) window.clearTimeout(syncTimer);
+                syncTimer = undefined;
                 setUser(INITIAL_ACCOUNT);
                 localStorage.removeItem('mybagpro_user');
                 localStorage.removeItem('mybagpro_profile');
@@ -820,7 +830,10 @@ export const DiagnosisProvider = ({ children }: { children: ReactNode }) => {
             }
         });
 
-        return () => subscription.unsubscribe();
+        return () => {
+            subscription.unsubscribe();
+            if (syncTimer !== undefined) window.clearTimeout(syncTimer);
+        };
     }, []);
 
     const syncWithSupabase = async (options?: { showStatus?: boolean }) => {
