@@ -1,3 +1,4 @@
+import { editorialArticles } from '../data/editorialArticles';
 import { isSupabaseConfigured, supabase } from './supabase';
 
 export interface PublicArticle {
@@ -67,7 +68,7 @@ const loadPublishedArticlesFallback = async (): Promise<PublicArticle[]> => {
     if (typeof fetch !== 'function') return [];
 
     try {
-      const response = await fetch(FALLBACK_ARTICLES_PATH, { cache: 'force-cache' });
+      const response = await fetch(FALLBACK_ARTICLES_PATH, { cache: 'no-cache', signal: AbortSignal.timeout(8000) });
       if (!response.ok) return [];
       const payload = (await response.json()) as { articles?: FallbackArticleRow[] };
       if (!payload.articles?.length) return [];
@@ -85,7 +86,7 @@ export const fetchPublishedArticles = async (
   options: FetchArticlesOptions = {}
 ): Promise<PublicArticle[]> => {
   const { limit = 50, excludeSlug } = options;
-  const fallback = await loadPublishedArticlesFallback();
+  const fallback = [...editorialArticles, ...(await loadPublishedArticlesFallback()).filter((article) => !editorialArticles.some((entry) => entry.slug === article.slug))];
   const filteredFallback = excludeSlug ? fallback.filter((article) => article.slug !== excludeSlug) : fallback;
 
   if (filteredFallback.length > 0) {
@@ -137,7 +138,9 @@ export const fetchPublishedArticles = async (
 };
 
 export const fetchPublishedArticleBySlug = async (slug: string): Promise<PublicArticle | null> => {
-  const fallback = await loadPublishedArticlesFallback();
+  const editorialMatch = editorialArticles.find((article) => article.slug === slug);
+  if (editorialMatch) return editorialMatch;
+  const fallback = [...editorialArticles, ...(await loadPublishedArticlesFallback()).filter((article) => !editorialArticles.some((entry) => entry.slug === article.slug))];
   const fallbackMatch = fallback.find((article) => article.slug === slug) || null;
   if (fallbackMatch) return fallbackMatch;
   if (!isSupabaseConfigured) return null;
