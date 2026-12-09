@@ -1,3 +1,6 @@
+import { Fragment } from 'react';
+import { articleProducts } from '../data/editorialArticles';
+import { AFFILIATE_SHOPS, getAffiliateUrl } from '../utils/affiliate';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, CalendarDays, FileText } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -42,6 +45,7 @@ const buildArticleDescription = (article: PublicArticle) => {
 };
 
 type RichArticleBlock =
+  | { type: 'table'; headers: string[]; rows: string[][] }
   | { type: 'heading'; content: string }
   | { type: 'paragraph'; content: string }
   | { type: 'bullets'; items: string[] }
@@ -51,6 +55,15 @@ type RichArticleBlock =
 
 const imagePattern = /^\[IMAGE\s+url="([^"]+)"\s+alt="([^"]+)"(?:\s+caption="([^"]+)")?\]$/;
 const calloutPattern = /^\[CALLOUT\s+title="([^"]+)"\]$/;
+
+// Only explicit Markdown links and known site paths become anchors. Never render raw HTML.
+const safeArticleHref = (value: string) => /^(https?:\/\/|\/(?!\/))/.test(value) && !/[\\\u0000-\u0020]/.test(value) ? value : null;
+const renderArticleText = (value: string) => value.split(/(\[[^\]]+\]\([^)]+\)|(?<![a-zA-Z0-9:/])\/(?:pros|articles|clubs)\/[a-z0-9/-]+)/g).map((part, i) => {
+  const match = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+  const href = safeArticleHref(match ? match[2] : part.startsWith('/') ? part : '');
+  return href ? <a key={i} href={href} className="font-bold text-golf-700 underline underline-offset-4 break-words" rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}>{match ? match[1] : part}</a> : <Fragment key={i}>{part}</Fragment>;
+});
+const tableCells = (line: string) => line.trim().replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim());
 
 const parseRichArticleBody = (body: string): RichArticleBlock[] => {
   const lines = body.split('\n');
@@ -75,6 +88,18 @@ const parseRichArticleBody = (body: string): RichArticleBlock[] => {
         caption: imageMatch[3] || undefined,
       });
       index += 1;
+      continue;
+    }
+
+    if (line.startsWith('|') && /^\|?\s*:?-{3,}/.test(lines[index + 1]?.trim() || '')) {
+      const headers = tableCells(line);
+      index += 2;
+      const rows: string[][] = [];
+      while (index < lines.length && lines[index].trim().startsWith('|')) {
+        rows.push(tableCells(lines[index]));
+        index += 1;
+      }
+      blocks.push({ type: 'table', headers, rows });
       continue;
     }
 
@@ -132,6 +157,7 @@ const parseRichArticleBody = (body: string): RichArticleBlock[] => {
       if (
         !nextLine ||
         nextLine.startsWith('## ') ||
+        (nextLine.startsWith('|') && /^\|?\s*:?-{3,}/.test(lines[index + 1]?.trim() || '')) ||
         nextLine.startsWith('- ') ||
         nextLine === '[DIAGRAM]' ||
         nextLine.match(calloutPattern) ||
@@ -417,6 +443,14 @@ export const ArticleDetailPage = () => {
         </div>
         <div className="mt-5 max-w-4xl space-y-4 md:mt-6">
           {richBlocks.map((block, blockIndex) => {
+            if (block.type === 'table') {
+              return <div key={`table-${blockIndex}`} className="max-w-full overflow-x-auto rounded-lg border border-slate-200" tabIndex={0} role="region" aria-label="記事の比較表（横にスクロールできます）">
+                <table className="w-full min-w-[480px] text-left text-sm leading-7">
+                  <thead className="bg-golf-50"><tr>{block.headers.map((cell, i) => <th key={i} scope="col" className="px-4 py-3 font-bold text-trust-navy">{renderArticleText(cell)}</th>)}</tr></thead>
+                  <tbody>{block.rows.map((row, i) => <tr key={i} className="border-t border-slate-200">{block.headers.map((_, j) => <td key={j} className="px-4 py-3 text-slate-700">{renderArticleText(row[j] || '')}</td>)}</tr>)}</tbody>
+                </table>
+              </div>;
+            }
             if (block.type === 'heading') {
               return (
                 <section key={`${block.type}-${blockIndex}`} className="pt-2">
@@ -433,7 +467,7 @@ export const ArticleDetailPage = () => {
                   key={`${block.type}-${blockIndex}`}
                   className="whitespace-pre-wrap text-sm leading-7 text-slate-700 md:text-[15px] md:leading-8"
                 >
-                  {block.content}
+                  {renderArticleText(block.content)}
                 </p>
               );
             }
@@ -448,7 +482,7 @@ export const ArticleDetailPage = () => {
                     {block.items.map((item, itemIndex) => (
                       <li key={`${item}-${itemIndex}`} className="flex items-start gap-3 text-sm leading-7 text-slate-700">
                         <span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-[#176534]" />
-                        <span>{item}</span>
+                        <span>{renderArticleText(item)}</span>
                       </li>
                     ))}
                   </ul>
@@ -517,6 +551,23 @@ export const ArticleDetailPage = () => {
             );
           })}
         </div>
+        {articleProducts[article.slug] && (
+          <section className="mt-8 border-t border-slate-200 pt-6" aria-label="記事で紹介したクラブの購入先">
+            <h2 className="text-xl font-black text-trust-navy">比較したクラブの価格・在庫を見る</h2>
+            <p className="mt-2 text-sm leading-7 text-slate-600">広告：アフィリエイトリンクを含みます。各ショップの検索結果で、番手・シャフト・左右・新品中古・送料を揃えて比較してください。</p>
+            <div className="mt-4 grid gap-4 md:grid-cols-2">
+              {articleProducts[article.slug].map((product) => <div key={product.model} className="min-w-0 rounded-lg bg-slate-50 p-4">
+                <h3 className="font-black text-trust-navy">{product.brand} {product.model}</h3>
+                <p className="mt-2 text-sm text-slate-600">{product.spec}</p>
+                <div className="mt-4 grid gap-2">
+                  {AFFILIATE_SHOPS.filter((shop) => ['RAKUTEN', 'YAHOO', 'AMAZON'].includes(shop.id)).map((shop) => <a key={shop.id} href={getAffiliateUrl(product.brand, product.model, shop.id)} target="_blank" rel="sponsored noopener noreferrer" className="flex min-h-12 items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-golf-700" onClick={() => trackEvent('click_affiliate_shop', { source_page: 'article_product_comparison', article_slug: article.slug, product_name: `${product.brand} ${product.model}`, shop_id: shop.id, shop_name: shop.name })}>
+                    {shop.name}で価格・在庫を確認 <ArrowRight size={16} className="shrink-0" />
+                  </a>)}
+                </div>
+              </div>)}
+            </div>
+          </section>
+        )}
         {tournamentSpotlight && tournamentProfiles.length > 0 && (
           <section className="mt-4 rounded-lg bg-amber-50/60 px-4 py-3.5 ring-1 ring-amber-100 md:mt-5 md:px-5 md:py-4">
             <div className="text-[11px] font-black tracking-[0.14em] text-amber-700">TOURNAMENT PLAYERS</div>

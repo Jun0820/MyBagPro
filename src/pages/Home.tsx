@@ -63,17 +63,17 @@ const getPrimaryMoves = (brand: ReturnType<typeof getBrandConfig>) =>
 
 const featuredLinks = [
   {
-    label: '最新更新',
-    title: 'プロのクラブセッティング一覧',
-    text: '使用確認時期、更新日、使用クラブをまとめて確認',
-    href: '/pros',
+    label: '公式仕様を確認',
+    title: 'G440の7Wと4H、どちらを選ぶ？',
+    text: 'ロフトと試打の確認点を比較して、購入先を見る',
+    href: '/articles/g440-7w-4h-spec-comparison-2026',
     image: '/article-visuals/golf-bag-course.jpg',
   },
   {
-    label: '悩み解決',
-    title: '5番アイアンが苦手なら',
-    text: 'UT・7Wで距離を作る考え方',
-    href: '/articles/five-iron-hard-ut-7w-womens-pro-setting-2026',
+    label: 'Golf IDの使い方',
+    title: '共有する前に確認したいこと',
+    text: 'スコア・My Bag・公開ページを確認する手順',
+    href: '/articles/golf-id-profile-sharing-checklist-2026',
     image: '/article-visuals/iron-ball.jpg',
   },
   {
