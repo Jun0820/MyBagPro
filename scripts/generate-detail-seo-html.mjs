@@ -106,7 +106,9 @@ const generateProsHtml = () => {
 const generateArticleHtml = () => {
   if (!fs.existsSync(articlesShellPath) || !fs.existsSync(articlesPath)) return 0;
   const shell = fs.readFileSync(articlesShellPath, 'utf8');
-  const { articles = [] } = readJson(articlesPath);
+  const { articles: savedArticles = [] } = readJson(articlesPath);
+  const { articles: editorialArticles = [] } = readJson(path.join(rootDir, 'docs', 'editorial-articles-2026-12-06.json'));
+  const articles = [...editorialArticles, ...savedArticles.filter((article) => !editorialArticles.some((entry) => entry.slug === article.slug))];
   let count = 0;
 
   for (const article of articles) {
