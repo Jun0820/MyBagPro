@@ -357,18 +357,10 @@ export const ArticleDetailPage = () => {
   }
 
   const tournamentSpotlight = getTournamentSpotlightByArticleSlug(article.slug);
-  const articleVisual = getArticleVisual(article);
-  const articleVisualBlock: RichArticleBlock = { type: 'image', ...articleVisual };
-  const parsedBlocks = parseRichArticleBody(article.body);
-  const firstImageIndex = parsedBlocks.findIndex((block) => block.type === 'image');
-  const richBlocks: RichArticleBlock[] =
-    firstImageIndex === -1
-      ? [articleVisualBlock, ...parsedBlocks]
-      : parsedBlocks.map((block, blockIndex) =>
-          block.type === 'image' && blockIndex === firstImageIndex && isGenericArticleImage(block.url)
-            ? articleVisualBlock
-            : block
-        );
+  // Only show deliberately selected article images; do not inject stock photography.
+  const richBlocks = parseRichArticleBody(article.body).filter(
+    (block) => block.type !== 'image' || !isGenericArticleImage(block.url)
+  );
 
   return (
     <div className="min-h-screen pb-16">
@@ -420,7 +412,7 @@ export const ArticleDetailPage = () => {
           <div className="grid gap-3 md:grid-cols-[1fr_auto] md:items-center">
             <div>
               <div className="text-[11px] font-black uppercase tracking-[0.16em] text-emerald-200">Golf ID</div>
-              <h2 className="mt-1.5 text-lg font-black md:text-xl">このクラブ、あなたにも合う？</h2>
+              <h2 className="mt-1.5 text-lg font-black md:text-xl">{article.slug.startsWith('golf-id-') ? '共有する情報をGolf IDにまとめる' : 'クラブ選びの相談に、My Bagを共有する'}</h2>
               <p className="mt-2 text-sm font-semibold leading-6 text-emerald-50">
                 スコア・My Bag・SNSリンクをまとめて、コーチやフィッターに共有できるGolf IDを作れます。
               </p>
@@ -533,7 +525,7 @@ export const ArticleDetailPage = () => {
                 <img
                   src={block.url}
                   alt={block.alt}
-                  className="max-h-[420px] w-full object-cover"
+                  className="max-h-[520px] w-full object-contain"
                   loading="lazy"
                   decoding="async"
                   onError={(event) => {
