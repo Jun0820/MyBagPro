@@ -87,6 +87,10 @@ const normalizeImagePath = (url: string) => {
 export const isGenericArticleImage = (url: string) => genericArticleImages.has(normalizeImagePath(url));
 
 export const getArticleVisual = (article: PublicArticle): ArticleVisual => {
+  const selectedImage = article.body.match(/\[IMAGE\s+url="([^"]+)"\s+alt="([^"]+)"(?:\s+caption="([^"]+)")?\]/);
+  if (selectedImage && !isGenericArticleImage(selectedImage[1])) {
+    return { url: selectedImage[1], alt: selectedImage[2], caption: selectedImage[3] || '' };
+  }
   const haystack = `${article.title}\n${article.excerpt}\n${article.body}`.toLowerCase();
   const visual = articleVisuals.find((candidate) =>
     candidate.keywords.some((keyword) => haystack.includes(keyword.toLowerCase()))
