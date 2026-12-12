@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, CalendarDays, Newspaper, Search } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { getBrandConfig } from '../config/brand';
 import { fetchPublishedArticles, type PublicArticle } from '../lib/articles';
-import { defaultArticleVisual, getArticleVisual, isGenericArticleImage } from '../lib/articleVisuals';
+import { isGenericArticleImage } from '../lib/articleVisuals';
 import { trackEvent } from '../lib/analytics';
 import { matchesSearchText } from '../lib/searchNormalizer';
 import { getTournamentSpotlightByArticleSlug } from '../lib/tournamentSpotlights';
@@ -35,21 +36,12 @@ const articleImagePattern = /\[IMAGE\s+url="([^"]+)"\s+alt="([^"]+)"/;
 
 const getArticleImage = (article: PublicArticle) => {
   const match = article.body.match(articleImagePattern);
-  const contextualVisual = getArticleVisual(article);
-  const bodyImageUrl = match?.[1];
-
-  if (!bodyImageUrl || isGenericArticleImage(bodyImageUrl)) {
-    return contextualVisual;
-  }
-
-  return {
-    url: bodyImageUrl,
-    alt: match?.[2] || contextualVisual.alt,
-  };
+  if (!match || isGenericArticleImage(match[1])) return null;
+  return { url: match[1], alt: match[2] };
 };
 
 export const ArticlesPage = () => {
-  const navigate = useNavigate();
+  const isGolfId = getBrandConfig().key === 'golfid';
   const [articles, setArticles] = useState<PublicArticle[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [activeFilter, setActiveFilter] = useState<ArticleFilter>('all');
@@ -79,64 +71,69 @@ export const ArticlesPage = () => {
     );
   });
 
-  const updateCount = articles.filter((article) => article.articleType === 'update').length;
-  const columnCount = articles.filter((article) => article.articleType === 'column').length;
-  const newsCount = articles.filter((article) => article.articleType === 'news').length;
+  const journeys = [
+    { id: 'compare', title: 'クラブ選びで迷っている', text: '7Wと4Hの仕様と、購入前に比べたいポイントを確認。', href: '/articles/g440-7w-4h-spec-comparison-2026', action: '比較ガイドを読む' },
+    { id: 'pros', title: 'プロのクラブを参考にしたい', text: '選手ごとの番手・モデル・確認時点を見て、自分の構成と比較。', href: 'https://www.mybagpro.jp/pros', action: 'プロのセッティングを見る' },
+    { id: 'share', title: '自分のゴルフを伝えたい', text: 'スコア・My Bag・SNSをまとめ、共有前の確認手順を知る。', href: '/articles/golf-id-profile-sharing-checklist-2026', action: '共有ガイドを読む' },
+  ];
+  const orderedJourneys = isGolfId ? [journeys[2], journeys[0], journeys[1]] : journeys;
 
   return (
     <div className="min-h-screen pb-16">
       <section className="bg-slate-950 px-5 py-7 text-white md:px-8 md:py-9">
         <div className="inline-flex items-center gap-2 text-[11px] font-black tracking-[0.15em] text-cyan-200">
           <Newspaper size={14} />
-          更新記事
+          {isGolfId ? 'Golf IDの使い方' : 'クラブ選びの読みもの'}
         </div>
-        <h1 className="mt-4 max-w-4xl text-[2rem] font-black tracking-tight md:mt-5 md:text-5xl">セッティングの見方と更新内容</h1>
+        <h1 className="mt-4 max-w-4xl text-[2rem] font-black tracking-tight md:mt-5 md:text-5xl">
+          {isGolfId ? 'あなたのゴルフを、伝わるプロフィールに。' : 'クラブ選びの迷いを、比較で整理する。'}
+        </h1>
         <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-300 md:mt-4 md:text-base md:leading-7">
-          確認済みの掲載更新、比較や診断の使い方、セッティングの読み解き方をまとめています。
-          プロフィールだけでは伝わりにくい背景を、あとから追いやすい形で公開します。
+          {isGolfId ? 'スコアやMy Bagのまとめ方から、コーチや仲間に共有する前の確認まで。目的に合うガイドから始めましょう。' : '番手の選び方、プロのセッティング、購入前の確認ポイント。知りたいことに合う入口から読み進められます。'}
         </p>
+      </section>
 
-        <div className="mt-5 grid gap-px overflow-hidden bg-white/10 sm:grid-cols-3">
-          <div className="bg-slate-950/90 px-4 py-3">
-            <div className="text-xs font-black text-slate-400">公開記事</div>
-            <div className="mt-2 text-2xl font-black text-white">{articles.length}</div>
-          </div>
-          <div className="bg-slate-950/90 px-4 py-3">
-            <div className="text-xs font-black text-slate-400">更新情報</div>
-            <div className="mt-2 text-2xl font-black text-white">{updateCount}</div>
-          </div>
-          <div className="bg-slate-950/90 px-4 py-3">
-            <div className="text-xs font-black text-slate-400">読みもの</div>
-            <div className="mt-2 text-2xl font-black text-white">{columnCount + newsCount}</div>
-          </div>
+      <section aria-labelledby="reading-goals" className="mt-6">
+        <h2 id="reading-goals" className="text-xl font-black text-trust-navy">目的から探す</h2>
+        <div className="mt-3 grid gap-3 md:grid-cols-3">
+          {orderedJourneys.map((journey) => (
+            <a key={journey.id} href={journey.href}
+              onClick={() => trackEvent('article_journey_click', { source_page: 'articles', journey_id: journey.id, destination: journey.href })}
+              className="flex flex-col rounded-xl bg-white p-5 ring-1 ring-slate-200 transition hover:ring-golf-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-golf-700">
+              <h3 className="text-lg font-black text-trust-navy">{journey.title}</h3>
+              <p className="mt-2 flex-1 text-sm leading-6 text-slate-600">{journey.text}</p>
+              <span className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-black text-golf-700">{journey.action}<ArrowRight size={16} /></span>
+            </a>
+          ))}
         </div>
       </section>
 
-      <section className="mt-4 rounded-lg bg-emerald-950 px-5 py-5 text-white shadow-sm ring-1 ring-emerald-900/40 md:mt-6 md:px-6">
+      <section className="mt-5 rounded-xl bg-emerald-950 px-5 py-5 text-white md:px-6">
         <div className="grid gap-4 md:grid-cols-[1fr_auto] md:items-center">
           <div>
-            <div className="text-[11px] font-black uppercase tracking-[0.16em] text-emerald-200">Golf ID</div>
-            <h2 className="mt-2 text-xl font-black md:text-2xl">このクラブ、あなたにも合う？</h2>
-            <p className="mt-2 text-sm font-semibold leading-6 text-emerald-50">
-              Golf IDを作ると、スコア・My Bag・SNSリンクを1ページにまとめて共有できます。クラブ構成の詳しい診断はMyBagProで確認できます。
-            </p>
+            <h2 className="text-xl font-black">{isGolfId ? '見本を見て、あなたのGolf IDを作る' : 'クラブ選びの相談に、My Bagを共有する'}</h2>
+            <p className="mt-2 text-sm leading-6 text-emerald-50">スコア・My Bag・SNSリンクを1ページに。共有前に公開ページで見え方を確認できます。</p>
           </div>
-          <a
-            href="https://golfid.jp/create"
-            onClick={() => trackEvent('mybagpro_to_golfid_click', { source_page: 'articles', destination: 'https://golfid.jp/create' })}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-black text-emerald-950 transition hover:bg-emerald-50"
-          >
-            無料でGolf IDを作る
-            <ArrowRight size={16} />
-          </a>
+          <div className="flex flex-col gap-2">
+            <a href="https://golfid.jp/create"
+              onClick={() => trackEvent(isGolfId ? 'golf_id_article_create_click' : 'mybagpro_to_golfid_click', { source_page: 'articles', destination: 'https://golfid.jp/create' })}
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-black text-emerald-950 hover:bg-emerald-50">
+              無料でGolf IDを作る<ArrowRight size={16} />
+            </a>
+            <a href="https://golfid.jp/explore"
+              onClick={() => trackEvent('article_journey_click', { source_page: 'articles', journey_id: 'examples', destination: 'https://golfid.jp/explore' })}
+              className="inline-flex min-h-11 items-center justify-center text-sm font-bold text-white underline underline-offset-4">公開Golf IDの見本を見る</a>
+          </div>
         </div>
       </section>
 
       <section className="mt-5 grid gap-3.5 md:mt-7 md:gap-4">
+        <h2 className="text-xl font-black text-trust-navy">記事を検索する</h2>
         <div className="rounded-lg bg-white p-2 shadow-sm ring-1 ring-slate-200">
           <label className="flex min-h-[44px] items-center gap-2 rounded-md bg-slate-50 px-3">
             <Search size={17} className="shrink-0 text-slate-400" />
             <input
+              aria-label="記事を検索"
               value={searchText}
               onChange={(event) => setSearchText(event.target.value)}
               placeholder="記事名・選手名・メーカー・番手で検索"
@@ -160,6 +157,7 @@ export const ArticlesPage = () => {
             <button
               key={filter}
               onClick={() => setActiveFilter(filter)}
+              aria-pressed={activeFilter === filter}
               className={`rounded-full px-4 py-2 text-sm font-black transition-colors ${
                 activeFilter === filter
                   ? 'bg-trust-navy text-white'
@@ -190,18 +188,20 @@ export const ArticlesPage = () => {
         {!isLoading && articles.length > 0 && filteredArticles.length === 0 && (
           <div className="rounded-[2rem] bg-white p-7 shadow-sm ring-1 ring-slate-200">
             <div className="text-[11px] font-black tracking-[0.15em] text-slate-400">絞り込み結果</div>
-            <h2 className="mt-3 text-2xl font-black text-trust-navy">{filterLabel[activeFilter]}の記事はまだありません。</h2>
+            <h2 className="mt-3 text-2xl font-black text-trust-navy">条件に合う記事が見つかりませんでした。</h2>
             <p className="mt-3 text-sm leading-7 text-slate-600">
-              別のカテゴリを選ぶと、公開済みの記事を見られます。
+              検索語を短くするか、条件を解除して探してください。
             </p>
+            <button onClick={() => { setSearchText(''); setActiveFilter('all'); }} className="mt-3 min-h-11 rounded-lg bg-golf-700 px-4 text-sm font-bold text-white">検索条件を解除</button>
           </div>
         )}
 
         {filteredArticles.map((article) => (
-          <button
+          <Link
             key={article.slug}
-            onClick={() => navigate(`/articles/${article.slug}`)}
-            className="grid overflow-hidden rounded-lg bg-white text-left shadow-sm ring-1 ring-slate-200 transition-all hover:-translate-y-0.5 hover:shadow-md md:grid-cols-[220px_minmax(0,1fr)]"
+            to={`/articles/${article.slug}`}
+            onClick={() => trackEvent('article_list_click', { article_slug: article.slug, article_type: article.articleType, source_page: 'articles' })}
+            className={`grid overflow-hidden rounded-lg bg-white text-left shadow-sm ring-1 ring-slate-200 transition-all hover:-translate-y-0.5 hover:shadow-md ${getArticleImage(article) ? 'md:grid-cols-[220px_minmax(0,1fr)]' : ''}`}
           >
             {(() => {
               const spotlight = getTournamentSpotlightByArticleSlug(article.slug);
@@ -210,20 +210,12 @@ export const ArticlesPage = () => {
 
               return (
                 <>
-            <div className="h-40 overflow-hidden md:h-full">
-              <img
-                src={image.url}
-                alt={image.alt}
-                className="h-full w-full object-cover"
-                loading="lazy"
-                decoding="async"
-                onError={(event) => {
-                  const target = event.currentTarget;
-                  if (target.src.endsWith(defaultArticleVisual.url)) return;
-                  target.src = defaultArticleVisual.url;
-                }}
-              />
-            </div>
+            {image && (
+              <div className="flex items-center bg-slate-50 md:h-full">
+                <img src={image.url} alt={image.alt} className="max-h-60 w-full object-contain" loading="lazy" decoding="async"
+                  onError={(event) => { event.currentTarget.style.display = 'none'; }} />
+              </div>
+            )}
             <div className="p-4 md:p-5">
             <div className="flex flex-wrap items-center gap-3 text-xs font-bold text-slate-500">
               <span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-black tracking-[0.12em] text-slate-600">
@@ -256,7 +248,7 @@ export const ArticlesPage = () => {
                 </>
               );
             })()}
-          </button>
+          </Link>
         ))}
       </section>
     </div>
