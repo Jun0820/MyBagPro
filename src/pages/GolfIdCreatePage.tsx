@@ -363,6 +363,7 @@ export const GolfIdCreatePage = () => {
   };
 
   const saveGolfId = async () => {
+    if (saving || loadingExisting) return;
     setMessage('');
     setError('');
     setFieldErrors({});
@@ -377,18 +378,21 @@ export const GolfIdCreatePage = () => {
     const nextFieldErrors: Partial<Record<keyof GolfIdFormData, string>> = {};
     if (!form.nickname.trim()) {
       nextFieldErrors.nickname = 'ニックネームを入力してください。';
+      setActiveStep(1);
       setFieldErrors(nextFieldErrors);
       setError('ニックネームを入力してください。');
       return;
     }
     if (!username) {
       nextFieldErrors.username = 'usernameを入力してください。';
+      setActiveStep(1);
       setFieldErrors(nextFieldErrors);
       setError('usernameを入力してください。');
       return;
     }
     if (!isValidGolfIdUsername(username)) {
       nextFieldErrors.username = '3〜32文字の半角英数字、ハイフン、アンダーバーのみ使えます。';
+      setActiveStep(1);
       setFieldErrors(nextFieldErrors);
       setError('usernameは3〜32文字の半角英数字、ハイフン、アンダーバーのみで入力してください。');
       return;
@@ -422,6 +426,7 @@ export const GolfIdCreatePage = () => {
     if (normalizedSocialLinks.custom2.url === null) nextSocialErrors.custom2_url = '自由URL 2の形式を確認してください。';
 
     if (Object.keys(nextSocialErrors).length > 0) {
+      setActiveStep(1);
       setSocialErrors(nextSocialErrors);
       setError('SNSリンクのURL形式を確認してください。');
       return;
@@ -544,7 +549,7 @@ export const GolfIdCreatePage = () => {
       : 'あなたのGolf IDを作ろう。';
   const heroDescription = isMyPageProfile
     ? '表示名、スコア、My Bag、SNSリンクを整えて、すぐ共有できるゴルフ名刺にしましょう。'
-    : '60秒で、表示名・スコア・SNSリンクを1ページに。My Bagはあとから追加できます。';
+    : '表示名とID名から作成できます。スコア・My Bag・SNSリンクはあとから追加できます。';
   const shareTitle = `${form.nickname.trim() || normalizedUsername || 'あなた'}のGolf ID`;
   const shareText = '自分のGolf IDを作りました。\nスコア・クラブ・SNSリンクをまとめたゴルフ用プロフィールです。';
   const myBagText = buildClubSettingText(profile.myBag);
@@ -584,7 +589,7 @@ export const GolfIdCreatePage = () => {
               {heroDescription}
             </p>
             <div className="mt-4 flex flex-wrap gap-2 text-[11px] font-black text-emerald-100">
-              <span className="rounded-full bg-white/10 px-2.5 py-1 ring-1 ring-white/10">{isMyPageProfile ? '公開ページに反映されます' : '60秒で作成できます'}</span>
+              <span className="rounded-full bg-white/10 px-2.5 py-1 ring-1 ring-white/10">{isMyPageProfile ? '公開ページに反映されます' : '必須入力は2項目'}</span>
               <span className="rounded-full bg-white/10 px-2.5 py-1 ring-1 ring-white/10">あとから編集できます</span>
               <span className="rounded-full bg-white/10 px-2.5 py-1 ring-1 ring-white/10">見せたい項目だけ公開できます</span>
             </div>
@@ -654,18 +659,26 @@ export const GolfIdCreatePage = () => {
 
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <label className="space-y-1.5">
-                <span className="text-xs font-black text-slate-600">表示名</span>
+                <span className="text-xs font-black text-slate-600">表示名（必須）</span>
                 <input className={inputClass(Boolean(fieldErrors.nickname))} value={form.nickname} onChange={(event) => updateField('nickname', event.target.value)} placeholder="山田 太郎" />
                 {fieldErrors.nickname && <p className="text-xs font-bold text-rose-600">{fieldErrors.nickname}</p>}
               </label>
               <label className="space-y-1.5">
-                <span className="text-xs font-black text-slate-600">ID名</span>
+                <span className="text-xs font-black text-slate-600">ID名（必須）</span>
                 <input className={inputClass(Boolean(fieldErrors.username))} value={form.username} onChange={(event) => updateField('username', event.target.value)} placeholder="taro-golf" />
-                <p className="text-[11px] font-bold leading-5 text-slate-500">公開URLに使われます。例: golfid.jp/u/junpei</p>
+                <p className="text-[11px] font-bold leading-5 text-slate-500">3〜32文字の半角英数字・ハイフン・アンダーバー。公開URLに使われます。</p>
                 {fieldErrors.username && <p className="text-xs font-bold text-rose-600">{fieldErrors.username}</p>}
               </label>
+            </div>
+            <button type="button" onClick={() => setActiveStep(3)} className={`mt-5 min-h-11 w-full rounded-2xl px-4 py-3 text-sm font-black ${golfIdDesign.primaryButton}`}>
+              公開する項目を確認する
+            </button>
+            <p className="mt-2 text-xs leading-5 text-slate-500">まだ公開されません。内容を確認して「保存して公開」を押すと公開されます。</p>
+            <details className="mt-5" open={Boolean(socialErrors.avatar_url || socialErrors.cover_image_url) || undefined}>
+              <summary className="cursor-pointer py-3 text-sm font-black text-slate-700">写真・一言コメントを追加（任意）</summary>
+              <div className="mt-3 grid gap-4 sm:grid-cols-2">
               <label className="space-y-1.5 sm:col-span-2">
-                <span className="text-xs font-black text-slate-600">一言コメント</span>
+                <span className="text-xs font-black text-slate-600">一言コメント（任意）</span>
                 <input className={textInputClass} value={form.bio} onChange={(event) => updateField('bio', event.target.value)} placeholder="ゴルフをもっとシンプルに、もっと楽しく。" />
               </label>
               <label className="space-y-1.5">
@@ -679,13 +692,13 @@ export const GolfIdCreatePage = () => {
                 <p className="text-[11px] font-bold leading-5 text-slate-500">この背景画像はプロフィール上段に表示されます。</p>
                 {socialErrors.cover_image_url && <p className="text-xs font-bold text-rose-600">{socialErrors.cover_image_url}</p>}
               </label>
-            </div>
+              </div>
+            </details>
           </div>
 
-          <div className={`rounded-[1.5rem] p-4 sm:p-6 ${golfIdDesign.lightCard} ${stepPanelClass(1)}`}>
-            <p className={golfIdDesign.badgeLight}>スコア</p>
-            <h2 className="mt-1 text-lg font-black text-slate-950">スコア・ヘッドスピード</h2>
-            <p className="text-xs font-bold text-slate-500">初回はベストスコアとヘッドスピードだけで十分です。</p>
+          <details open={Boolean(existingId || Object.keys(socialErrors).length || Object.keys(fieldErrors).length) || undefined} className={`rounded-[1.5rem] p-4 sm:p-6 ${golfIdDesign.lightCard} ${stepPanelClass(1)}`}>
+            <summary className="cursor-pointer py-2 text-base font-black text-slate-950">スコア・ヘッドスピード（任意）</summary>
+            <p className="text-xs font-bold text-slate-500">空欄でも公開できます。分かる項目だけ入力してください。</p>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <label className="space-y-1.5">
                 <span className="text-xs font-black text-slate-600">レディースティ ベスト</span>
@@ -717,11 +730,10 @@ export const GolfIdCreatePage = () => {
                 <input className={textInputClass} inputMode="decimal" value={form.head_speed} onChange={(event) => updateField('head_speed', event.target.value)} placeholder="42" />
               </label>
             </div>
-          </div>
+          </details>
 
-          <div className={`rounded-[1.5rem] p-4 sm:p-6 ${golfIdDesign.lightCard} ${stepPanelClass(1)}`}>
-            <p className={golfIdDesign.badgeLight}>プロフィール</p>
-            <h2 className="mt-1 text-lg font-black text-slate-950">よく行くエリア・補足</h2>
+          <details open={Boolean(existingId || Object.keys(socialErrors).length || Object.keys(fieldErrors).length) || undefined} className={`rounded-[1.5rem] p-4 sm:p-6 ${golfIdDesign.lightCard} ${stepPanelClass(1)}`}>
+            <summary className="cursor-pointer py-2 text-base font-black text-slate-950">よく行くエリア・補足（任意）</summary>
             <p className="text-xs font-bold text-slate-500">通常公開に出したい情報だけ入力します。悩みはコーチ共有用としても使えます。</p>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <label className="space-y-1.5 sm:col-span-2">
@@ -754,11 +766,10 @@ export const GolfIdCreatePage = () => {
                 <input className={textInputClass} value={form.role_title} onChange={(event) => updateField('role_title', event.target.value)} placeholder="レッスンプロ" />
               </label>
             </div>
-          </div>
+          </details>
 
-          <div className={`rounded-[1.5rem] p-4 sm:p-6 ${golfIdDesign.lightCard} ${stepPanelClass(1)}`}>
-            <p className={golfIdDesign.badgeLight}>My Bag</p>
-            <h2 className="mt-1 text-lg font-black text-slate-950">クラブセッティング</h2>
+          <details open={Boolean(existingId || Object.keys(socialErrors).length || Object.keys(fieldErrors).length) || undefined} className={`rounded-[1.5rem] p-4 sm:p-6 ${golfIdDesign.lightCard} ${stepPanelClass(1)}`}>
+            <summary className="cursor-pointer py-2 text-base font-black text-slate-950">クラブセッティング（任意）</summary>
             <p className="text-xs font-bold text-slate-500">
               マイクラブと同じ編集画面です。ここで変更した内容を保存して公開すると、Golf IDのMy Bagにも反映されます。
             </p>
@@ -781,12 +792,11 @@ export const GolfIdCreatePage = () => {
                 desktopLayout="table"
               />
             </div>
-          </div>
+          </details>
 
-          <div className={`rounded-[1.5rem] p-4 sm:p-6 ${golfIdDesign.lightCard} ${stepPanelClass(1)}`}>
-            <p className={golfIdDesign.badgeLight}>SNS & Links</p>
-            <h2 className="mt-1 text-lg font-black text-slate-950">発信リンク</h2>
-            <p className="text-xs font-bold text-slate-500">初回はSNSリンク1つだけでOKです。あとから追加できます。</p>
+          <details open={Boolean(existingId || Object.keys(socialErrors).length || Object.keys(fieldErrors).length) || undefined} className={`rounded-[1.5rem] p-4 sm:p-6 ${golfIdDesign.lightCard} ${stepPanelClass(1)}`}>
+            <summary className="cursor-pointer py-2 text-base font-black text-slate-950">発信リンク（任意）</summary>
+            <p className="text-xs font-bold text-slate-500">リンクなしでも公開できます。あとから追加・変更できます。</p>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               {(Object.keys(socialUrlLabels) as GolfIdSocialLinkKey[]).map((key) => (
                 <label key={key} className="space-y-1.5">
@@ -857,7 +867,7 @@ export const GolfIdCreatePage = () => {
                 />
               </label>
             </div>
-          </div>
+          </details>
 
           <div className={`rounded-[1.5rem] p-4 sm:p-6 ${golfIdDesign.lightCard} ${stepPanelClass(3)}`}>
             <p className={golfIdDesign.badgeLight}>設定</p>
@@ -959,11 +969,11 @@ export const GolfIdCreatePage = () => {
             <button
               type="button"
               onClick={saveGolfId}
-              disabled={saving}
+              disabled={saving || loadingExisting}
               className={`inline-flex flex-1 items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-black transition disabled:cursor-wait disabled:bg-slate-400 ${golfIdDesign.primaryButton}`}
             >
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
-              {saving ? '保存中...' : '保存して公開'}
+              {loadingExisting ? '読み込み中...' : saving ? '保存中...' : '保存して公開'}
             </button>
             <Link
               to="/explore"
