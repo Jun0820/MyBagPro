@@ -28,6 +28,7 @@ export const AccountAuth: React.FC<AccountAuthProps> = ({
     nextDestination = null,
     entryTracked = false,
 }) => {
+    const creatingGolfId = nextDestination === 'create';
     const [isRegister, setIsRegister] = useState(initialMode === 'register');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -288,7 +289,8 @@ export const AccountAuth: React.FC<AccountAuthProps> = ({
     return (
         <div className="relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-[1.75rem] bg-white p-5 shadow-[0_20px_60px_rgba(15,23,42,0.15)] ring-1 ring-slate-100 animate-fadeIn scrollbar-hide md:max-h-[95vh] md:rounded-[2.25rem] md:p-7">
             <button 
-                onClick={onClose} 
+                onClick={onClose}
+                aria-label="閉じる"
                 className="absolute right-4 top-4 rounded-full p-2 text-slate-400 transition-colors hover:bg-slate-50 md:right-6 md:top-6"
             >
                 <Plus size={20} className="rotate-45" />
@@ -308,7 +310,7 @@ export const AccountAuth: React.FC<AccountAuthProps> = ({
                             !isRegister ? "bg-white text-trust-navy shadow-sm" : "text-slate-400 hover:text-slate-600"
                         )}
                     >
-                        LOGIN
+                        {creatingGolfId ? 'ログイン' : 'LOGIN'}
                     </button>
                     <button 
                         onClick={() => {
@@ -322,20 +324,22 @@ export const AccountAuth: React.FC<AccountAuthProps> = ({
                             isRegister ? "bg-white text-trust-navy shadow-sm" : "text-slate-400 hover:text-slate-600"
                         )}
                     >
-                        JOIN
+                        {creatingGolfId ? '新規登録' : 'JOIN'}
                     </button>
                 </div>
                 <h2 className="mb-2 text-[1.8rem] font-black tracking-tight text-trust-navy md:text-[2.25rem]">
-                    {isRegister ? '無料登録して診断へ' : 'ログインして診断へ'}
+                    {creatingGolfId ? (isRegister ? 'Golf IDを作る' : 'Golf IDにログイン') : isRegister ? '無料登録して診断へ' : 'ログインして診断へ'}
                 </h2>
                 <p className="text-sm font-bold leading-6 text-slate-500">
-                    {isRegister
+                    {creatingGolfId
+                        ? (isRegister ? '無料登録後に、表示名とID名を設定します。公開する項目は自分で選べます。' : 'ログイン後にプロフィールを編集できます。')
+                        : isRegister
                         ? '入力は3つだけ。診断結果を保存できる状態で始められます。'
                         : '保存したマイクラブと診断結果をここから再開できます。'}
                 </p>
             </div>
 
-            {isRegister && (
+            {isRegister && !creatingGolfId && (
                 <div className="mb-5 rounded-[1.5rem] bg-slate-50 px-4 py-4 md:mb-6 md:px-5">
                     <div className="flex items-start gap-2 text-sm font-bold leading-6 text-slate-600">
                         <CheckCircle2 size={16} className="mt-1 shrink-0 text-[#176534]" />
@@ -344,7 +348,7 @@ export const AccountAuth: React.FC<AccountAuthProps> = ({
                 </div>
             )}
 
-            {hasDraftToCarry && (
+            {!creatingGolfId && hasDraftToCarry && (
                 <div className="mb-5 rounded-[1.5rem] bg-golf-50/55 p-4 md:mb-6 md:p-5">
                     <div className="flex items-start justify-between gap-3">
                         <div>
@@ -365,7 +369,7 @@ export const AccountAuth: React.FC<AccountAuthProps> = ({
             <div className="space-y-4 md:space-y-5">
                 {isRegister && (
                     <div className="animate-fadeInDown">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1 mb-1.5 block">Full Name</label>
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1 mb-1.5 block">{creatingGolfId ? 'お名前' : 'Full Name'}</label>
                         <div className="relative group">
                             <User className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 group-focus-within:text-golf-500 transition-colors" size={18} />
                             <input
@@ -379,7 +383,7 @@ export const AccountAuth: React.FC<AccountAuthProps> = ({
                     </div>
                 )}
                 <div className="animate-fadeInDown" style={{ animationDelay: '0.1s' }}>
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1 mb-1.5 block">Email Address</label>
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1 mb-1.5 block">{creatingGolfId ? 'メールアドレス' : 'Email Address'}</label>
                     <div className="relative group">
                         <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 group-focus-within:text-golf-500 transition-colors" size={18} />
                         <input
@@ -392,7 +396,7 @@ export const AccountAuth: React.FC<AccountAuthProps> = ({
                     </div>
                 </div>
                 <div className="animate-fadeInDown" style={{ animationDelay: '0.2s' }}>
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1 mb-1.5 block">Password</label>
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1 mb-1.5 block">{creatingGolfId ? 'パスワード' : 'Password'}</label>
                     <div className="relative group">
                         <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 group-focus-within:text-golf-500 transition-colors" size={18} />
                         <input
@@ -448,7 +452,7 @@ export const AccountAuth: React.FC<AccountAuthProps> = ({
             </button>
 
             <div className="mt-5 text-center text-xs font-bold leading-6 text-slate-500 md:mt-6">
-                登録後にプロフィール詳細やベストスコアを追加できます。まずは診断に必要な最小情報だけで大丈夫です。
+                {creatingGolfId ? '「保存して公開」を押すまで、新しいGolf IDは公開されません。' : '登録後にプロフィール詳細やベストスコアを追加できます。まずは診断に必要な最小情報だけで大丈夫です。'}
             </div>
         </div>
     );
