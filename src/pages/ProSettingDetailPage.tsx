@@ -158,6 +158,8 @@ const pickUsageConfirmedSource = (setting: PublicSettingProfile) => {
 const getUsageConfirmedPeriod = (setting: PublicSettingProfile) => {
   const source = pickUsageConfirmedSource(setting);
   if (source) {
+    const interviewYear = source.notes?.match(/使用確認は([0-9]{4}年)の[^。]+取材時点/);
+    if (interviewYear) return interviewYear[1] + '（取材時点）';
     const dateLabel = extractSourceDateLabel(source);
     const usagePeriodLabel = toUsagePeriodLabel(dateLabel);
     if (usagePeriodLabel) return usagePeriodLabel;
