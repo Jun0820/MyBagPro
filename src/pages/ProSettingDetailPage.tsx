@@ -793,6 +793,15 @@ export const ProSettingDetailPage = () => {
               ))}
             </div>
           </div>
+          {setting.slug === 'kohei-okada' && (
+            <aside className="mt-4 rounded-lg bg-emerald-50 p-4 text-sm leading-6 text-emerald-950">
+              <h3 className="font-black">岡田晃平のアイアンは何番から？</h3>
+              <p className="mt-1">2026年4月9日のダンロップ公式一覧には、3番にZXi5、5番にZXi7とZ-FORGED IIの両方が載っています。2本の5番を同時に使ったかは確認できません。</p>
+              <p className="mt-2">下の飛距離表は過去の資料を含みます。4番の225ydは、公式一覧にある3番の飛距離ではありません。</p>
+              <a className="mt-2 inline-block font-bold underline underline-offset-4" href="https://sports.dunlop.co.jp/golf/players/detail/kohei_okada.html" target="_blank" rel="noopener noreferrer">ダンロップ公式で番手を確認する ↗</a>
+            </aside>
+          )}
+          <p className="mt-3 text-xs leading-5 text-slate-600"><span className="md:hidden">複数の行を開いて仕様を比較できます。<br /></span>購入先は広告リンクです。各店の検索結果で番手・ロフト・シャフトをご確認ください。</p>
           <div className="mt-3 overflow-hidden rounded-lg ring-1 ring-slate-200 md:mt-4">
             <div className="hidden bg-slate-100 md:grid md:grid-cols-[0.65fr_1fr_1.7fr_1.85fr_0.7fr_0.7fr_0.7fr_0.9fr_0.9fr]">
               {['クラブ', 'メーカー', 'クラブ名', 'シャフト', '重量', 'ロフト', '硬さ', distanceMode === 'carry' ? 'キャリー' : '総距離', '購入'].map((heading) => (
@@ -806,7 +815,7 @@ export const ProSettingDetailPage = () => {
               {setting.clubs.map((club, index) => {
                 const isDriver = club.category === 'Driver';
                 const shaftLabel = [club.shaftBrand, club.shaftModel].filter(Boolean).join(' ');
-                const clubKey = `${setting.slug}-${club.category}-${club.specLabel || index}`;
+                const clubKey = `${setting.slug}-${club.category}-${index}`;
                 const isExpanded = Boolean(expandedClubKeys[clubKey]);
                 return (
                   <div
@@ -925,9 +934,17 @@ export const ProSettingDetailPage = () => {
                     <div className="md:hidden">
                       <button
                         type="button"
-                        onClick={() => toggleClubDetails(clubKey)}
+                        onClick={() => {
+                          toggleClubDetails(clubKey);
+                          if (!isExpanded) trackEvent('open_club_details', {
+                            source_page: 'pro_setting_detail_club_card',
+                            profile_slug: setting.slug,
+                            model_name: club.model,
+                            club_category: club.category,
+                          });
+                        }}
                         aria-expanded={isExpanded}
-                        className="grid w-full grid-cols-[2.8rem_4.4rem_minmax(0,1fr)_4.2rem_1.25rem] items-center gap-2 px-3 py-3 text-left"
+                        className="grid w-full grid-cols-[2.8rem_minmax(0,1fr)_4.2rem_1.25rem] items-center gap-2 px-3 py-3 text-left"
                       >
                         <div className="min-w-0">
                           <div className="text-[11px] font-black uppercase tracking-[0.1em] text-slate-500">
@@ -935,15 +952,14 @@ export const ProSettingDetailPage = () => {
                           </div>
                         </div>
                         <div className="min-w-0">
-                          <div className="truncate text-xs font-black text-slate-600">{club.brand || EMPTY_LABEL}</div>
-                        </div>
-                        <div className="min-w-0">
-                          <div className="truncate text-sm font-black leading-5 text-trust-navy">{club.model}</div>
+                          <div className="break-words text-xs font-black text-slate-600">{club.brand || EMPTY_LABEL}</div>
+                          <div className="break-words text-sm font-black leading-5 text-trust-navy">{club.model}</div>
                         </div>
                         <div className="text-right">
                           <div className="text-sm font-black text-golf-700">
                             {formatDistanceForMode(distanceMode, club.category, club.carryDistance, club.totalDistance)}
                           </div>
+                          <span className="text-[11px] font-bold text-emerald-800">{isExpanded ? '閉じる' : '仕様・購入先'}</span>
                         </div>
                         <ChevronDown
                           size={16}
@@ -972,7 +988,7 @@ export const ProSettingDetailPage = () => {
 
                           {club.sourceNote ? (
                             <div className="mt-2 rounded-md bg-slate-50 px-3 py-2 text-xs font-bold leading-5 text-slate-500">
-                              {club.sourceNote}
+                              {setting.slug === 'kohei-okada' && club.specLabel === '4I' ? '過去の資料に基づく4番の参考値です。2026年4月9日の公式一覧に4番はありません。' : club.sourceNote}
                             </div>
                           ) : null}
 
