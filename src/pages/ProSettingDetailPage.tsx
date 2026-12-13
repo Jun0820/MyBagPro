@@ -156,6 +156,8 @@ const pickUsageConfirmedSource = (setting: PublicSettingProfile) => {
 };
 
 const getUsageConfirmedPeriod = (setting: PublicSettingProfile) => {
+  const season = setting.sources.find(s => s.type === 'youtube')?.notes?.match(/^([0-9]{4}年[春夏秋冬])の使用クラブ/);
+  if (season) return season[1];
   const source = pickUsageConfirmedSource(setting);
   if (source) {
     const interviewYear = source.notes?.match(/使用確認は([0-9]{4}年)の[^。]+取材時点/);
@@ -526,6 +528,8 @@ export const ProSettingDetailPage = () => {
 
   const driverClub = setting.clubs.find((club) => club.category === 'Driver');
   const driverDetail = driverClub?.productSlug ? getDriverDetailBySlug(driverClub.productSlug) : undefined;
+  const useEstimates = setting.clubs.some(c => c.sourceNote?.startsWith('本人の飛距離目安 ')) &&
+    setting.clubs.every(c => c.carryDistance == null && c.totalDistance == null);
   const youtubeSource = setting.sources.find((source) => source.type === 'youtube');
   const primaryYoutubeEmbed = youtubeSource ? getYoutubeEmbedUrl(youtubeSource.url) : null;
   const channelLinks: Array<{ label: string; url: string; icon: typeof Globe }> = [];
@@ -772,8 +776,9 @@ export const ProSettingDetailPage = () => {
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
               <h2 className="text-2xl font-black text-trust-navy">クラブセッティング</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-500">飛距離はキャリーと総距離を切り替えて確認できます。</p>
+              <p className="mt-2 text-sm leading-6 text-slate-500">{useEstimates ? '飛距離は本人が紹介した目安です。キャリーと総距離の区別は全番手で明示されていません。' : '飛距離はキャリーと総距離を切り替えて確認できます。'}</p>
             </div>
+            {useEstimates ? (youtubeSource && <a className="text-sm font-bold text-golf-700 underline" href={youtubeSource.url} target="_blank" rel="noopener noreferrer">本人の解説を動画で見る ↗</a>) : (
             <div className="inline-flex self-start rounded-full bg-slate-100 p-1 ring-1 ring-slate-200">
               {[
                 { id: 'carry', label: 'キャリー' },
@@ -791,7 +796,7 @@ export const ProSettingDetailPage = () => {
                   {tab.label}
                 </button>
               ))}
-            </div>
+            </div>)}
           </div>
           {setting.slug === 'kohei-okada' && (
             <aside className="mt-4 rounded-lg bg-emerald-50 p-4 text-sm leading-6 text-emerald-950">
@@ -804,7 +809,7 @@ export const ProSettingDetailPage = () => {
           <p className="mt-3 text-xs leading-5 text-slate-600"><span className="md:hidden">複数の行を開いて仕様を比較できます。<br /></span>購入先は広告リンクです。各店の検索結果で番手・ロフト・シャフトをご確認ください。</p>
           <div className="mt-3 overflow-hidden rounded-lg ring-1 ring-slate-200 md:mt-4">
             <div className="hidden bg-slate-100 md:grid md:grid-cols-[0.65fr_1fr_1.7fr_1.85fr_0.7fr_0.7fr_0.7fr_0.9fr_0.9fr]">
-              {['クラブ', 'メーカー', 'クラブ名', 'シャフト', '重量', 'ロフト', '硬さ', distanceMode === 'carry' ? 'キャリー' : '総距離', '購入'].map((heading) => (
+              {['クラブ', 'メーカー', 'クラブ名', 'シャフト', '重量', 'ロフト', '硬さ', useEstimates ? '目安' : distanceMode === 'carry' ? 'キャリー' : '総距離', '購入'].map((heading) => (
                 <div key={heading} className="px-4 py-3 text-[11px] font-black uppercase tracking-[0.16em] text-slate-500">
                   {heading}
                 </div>
@@ -846,7 +851,7 @@ export const ProSettingDetailPage = () => {
                       </div>
                       <div>
                         <div className="text-sm font-bold text-slate-600">
-                          {formatDistanceForMode(distanceMode, club.category, club.carryDistance, club.totalDistance)}
+                          {useEstimates ? (club.sourceNote?.match(/^本人の飛距離目安 ([0-9〜]+yd)/)?.[1] || EMPTY_LABEL) : formatDistanceForMode(distanceMode, club.category, club.carryDistance, club.totalDistance)}
                         </div>
                       </div>
                       <div className="flex flex-col gap-2">
@@ -957,7 +962,7 @@ export const ProSettingDetailPage = () => {
                         </div>
                         <div className="text-right">
                           <div className="text-sm font-black text-golf-700">
-                            {formatDistanceForMode(distanceMode, club.category, club.carryDistance, club.totalDistance)}
+                            {useEstimates ? (club.sourceNote?.match(/^本人の飛距離目安 ([0-9〜]+yd)/)?.[1] || EMPTY_LABEL) : formatDistanceForMode(distanceMode, club.category, club.carryDistance, club.totalDistance)}
                           </div>
                           <span className="text-[11px] font-bold text-emerald-800">{isExpanded ? '閉じる' : '仕様・購入先'}</span>
                         </div>
