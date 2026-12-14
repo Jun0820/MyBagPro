@@ -7,18 +7,25 @@ import { driverSeries } from '../lib/driverGuides.mjs';
 import { instagramProfileImages } from '../lib/instagramProfileImages';
 import { useDiagnosis } from '../context/DiagnosisContext';
 
-const compact = (value:string) => value.normalize('NFKC').toLowerCase().replace(/[\s・]+/g,'');
+import { nameLookup } from '../lib/nameLookup.mjs';
+
+declare const __PUBLIC_PLAYER_NAMES__: string[][];
+const lookup=nameLookup(__PUBLIC_PLAYER_NAMES__);
 const smallLink = 'inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-bold text-emerald-800 hover:underline';
 
 export function MyBagProHome() {
   const [query,setQuery] = useState('');
   const navigate=useNavigate();
   const {user}=useDiagnosis();
-  function search() {
+  const [open,setOpen] = useState(false);
+  const [active,setActive] = useState(-1);
+  const {direct,matches}=lookup(query);
+  const choices=matches.slice(0,5);
+  const visible=open && choices.length>0;
+  function search(slug?:string) {
     const q=query.trim();
-    const player=picks.players.find(([,name])=>compact(q)===compact(name));
-    if (q) trackEvent('search_from_home',{destination:player?'pro_setting_detail':'pros'});
-    navigate(player?'/pros/'+player[0]:q?'/pros?search='+encodeURIComponent(q):'/pros');
+    if (q) trackEvent('search_from_home',{destination:slug?'pro_setting_detail':'pros'});
+    navigate(slug?'/pros/'+slug:q?'/pros?search='+encodeURIComponent(q):'/pros');
   }
   function diagnosis() {
     trackEvent('start_ai_diagnosis',{source_page:'home_hero',destination:user.isLoggedIn?'diagnosis':'create_mypage_then_diagnosis'});
@@ -29,11 +36,37 @@ export function MyBagProHome() {
       <img src="/article-visuals/golf-bag-course.jpg" alt="" className="absolute inset-y-0 right-0 -z-20 h-full w-full object-cover object-center md:w-2/3"/>
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(95deg,rgba(7,40,27,.98),rgba(8,40,28,.77)_48%,rgba(7,40,27,.14))] md:bg-[linear-gradient(90deg,#0c3326_34%,transparent_92%)]"/>
       <h1 className="text-[clamp(1.4rem,6.5vw,2rem)] font-black leading-[1.35] tracking-tight md:text-[2.6rem]">プロのクラブから、<br/>自分の一本を探す。</h1>
-      <form role="search" className="mt-4 flex max-w-lg items-center gap-2 rounded-xl bg-white p-1.5 pl-3 text-slate-900 shadow-sm md:mt-6" onSubmit={e=>{e.preventDefault();search();}}>
+      <form role="search" className="mt-4 max-w-lg rounded-xl bg-white text-slate-900 shadow-sm md:mt-6"
+        onBlur={e=>{if (!e.currentTarget.contains(e.relatedTarget)) {setOpen(false);setActive(-1);}}}
+        onSubmit={e=>{e.preventDefault();search(visible && active>=0?choices[active]?.slug:direct?.slug);}}>
+        <div className="flex items-center gap-2 p-1.5 pl-3">
         <Search size={18} className="shrink-0 text-slate-500"/>
-        <input type="search" aria-label="選手名・メーカー・番手で検索" placeholder="選手名・クラブ名" value={query} onChange={e=>setQuery(e.target.value)}
+        <input type="search" aria-label="選手名・メーカー・番手で検索" placeholder="選手名・クラブ名" value={query}
+          role="combobox" aria-autocomplete="list" aria-controls="player-choices" aria-expanded={visible}
+          aria-activedescendant={visible && active>=0?'home-player-'+active:undefined}
+          autoComplete="off" onFocus={()=>setOpen(true)} onClick={()=>setOpen(true)}
+          onChange={e=>{setQuery(e.target.value);setOpen(true);setActive(-1);}}
+          onKeyDown={e=>{
+            if (e.nativeEvent.isComposing || e.keyCode===229) return;
+            if (e.key==='Escape' && visible) {e.preventDefault();setOpen(false);setActive(-1);}
+            if (choices.length && (e.key==='ArrowDown' || e.key==='ArrowUp')) {
+              e.preventDefault();setOpen(true);
+              setActive(i=>e.key==='ArrowDown'?(i+1)%choices.length:i<=0?choices.length-1:i-1);
+            }
+          }}
           className="h-11 min-w-0 flex-1 text-base placeholder:text-sm placeholder:text-slate-500 focus:outline-emerald-700"/>
         <button className="h-11 shrink-0 rounded-lg bg-[#166342] px-4 text-sm font-bold text-white hover:bg-emerald-900">検索</button>
+        </div>
+        <ul id="player-choices" role="listbox" aria-label="選手候補" hidden={!visible} className="border-t border-slate-200">
+          {choices.map((player,i)=><li role="option" key={player.slug} id={'home-player-'+i} aria-selected={active===i}
+            onMouseDown={e=>e.preventDefault()} onClick={()=>search(player.slug)}
+            className="flex min-h-12 cursor-pointer items-center justify-between gap-2 px-4 py-2 text-sm hover:bg-emerald-50 aria-selected:bg-emerald-100">
+            <span><b>{player.name}</b>{player.kana && player.kana!==player.name && <span className="ml-2 inline-block text-xs text-slate-600">{player.kana}</span>}</span>
+            <ChevronRight size={16} className="shrink-0 text-emerald-800"/>
+          </li>)}
+        </ul>
+        {visible && <button type="button" className="min-h-11 w-full rounded-b-xl border-t px-4 text-left text-sm font-bold text-emerald-800"
+          onMouseDown={e=>e.preventDefault()} onClick={()=>search()}>クラブ・資料も含めて一覧で探す →</button>}
       </form>
     </section>
     <nav aria-label="目的から探す" className="mt-3 grid grid-cols-2 gap-2 md:gap-4">

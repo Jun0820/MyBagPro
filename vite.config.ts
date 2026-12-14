@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { resolve } from 'node:path'
@@ -100,8 +101,15 @@ const brandIndexHtmlPlugin = (brand: BrandKey | null): Plugin => ({
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const brand = toBrandKey(env.VITE_BRAND)
+  type Player = {slug:string; display_name:string; kana_name?:string; is_published:boolean}
+  const published: {profiles:{profile:Player}[]} = JSON.parse(
+    readFileSync(resolve(__dirname,'public/published-profiles-fallback.json'),'utf8'))
+  const names = published.profiles.map(item=>item.profile)
+    .filter(p=>p.is_published===true && p.display_name && p.slug && /^[a-zA-Z0-9_-]+$/.test(p.slug))
+    .map(p=>[p.slug,p.display_name,p.kana_name || ''])
 
   return {
+    define: { __PUBLIC_PLAYER_NAMES__: JSON.stringify(names) },
     plugins: [brandIndexHtmlPlugin(brand), react()],
     // mybagpro.jp/app/ サブディレクトリに配置
     base: '/',
