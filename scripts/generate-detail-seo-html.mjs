@@ -154,9 +154,9 @@ const records = profiles.flatMap(({profile:p,bagItems,sources})=>bagItems
   .sort((a,b)=>b.year-a.year || a.model.localeCompare(b.model,'ja'));
 landing(siteUrl,'/clubs/drivers','プロの使用ドライバー一覧',
   catalogDescription,
-  '<p>'+escapeHtml(catalogNote)+'</p>'+guideNav+'<p>年は番手表の対象年で、現在の使用状況とは異なる場合があります。</p><ul>'+records.map(r=>
+  '<details><summary>比較ガイド</summary>'+guideNav+'</details><p>年は番手表の対象年で、現在の使用状況とは異なる場合があります。</p><ul>'+records.map(r=>
     `<li><a href="/pros/${r.slug}">${escapeHtml(r.name)}（${escapeHtml(r.year)}年）</a> ${escapeHtml(r.model)}${r.kind==="ミニ"?"（ミニドライバー）":""}<br>ロフト　${escapeHtml(r.loft || '記載なし')}　シャフト　${escapeHtml(r.shaft || '記載なし')}</li>`
-  ).join('')+'</ul>');
+  ).join('')+'</ul><p>'+escapeHtml(catalogNote)+'</p>');
 console.log('Driver records:',records.length);
 
 landing(siteUrl,buy.path,buy.title,buy.description,
