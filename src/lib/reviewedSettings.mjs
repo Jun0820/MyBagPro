@@ -1,3 +1,4 @@
+import { equipmentNotes, observedArticle, observedPackage } from './equipmentNotes.mjs';
 import { videoNote } from './videoReports.mjs';
 import { applyReport, reportArticle } from './settingReports.mjs';
 export const holdNotice = '出典を確認できないため、クラブとボールの掲載を保留しています。';
@@ -205,6 +206,7 @@ export function reviewArticle(row) {
     .replace(/2026年マスターズ出場時点で参照/g, 'マスターズ出場時に参照');
   const note = videoNote(slug);
   const supplement = note ? '\n\n## 本人の動画解説（掲載一覧とは別の記録）\n\n'+note.text+'\n\n['+note.title+']('+note.url+')\n\n## '+year+'年の掲載記録' : '';
+  if (equipmentNotes[slug]) return observedArticle(row,slug,year,dated(row.body));
   const title = dated(row.title).replace(/【2026年最新】|【2026年マスターズ出場】/g,'');
   return { ...row, season_year: year, title: title.includes(year+'年') ? title : title+'（'+year+'年資料）',
     excerpt: year+'年の資料に基づく記録です。'+dated(row.excerpt),
@@ -222,6 +224,9 @@ export function reviewPackage(entry) {
   if (updated !== entry) return updated;
   const reviewed = reviewProfile(entry.profile);
   if (reviewed.summary === holdNotice) return { profile: reviewed, bagItems: [], sources: [] };
+  if (equipmentNotes[profile.slug] && profile.summary === profiles[profile.slug][1]) {
+    return observedPackage(entry,reviewed);
+  }
   const note = videoNote(profile.slug);
   if (note && profile.summary === profiles[profile.slug][1] && !entry.sources.some(s=>s.source_url===note.url)) {
     const intro = profile.slug === 'kanazawa-shina' ? '番手一覧は2025年ミヤギテレビ杯ダンロップ女子オープン取材時の記録です。' :

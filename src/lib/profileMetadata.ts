@@ -60,7 +60,7 @@ const metadataBySlug: Record<string, Partial<ProfileMetadata>> = {
   'mikumu-horikawa': { category: 'japan_men', contractStatus: 'checking' },
   'ryosuke-kinoshita': { category: 'japan_men', contractStatus: 'club_contract', contractMaker: 'テーラーメイド' },
   'taichi-nabetani': { category: 'japan_men', contractStatus: 'checking' },
-  'takamitsu-tokimatsu': { category: 'japan_men', contractStatus: 'club_contract', contractMaker: 'ブリヂストン' },
+  'takamitsu-tokimatsu': { category: 'japan_men', contractStatus: 'checking' },
   'tomoharu-otsuki': { category: 'japan_men', contractStatus: 'checking' },
   'yosuke-tsukada': { category: 'japan_men', contractStatus: 'checking' },
   'yuta-sugiura': { category: 'japan_men', contractStatus: 'checking' },

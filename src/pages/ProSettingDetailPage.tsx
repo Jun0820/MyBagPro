@@ -541,11 +541,12 @@ export const ProSettingDetailPage = () => {
   if (xChannelUrl) channelLinks.push({ label: 'X', url: xChannelUrl, icon: Twitter });
 
   const visuals = getProfileVisuals(setting.slug, setting.instagramHandle);
+  const observations = setting.sources.filter(source => source.notes && source.title.startsWith('用具別記録｜'));
   const profileFacts = [
     { label: '生年月日', value: setting.birthDate || EMPTY_LABEL },
     { label: '出身地', value: formatBirthplace(setting.birthplace, setting.nationality) },
     { label: '契約', value: setting.contractDisplay },
-    { label: 'ボール', value: setting.ball },
+    { label: setting.seasonYear && observations.length ? setting.seasonYear+'年のボール' : 'ボール', value: setting.ball },
   ];
   const statCards = [
     { label: 'ヘッドスピード', value: formatStatLabel(setting.headSpeed) },
@@ -555,7 +556,7 @@ export const ProSettingDetailPage = () => {
   const dataFreshnessItems = buildDataFreshnessItems(setting);
   const datedHeadline = /^20\d{2}年/.test(setting.strengths[0]) && setting.strengths[2]?.endsWith('本掲載')
     ? setting.strengths.join('｜') : undefined;
-  const compactTagline = !setting.clubs.length ? '使用クラブ確認中' :
+  const compactTagline = observations.length ? (setting.clubs.length ? '用具別の記録と'+setting.seasonYear+'年の番手表' : '用具別の記録') : !setting.clubs.length ? '使用クラブ確認中' :
     setting.seasonYear && setting.seasonYear < new Date().getFullYear()
       ? setting.seasonYear + '年の記録｜現在の使用クラブは未確認です' : datedHeadline ?? shortenTagline(setting.tagline);
 
@@ -626,7 +627,7 @@ export const ProSettingDetailPage = () => {
               <div key={fact.label} className="rounded-[1rem] border border-white/10 bg-white/5 px-3 py-2.5 md:rounded-2xl">
                 <dt className="text-[10px] font-black tracking-[0.14em] text-slate-400">{fact.label}</dt>
                 <dd className="mt-1 text-sm font-black leading-5 text-white">{fact.value}</dd>
-                {fact.label === 'ボール' && fact.value !== EMPTY_LABEL ? (
+                {fact.label.endsWith('ボール') && fact.value !== EMPTY_LABEL ? (
                   <div className="mt-2 flex flex-wrap gap-2">
                   <a
                     href={getAffiliateUrl('', fact.value, 'RAKUTEN')}
@@ -774,11 +775,22 @@ export const ProSettingDetailPage = () => {
         </div>
       </section>
 
+      {observations.length > 0 && (
+        <section className="mt-4 rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200 md:mt-6 md:p-5">
+          <h2 className="text-xl font-black text-trust-navy">用具別の記録</h2>
+          {observations.map(source => (
+            <div className="mt-3 border-t border-slate-100 pt-3 text-sm leading-6" key={source.url}>
+              <a className="font-bold text-golf-700 underline underline-offset-4" href={source.url} target="_blank" rel="noopener noreferrer">{source.title.replace(/^用具別記録｜/, "")} ↗</a>
+              <p className="mt-1 text-slate-700">{source.notes}</p>
+            </div>
+          ))}
+        </section>
+      )}
       {setting.clubs.length > 0 && <section className="mt-4 md:mt-6">
         <div className="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200/80 md:p-5">
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
-              <h2 className="text-2xl font-black text-trust-navy">クラブセッティング</h2>
+              <h2 className="text-2xl font-black text-trust-navy">{observations.length ? setting.seasonYear+'年のクラブセッティング' : 'クラブセッティング'}</h2>
               <p className="mt-2 text-sm leading-6 text-slate-500">{useEstimates ? '飛距離は本人が紹介した目安です。キャリーと総距離の区別は全番手で明示されていません。' : '飛距離はキャリーと総距離を切り替えて確認できます。'}</p>
             </div>
             {useEstimates ? (youtubeSource && <a className="text-sm font-bold text-golf-700 underline" href={youtubeSource.url} target="_blank" rel="noopener noreferrer">本人の解説を動画で見る ↗</a>) : (
