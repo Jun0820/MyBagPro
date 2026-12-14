@@ -49,11 +49,11 @@ assert.match(miura,/3lJ7DenZIMM/);
 assert.doesNotMatch(miura,/2019年ダイキンオーキッドレディス時点/);
 assert.doesNotMatch(read('pros/takamitsu-tokimatsu/index.html'),/11361|GT3/);
 
-import { driverGuides, driverSeries, loftLabel, tournament, filterDaikin } from '../src/lib/driverGuides.mjs';
+import { driverGuides, driverSeries, loftLabel, tournament, filterDaikin, shaftGuides } from '../src/lib/driverGuides.mjs';
 const cohort = driverGuides[0].rows;
 assert.equal(new Set(cohort.map(r=>r.slug)).size,12);
 assert.deepEqual([9,10.5,7.5].map(v=>cohort.filter(r=>r.loft===v).length),[7,4,1]);
-assert.deepEqual(driverGuides.map(g=>g.rows.length),[12,5,3,4,6,3,3,11,4,7,14]);
+assert.deepEqual(driverGuides.map(g=>g.rows.length),[12,5,3,4,6,3,3,11,4,7,14,10,8,4]);
 for (const group of driverSeries) {
   const children = driverGuides.filter(g=>g.family===group.family && g.model);
   assert.equal(new Set(group.rows.map(r=>r.slug)).size,group.rows.length);
@@ -66,7 +66,7 @@ for (const guide of driverGuides) {
   assert.equal(html.match(/<th scope="row">/g).length,guide.rows.length);
   for (const r of guide.rows) {
     assert.ok(html.includes(esc(loftLabel(r))) && html.includes(esc(r.shaft)));
-    if (r.rawModel && guide!==tournament) {
+    if (r.rawModel && guide!==tournament && !shaftGuides.includes(guide)) {
       const normalized = r.rawModel.replace(/ Driver$|ドライバー$/,'').replace(/Triple Diamond|◆◆◆[(]トリプルダイヤモンド[)]/,'◆◆◆').replace('◆◆◆MAX','◆◆◆ MAX').trim();
       assert.equal(normalized,r.model);
     }
@@ -75,7 +75,7 @@ for (const guide of driverGuides) {
     assert.ok(p.bagItems.some(c=>c.category==='Driver' && (r.rawModel ? c.model_name===r.rawModel : c.model_name.replace(/ Driver$/,'')===r.model) && parseFloat(c.loft_label)===r.loft),r.slug);
     assert.ok(p.sources.some(s=>s.source_url===r.url) && r.url.startsWith('https://'));
     assert.ok(html.includes('href="'+esc(r.url)+'"') && html.includes('href="/pros/'+r.slug+'"'));
-    if (guide.model || guide===tournament) assert.ok(read('pros/'+r.slug+'/index.html').includes('href="'+guide.path+'"'));
+    if (guide.model || guide===tournament || shaftGuides.includes(guide)) assert.ok(read('pros/'+r.slug+'/index.html').includes('href="'+guide.path+'"'));
   }
 }
 
@@ -88,4 +88,11 @@ for (const r of tournament.rows) {
   const c=p.bagItems.find(c=>c.category==='Driver' && c.model_name===r.rawModel);
   assert.deepEqual([c.loft_label,c.shaft_weight,c.shaft_flex],[r.loftText,r.weight,r.flex],r.slug);
   assert.match(r.url,/^https:\/\/news\.golfdigest\.co\.jp\/players\/setting\/\d+\/2026\/1\/$/);
+}
+assert.equal(new Set(shaftGuides.flatMap(g=>g.rows.map(r=>r.slug))).size,22);
+assert.deepEqual(shaftGuides.map(g=>['40g台','50g台','60g台','70g台'].map(b=>g.rows.filter(r=>r.band===b).length)),[[0,4,5,1],[1,7,0,0],[1,1,1,1]]);
+for(const g of shaftGuides) for(const row of g.rows){
+  assert.ok(row.shaftName.includes(g.label) && row.source==='GDO');
+  const club=profiles.find(p=>p.profile.slug===row.slug).bagItems.find(c=>c.category==='Driver' && c.model_name===(row.rawModel || row.model+' Driver'));
+  assert.equal(club.shaft_flex,row.flex,row.slug);
 }

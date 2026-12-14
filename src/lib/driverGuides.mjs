@@ -72,7 +72,34 @@ export const tournament = {
   method:'2026年12月14日集計。MyBagPro掲載選手のうち、2026年ダイキンオーキッドレディスのGDO取材で1Wのモデル・ロフト・シャフトの重量と硬さを照合できた14人を1人1件で集計。小祝さくらは練習日撮影の15本に含まれる1Wです。資料の50g台表記12人と、53g・55gの各1人を同じ重量帯に含めました。9°＋は9°と分け、調整量は推定していません。硬さは資料の記号で、銘柄間で同じ硬さとは限りません。出場者全員やツアー全体の使用率、現在の使用を示すものではありません。',
   rows:daikin.map(r=>({...r,source:'GDO',when:'ダイキンオーキッドレディス'+(r.practice?'・練習日':''),shaft:[r.shaftName,r.weight,r.flex].join(' ')})),
 };
-export const driverGuides = [...models,tournament];
+
 export function filterDaikin(loft='',flex='') {
   return tournament.rows.filter(r=>(!loft || r.loftText===loft) && (!flex || r.flex===flex));
 }
+
+// A player may appear in both a head comparison and a tournament report.
+// Use one GDO observation per player, preferring the tournament's original loft notation.
+const shaftPool = new Map([...driverSeries,tournament].flatMap(g=>g.rows)
+  .filter(r=>r.source==='GDO').map(r=>[r.slug,r]));
+export const shaftGuides = [
+  {slug:'ventus-2026',label:'VENTUS',
+   title:'VENTUS（ベンタス）使用プロ10人｜24・TR・色別の重量と硬さ【2026年】',
+   description:'ドライバー用のVENTUSを比較した10人のうち、50g台は4人、60g台は5人、70g台は1人。銘柄の「24」「TR」は取材資料の表記を残しました。',
+   note:'神谷そらと河本力はどちらもQUANTUM ◆◆◆の10.5°。神谷は24 VENTUS BLACKの50g台X、河本はVENTUS BLACKの60g台TXです。BLACKの文字だけで同じ仕様と判断せず、世代の記載と重量も確認してください。TRだけの表記から色は推定していません。'},
+  {slug:'speeder-nx-2026',label:'SPEEDER NX',
+   title:'SPEEDER NX（スピーダーNX）使用プロ8人｜GOLD・VIOLET・GREEN・BLACKの比較【2026年】',
+   description:'8人とも硬さはS。GOLDが4人、VIOLETが2人、GREENとBLACKが各1人でした。重量は40g台が1人、50g台が7人です。',
+   note:'吉田鈴と西村優菜はどちらもQUANTUM ◆◆◆ MAXの9°にVIOLETのSを組み合わせています。吉田は40g台、西村は50g台。購入候補の表記で見落としやすい違いは重量帯です。'},
+  {slug:'diamana-2026',label:'Diamana',
+   title:'Diamana（ディアマナ）使用プロ4人｜WB・Stinger・D-LIMITEDの重量比較【2026年】',
+   description:'4人のドライバーを比較すると、WBは43gと73g、Stingerは53g、D-LIMITEDは60g台。個別のグラム表記と重量帯を分けて掲載しています。',
+   note:'同じG440 KにWBを挿した2人でも、リディア・コーは43gのS、ホブランは73gのTX。ヘッドのロフトも7.5°と9°で異なります。試打でシャフトの差を見たいときは、ヘッドとロフトをそろえて比べましょう。'},
+].map(g=>{
+  const rows = [...shaftPool.values()].filter(r=>r.shaft.includes(g.label)).map(r=>{
+    const [,shaftName,weight,flex] = r.shaft.match(/^(.+) (\d+g台?) (R|S|X|TX)$/);
+    return {...r,shaftName,weight,flex,band:Math.floor(parseInt(weight,10)/10)*10+'g台'};
+  }).sort((a,b)=>a.band.localeCompare(b.band)||a.shaft.localeCompare(b.shaft));
+  return {...g,rows,model:'',family:'ドライバー用シャフト',path:'/clubs/drivers/'+g.slug,
+    method:'2026年12月14日集計。MyBagProのG440・Qi4D・QUANTUMの比較とダイキンオーキッドレディスの記録から、GDOの2026年取材で1Wの'+g.label+'の型名・重量・硬さがそろった'+rows.length+'人を抽出。練習日を含め1人1件、重複時は大会別の表記を優先。絞り込みでは43gを40g台のように分類し、個別欄には元の表記を残しています。硬さの記号は製品間の性能の一致を意味しません。ツアー全体の使用率や現在の使用を示すものではありません。'};
+});
+export const driverGuides = [...models,tournament,...shaftGuides];

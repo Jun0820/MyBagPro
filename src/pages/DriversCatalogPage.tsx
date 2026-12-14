@@ -1,4 +1,4 @@
-import { driverGuides, driverSeries, tournament } from '../lib/driverGuides.mjs';
+import { driverGuides, driverSeries, tournament, shaftGuides } from '../lib/driverGuides.mjs';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchPublishedSettingProfiles, type PublicSettingProfile } from '../lib/contentProfiles';
@@ -47,6 +47,8 @@ export const DriversCatalogPage = () => {
           女子プロ14人のシャフト比較　50g台のR・S・Xを見比べる →
           <span className="mt-1 block text-xs font-normal text-emerald-100">2026年 ダイキンオーキッドレディス</span>
         </Link>
+        <h3 className="mt-4 text-sm font-bold">シャフトから探す</h3>
+        <div className="mt-2 flex flex-wrap gap-2">{shaftGuides.map(g=><Link key={g.slug} to={g.path} className="rounded-xl bg-white px-3 py-3 text-sm font-bold text-golf-700 underline">{g.label}　{g.rows.length}人</Link>)}</div>
         {driverSeries.map(series=><div key={series.slug} className="mt-3 flex flex-wrap items-center gap-2">
           <Link to={series.path} className="w-full py-2 text-sm font-bold text-golf-700 underline md:w-64">{series.family}　{series.rows.length}人を比較 →</Link>
           {driverGuides.filter(g=>g.family===series.family && g.model).map(g=>
