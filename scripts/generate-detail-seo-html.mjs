@@ -1,3 +1,4 @@
+import { catalogDescription, catalogNote, driverKind, loftKey } from '../src/lib/driverCatalog.mjs';
 import buy from '../src/data/qi4d-buy.json' with {type:'json'};
 import { driverGuides, loftLabel, tournament, shaftGuides } from '../src/lib/driverGuides.mjs';
 import fs from 'node:fs';
@@ -148,13 +149,13 @@ landing(siteUrl,'/sitemap','サイトマップ','MyBagPro の主要ページ一�
 const records = profiles.flatMap(({profile:p,bagItems,sources})=>bagItems
   .filter(c=>c.category==='Driver' && c.model_name && sources.some(s=>s.source_url) && p.season_year)
   .map(c=>({year:p.season_year, slug:p.slug, name:p.display_name,
-    model:[c.brand,c.model_name].filter(Boolean).join(' '), loft:c.loft_label,
+    model:[c.brand,c.model_name].filter(Boolean).join(' '), loft:loftKey(c.loft_label), kind:driverKind(c.model_name,c.spec_label),
     shaft:[c.shaft_brand,c.shaft_model,c.shaft_flex].filter(Boolean).join(' ')})))
   .sort((a,b)=>b.year-a.year || a.model.localeCompare(b.model,'ja'));
 landing(siteUrl,'/clubs/drivers','プロの使用ドライバー一覧',
-  'プロの使用ドライバーをモデル別に比較。気になるモデルの使用選手とクラブセッティングを確認できます。',
-  guideNav+'<p>年は番手表の対象年で、現在の使用状況とは異なる場合があります。</p><ul>'+records.map(r=>
-    `<li><a href="/pros/${r.slug}">${escapeHtml(r.name)}（${escapeHtml(r.year)}年）</a> ${escapeHtml(r.model)}<br>ロフト　${escapeHtml(r.loft || '記載なし')}　シャフト　${escapeHtml(r.shaft || '記載なし')}</li>`
+  catalogDescription,
+  '<p>'+escapeHtml(catalogNote)+'</p>'+guideNav+'<p>年は番手表の対象年で、現在の使用状況とは異なる場合があります。</p><ul>'+records.map(r=>
+    `<li><a href="/pros/${r.slug}">${escapeHtml(r.name)}（${escapeHtml(r.year)}年）</a> ${escapeHtml(r.model)}${r.kind==="ミニ"?"（ミニドライバー）":""}<br>ロフト　${escapeHtml(r.loft || '記載なし')}　シャフト　${escapeHtml(r.shaft || '記載なし')}</li>`
   ).join('')+'</ul>');
 console.log('Driver records:',records.length);
 

@@ -1,3 +1,4 @@
+import { catalogDescription } from '../lib/driverCatalog.mjs';
 import buy from '../data/qi4d-buy.json';
 import { driverGuides } from '../lib/driverGuides.mjs';
 import { useEffect } from 'react';
@@ -46,7 +47,7 @@ const getRouteSeoMap = (): Record<string, { title: string; description: string; 
     },
     '/clubs/drivers': {
       title: 'プロの使用ドライバー一覧',
-      description: 'プロの使用ドライバーをモデル別に比較。気になるモデルの使用選手とクラブセッティングを確認できます。',
+      description: catalogDescription,
     },
     '/articles': {
       title: '更新記事一覧',
