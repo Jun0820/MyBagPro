@@ -1,3 +1,4 @@
+import buy from '../src/data/qi4d-buy.json' with {type:'json'};
 import { driverGuides, loftLabel, tournament, shaftGuides } from '../src/lib/driverGuides.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -71,7 +72,7 @@ const writeHtml = (urlPath, html) => {
 };
 
 const guideLink = g => `<a href="${g.path}">${escapeHtml(g.title)}</a>`;
-const guideNav = '<nav>'+driverGuides.map(g=>'<p>'+guideLink(g)+'</p>').join('')+'</nav>';
+const guideNav = '<nav><p><a href="'+buy.path+'">'+escapeHtml(buy.title)+'</a></p>'+driverGuides.map(g=>'<p>'+guideLink(g)+'</p>').join('')+'</nav>';
 const generateProsHtml = () => {
   const shell = readShell(pages['/pros']);
   let count = 0;
@@ -157,6 +158,11 @@ landing(siteUrl,'/clubs/drivers','プロの使用ドライバー一覧',
   ).join('')+'</ul>');
 console.log('Driver records:',records.length);
 
+landing(siteUrl,buy.path,buy.title,buy.description,
+  '<h2>右用・標準モデルの掲載例</h2>'+buy.examples.map(e=>
+    '<p><a href="'+escapeHtml(e.url)+'">'+escapeHtml(e.name+' '+e.shaft+' '+e.spec)+'</a></p>').join('')+
+  '<p>'+escapeHtml(buy.source)+'</p>'+buy.notes.map(n=>'<p>'+escapeHtml(n)+'</p>').join('')+
+  '<p>総額の計算にはJavaScriptが必要です。</p><a href="/clubs/drivers/qi4d">Qi4Dの使用選手と仕様</a>');
 for (const guide of driverGuides) {
   const rows = guide.rows.map(r=>
     `<tr><th scope="row"><a href="/pros/${r.slug}">${escapeHtml(r.name)}</a></th><td>${escapeHtml(r.model)} ${escapeHtml(loftLabel(r))}</td><td>${escapeHtml(r.shaft)}</td><td>2026年 ${escapeHtml(r.when)} <a href="${escapeHtml(r.url)}">${escapeHtml(r.source)}</a></td></tr>`

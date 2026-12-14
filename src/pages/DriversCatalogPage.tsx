@@ -1,3 +1,4 @@
+import buy from '../data/qi4d-buy.json';
 import { driverGuides, driverSeries, tournament, shaftGuides } from '../lib/driverGuides.mjs';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -54,6 +55,7 @@ export const DriversCatalogPage = () => {
           {driverGuides.filter(g=>g.family===series.family && g.model).map(g=>
             <Link key={g.slug} to={g.path} className="rounded-xl bg-white px-4 py-3 text-sm font-bold text-golf-700 underline">{g.label}　{g.rows.length}人</Link>)}
         </div>)}
+        <Link to={buy.path} className="my-3 block rounded-xl bg-emerald-800 p-4 font-bold text-white">Qi4D 9°　新品と中古の総額を比べる →</Link>
       </nav>
       <p role="status" className="my-5 text-sm font-bold">{!profiles ? '読み込み中…' : !rows.length ? 'データを取得できませんでした。' : results.length ? results.length+'件の使用記録' : '該当なし。選手名やモデル名を短くしてお試しください。'}</p>
       <ul className="grid gap-3 md:grid-cols-2">

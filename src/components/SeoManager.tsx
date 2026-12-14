@@ -1,3 +1,4 @@
+import buy from '../data/qi4d-buy.json';
 import { driverGuides } from '../lib/driverGuides.mjs';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -137,6 +138,7 @@ const getSeoForPath = (pathname: string) => {
     };
   }
 
+  if (pathname===buy.path) return { title:buy.title, description:buy.description };
   if (pathname.startsWith('/clubs/drivers/')) {
     const guide = driverGuides.find(g=>g.path===pathname);
     if (guide) return { title:guide.title, description:guide.description };

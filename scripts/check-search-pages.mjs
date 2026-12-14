@@ -1,3 +1,4 @@
+import buy from '../src/data/qi4d-buy.json' with {type:'json'};
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {site,golf,pages,golfPages,profiles,articles} from './search-pages.mjs';
@@ -39,6 +40,9 @@ for (const a of articles) {
   assert.ok(news.includes('href="'+site+'/articles/'+a.slug+'"'));
   assert.match(read('articles/'+a.slug+'/index.html'),/<article>.+<\/article>/);
 }
+const buying = read(pages[buy.path]+'.html');
+assert.ok(drivers.includes(buy.path) && buying.includes(site+buy.path));
+for (const example of buy.examples) assert.ok(buying.includes(example.shaft) && buying.includes(example.spec));
 assert.match(drivers,/href="\/pros\//);
 assert.doesNotMatch(drivers,/収益化|Commerce Layer/);
 assert.doesNotMatch(articleBody({body:'<script>alert(1)</script>\n[a](javascript:alert)'}),/<script>|href="javascript:/);

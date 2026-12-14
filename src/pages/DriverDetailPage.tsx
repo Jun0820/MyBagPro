@@ -1,3 +1,5 @@
+import buy from '../data/qi4d-buy.json';
+import { DriverBuyGuide } from './DriverBuyGuide';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { driverGuides, driverSeries, shaftGuides, loftLabel, tournament, filterDaikin } from '../lib/driverGuides.mjs';
@@ -37,6 +39,7 @@ function ShaftFilters({loft,flex,onChange}:{
 
 export const DriverDetailPage = () => {
   const { slug } = useParams();
+  if (buy.path==="/clubs/drivers/"+slug) return <DriverBuyGuide/>;
   return <Guide key={slug} slug={slug}/>;
 };
 
@@ -62,6 +65,7 @@ function Guide({slug}:{slug?:string}) {
         <h1 className="mt-4 text-2xl font-black leading-snug md:text-4xl">{page.title}</h1>
         <p className="mt-4 leading-7">{page.description}</p>
       </header>
+      {page.slug.startsWith("qi4d") && <Link to={buy.path} className="my-3 block rounded-xl bg-emerald-800 p-4 font-bold text-white">Qi4D 9°　新品と中古の総額を比べる →</Link>}
       {page===tournament ? <ShaftFilters loft={loft} flex={flex} onChange={(l,f)=>{
         setFilter([l,f]);
         trackEvent('driver_guide_filter',{guide_slug:page.slug,loft:l || 'all',flex:f || 'all'});
