@@ -1,4 +1,4 @@
-import { driverGuides, loftLabel } from '../src/lib/driverGuides.mjs';
+import { driverGuides, loftLabel, tournament } from '../src/lib/driverGuides.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -84,8 +84,8 @@ const generateProsHtml = () => {
     const description = profile.summary || '使用クラブ確認中';
     const canonical = `${siteUrl}/pros/${profile.slug}`;
     const html = applySeo(shell, { title, description, canonical, image: `${siteUrl}/article-visuals/clubs-grass.jpg` });
-    const guide = driverGuides.find(g=>g.model && g.rows.some(r=>r.slug===profile.slug));
-    writeHtml(`/pros/${profile.slug}`, snapshot(html,title,playerBody(profilePackage)+(guide ? guideLink(guide) : ""),siteUrl,{
+    const relatedGuides = driverGuides.filter(g=>(g.model || g===tournament) && g.rows.some(r=>r.slug===profile.slug));
+    writeHtml(`/pros/${profile.slug}`, snapshot(html,title,playerBody(profilePackage)+relatedGuides.map(g=>'<p>'+guideLink(g)+'</p>').join(''),siteUrl,{
       '@type':'ProfilePage', name:title, url:canonical, description,
       mainEntity:{'@type':'Person',name:profile.display_name},
     }));

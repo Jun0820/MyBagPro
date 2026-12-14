@@ -55,10 +55,24 @@ function series(family,guides,cohort) {
   return guides.map(g=>({...g,family,method,path:'/clubs/drivers/'+g.slug,
     rows:cohort.filter(r=>!g.model || r.model===g.model)}));
 }
-export const driverGuides = [
+const models = [
   ...series('PING G440',ping,records),
   ...series('TaylorMade Qi4D',qi,added.filter(r=>r.model.startsWith('Qi4D'))),
   ...series('Callaway QUANTUM',quantum,added.filter(r=>r.model.startsWith('QUANTUM'))),
 ];
-export const driverSeries = driverGuides.filter(g=>!g.model);
-export const loftLabel = r => r.adjusted == null ? r.loft+'°' : r.loft+'°（調整後'+r.adjusted+'°）';
+export const driverSeries = models.filter(g=>!g.model);
+export const loftLabel = r => r.loftText ?? (r.adjusted == null ? r.loft+'°' : r.loft+'°（調整後'+r.adjusted+'°）');
+
+import daikin from '../data/daikin-drivers-2026.json' with { type: 'json' };
+export const tournament = {
+  slug:'daikin-2026',path:'/clubs/drivers/daikin-2026',family:'ダイキンオーキッドレディス',label:'女子プロ14人',model:'',
+  title:'女子プロ14人のドライバー比較｜50g台のシャフトと硬さ【2026年ダイキンオーキッドレディス】',
+  description:'同じ大会で取材された14人のドライバーは全員が50g台のシャフト。硬さはSが11人、Rが2人、Xが1人でした。ロフトの表記は9°が8人、9°＋が2人、10.5°が4人です。',
+  note:'政田夢乃と神谷そらは同じQUANTUM ◆◆◆の10.5°。政田は24 VENTUS BLUEのR、神谷は24 VENTUS BLACKのXです。試打では同じヘッドでも、重さに加えてシャフトの型名と硬さを変えて比べてみてください。',
+  method:'2026年12月14日集計。MyBagPro掲載選手のうち、2026年ダイキンオーキッドレディスのGDO取材で1Wのモデル・ロフト・シャフトの重量と硬さを照合できた14人を1人1件で集計。小祝さくらは練習日撮影の15本に含まれる1Wです。資料の50g台表記12人と、53g・55gの各1人を同じ重量帯に含めました。9°＋は9°と分け、調整量は推定していません。硬さは資料の記号で、銘柄間で同じ硬さとは限りません。出場者全員やツアー全体の使用率、現在の使用を示すものではありません。',
+  rows:daikin.map(r=>({...r,source:'GDO',when:'ダイキンオーキッドレディス'+(r.practice?'・練習日':''),shaft:[r.shaftName,r.weight,r.flex].join(' ')})),
+};
+export const driverGuides = [...models,tournament];
+export function filterDaikin(loft='',flex='') {
+  return tournament.rows.filter(r=>(!loft || r.loftText===loft) && (!flex || r.flex===flex));
+}

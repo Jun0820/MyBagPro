@@ -49,11 +49,11 @@ assert.match(miura,/3lJ7DenZIMM/);
 assert.doesNotMatch(miura,/2019年ダイキンオーキッドレディス時点/);
 assert.doesNotMatch(read('pros/takamitsu-tokimatsu/index.html'),/11361|GT3/);
 
-import { driverGuides, driverSeries, loftLabel } from '../src/lib/driverGuides.mjs';
+import { driverGuides, driverSeries, loftLabel, tournament, filterDaikin } from '../src/lib/driverGuides.mjs';
 const cohort = driverGuides[0].rows;
 assert.equal(new Set(cohort.map(r=>r.slug)).size,12);
 assert.deepEqual([9,10.5,7.5].map(v=>cohort.filter(r=>r.loft===v).length),[7,4,1]);
-assert.deepEqual(driverGuides.map(g=>g.rows.length),[12,5,3,4,6,3,3,11,4,7]);
+assert.deepEqual(driverGuides.map(g=>g.rows.length),[12,5,3,4,6,3,3,11,4,7,14]);
 for (const group of driverSeries) {
   const children = driverGuides.filter(g=>g.family===group.family && g.model);
   assert.equal(new Set(group.rows.map(r=>r.slug)).size,group.rows.length);
@@ -66,7 +66,7 @@ for (const guide of driverGuides) {
   assert.equal(html.match(/<th scope="row">/g).length,guide.rows.length);
   for (const r of guide.rows) {
     assert.ok(html.includes(esc(loftLabel(r))) && html.includes(esc(r.shaft)));
-    if (r.rawModel) {
+    if (r.rawModel && guide!==tournament) {
       const normalized = r.rawModel.replace(/ Driver$|ドライバー$/,'').replace(/Triple Diamond|◆◆◆[(]トリプルダイヤモンド[)]/,'◆◆◆').replace('◆◆◆MAX','◆◆◆ MAX').trim();
       assert.equal(normalized,r.model);
     }
@@ -75,6 +75,17 @@ for (const guide of driverGuides) {
     assert.ok(p.bagItems.some(c=>c.category==='Driver' && (r.rawModel ? c.model_name===r.rawModel : c.model_name.replace(/ Driver$/,'')===r.model) && parseFloat(c.loft_label)===r.loft),r.slug);
     assert.ok(p.sources.some(s=>s.source_url===r.url) && r.url.startsWith('https://'));
     assert.ok(html.includes('href="'+esc(r.url)+'"') && html.includes('href="/pros/'+r.slug+'"'));
-    if (guide.model) assert.ok(read('pros/'+r.slug+'/index.html').includes('href="'+guide.path+'"'));
+    if (guide.model || guide===tournament) assert.ok(read('pros/'+r.slug+'/index.html').includes('href="'+guide.path+'"'));
   }
+}
+
+assert.equal(new Set(tournament.rows.map(r=>r.slug)).size,14);
+assert.deepEqual(['9°','9°+','10.5°',''].map(l=>['R','S','X',''].map(f=>filterDaikin(l,f).length)),
+  [[1,7,0,8],[0,2,0,2],[1,2,1,4],[2,11,1,14]]);
+assert.deepEqual(tournament.rows.filter(r=>r.weight!=='50g台').map(r=>r.weight).sort(),['53g','55g']);
+for (const r of tournament.rows) {
+  const p=profiles.find(x=>x.profile.slug===r.slug);
+  const c=p.bagItems.find(c=>c.category==='Driver' && c.model_name===r.rawModel);
+  assert.deepEqual([c.loft_label,c.shaft_weight,c.shaft_flex],[r.loftText,r.weight,r.flex],r.slug);
+  assert.match(r.url,/^https:\/\/news\.golfdigest\.co\.jp\/players\/setting\/\d+\/2026\/1\/$/);
 }

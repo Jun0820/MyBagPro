@@ -1,4 +1,4 @@
-import { driverGuides } from '../lib/driverGuides.mjs';
+import { driverGuides, tournament } from '../lib/driverGuides.mjs';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ChevronDown, Globe, Instagram, PlayCircle, ShoppingBag, Twitter } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -777,6 +777,9 @@ export const ProSettingDetailPage = () => {
         </div>
       </section>
 
+      {tournament.rows.some(r=>r.slug===setting.slug) && <a href={tournament.path} className="block rounded-2xl bg-slate-900 p-4 font-bold text-white underline">
+        同じ大会の女子プロ14人とシャフトを比較する（2026年ダイキン） →
+      </a>}
       {comparison && <a href={comparison.path} className="block rounded-2xl bg-emerald-50 p-4 font-bold text-golf-700 underline">
         {comparison.model}の使用プロ{comparison.rows.length}人を比較する（2026年） →
       </a>}
