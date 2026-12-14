@@ -91,7 +91,7 @@ const authReturnPath = (location: ReturnType<typeof useLocation>) =>
 
 const Layout = ({ children }: { children: React.ReactNode }) => {
   const { user, profile, setUser, setProfile, showAuth, setShowAuth } = useDiagnosis();
-  const [showLegal, setShowLegal] = useState<'privacy' | 'terms' | null>(null);
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -474,14 +474,15 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
           <div>
             <div className="text-sm font-black text-white">サポート</div>
             <div className="mt-4 space-y-3 text-sm text-white/72">
-              <button onClick={() => setShowLegal('privacy')} className="block transition hover:text-[#c8a96a]">利用規約</button>
-              <button onClick={() => setShowLegal('terms')} className="block transition hover:text-[#c8a96a]">プライバシーポリシー</button>
+              <a href="/terms" className="block transition hover:text-[#c8a96a]">利用規約</a>
+              <a href="/privacy" className="block transition hover:text-[#c8a96a]">プライバシーポリシー</a>
               <a href="mailto:support@funrecipe.co.jp" className="block transition hover:text-[#c8a96a]">お問い合わせ</a>
             </div>
           </div>
         </div>
 
         <div className="mx-auto mt-10 flex max-w-[1400px] flex-col gap-3 border-t border-white/10 pt-6 text-xs text-white/50 md:flex-row md:items-center md:justify-between">
+          <a href="/terms#data-use" className="py-2 text-white/80 underline underline-offset-4">掲載データの利用条件（無断の大量取得・一括転載の禁止）</a>
           <div>© {brand.name} All Rights Reserved.</div>
           <div>Instagramプロフィール画像は選手本人公開アカウントを参照しています。</div>
         </div>
@@ -512,7 +513,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
         })}
       </nav>
 
-      {showLegal && <LegalPage type={showLegal} onClose={() => setShowLegal(null)} />}
+
 
       {searchOpen && (
         <div className="fixed inset-0 z-[58] bg-black/40 p-3 backdrop-blur-sm md:p-6" onClick={() => setSearchOpen(false)}>
@@ -741,6 +742,8 @@ function App() {
               <Route path="/admin" element={<AdminDashboard />} />
               <Route path="/admin/clubs" element={<AdminClubsPage />} />
               <Route path="/bag" element={<SharedBag />} />
+              <Route path="/terms" element={<LegalPage type="terms" />} />
+              <Route path="/privacy" element={<LegalPage type="privacy" />} />
               <Route path="/sitemap" element={<Sitemap />} />
             </Routes>
           </Suspense>
