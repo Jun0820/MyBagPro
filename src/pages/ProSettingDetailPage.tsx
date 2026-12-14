@@ -157,6 +157,10 @@ const pickUsageConfirmedSource = (setting: PublicSettingProfile) => {
 
 const getUsageConfirmedPeriod = (setting: PublicSettingProfile) => {
   if (!setting.clubs.length) return '確認中';
+  const reportPeriod = setting.strengths[0];
+  if (setting.strengths[2]?.endsWith('本掲載') && /^20\d{2}年/.test(reportPeriod)) {
+    return setting.strengths[1] === '写真からの推定' ? reportPeriod + '（推定）' : reportPeriod;
+  }
   if (setting.seasonYear && setting.seasonYear < new Date().getFullYear()) return setting.seasonYear + '年の資料';
   const season = setting.sources.find(s => s.type === 'youtube')?.notes?.match(/^([0-9]{4}年[春夏秋冬])の使用クラブ/);
   if (season) return season[1];
@@ -549,7 +553,7 @@ export const ProSettingDetailPage = () => {
     { label: 'ベストスコア', value: formatStatLabel(setting.bestScore) },
   ];
   const dataFreshnessItems = buildDataFreshnessItems(setting);
-  const datedHeadline = /^20\d{2}年\d+月/.test(setting.strengths[0]) && setting.strengths[2]?.endsWith('本掲載')
+  const datedHeadline = /^20\d{2}年/.test(setting.strengths[0]) && setting.strengths[2]?.endsWith('本掲載')
     ? setting.strengths.join('｜') : undefined;
   const compactTagline = !setting.clubs.length ? '使用クラブ確認中' :
     setting.seasonYear && setting.seasonYear < new Date().getFullYear()

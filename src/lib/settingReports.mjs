@@ -1,8 +1,9 @@
+import { decemberReports } from './decemberReports.mjs';
 // Dated reports. Never fill an omitted spec or distance from another bag.
 const checked = '2026-12-14T04:40:00Z';
 const club = (spec, brand, model, loft = null, shaft = null, flex = null, weight = null) => ({
-  category: spec === '1W' ? 'Driver' : spec === 'PT' ? 'Putter' :
-    spec.endsWith('UT') ? 'Utility' : /^\dW$/.test(spec) ? 'Fairway Wood' :
+  category: ['1W','Mini'].includes(spec) ? 'Driver' : spec.startsWith('PT') ? 'Putter' :
+    /UT/.test(spec) || (spec.includes('UW') && brand === 'Callaway') ? 'Utility' : /^\d(W|T|HL)$/.test(spec) ? 'Fairway Wood' :
     spec.endsWith('°') || spec === 'AW' ? 'Wedge' : 'Iron',
   spec_label: spec, brand, model_name: model, loft_label: loft,
   shaft_model: shaft, shaft_flex: flex, shaft_weight: weight, shaft_brand: null,
@@ -62,11 +63,15 @@ const reports = {
       club('PT','Piretti','GSS ツアーオンリー')]
   }
 };
+for (const [slug, report] of Object.entries(decemberReports)) {
+  reports[slug] = { ...report, clubs: report.clubs.map(row => club(...row)) };
+}
+
 export function applyReport(entry) {
   const x=entry.profile, r=reports[x.slug];
   if (!r || x.summary===r.summary || [x.verified_at,x.updated_at].some(date => Date.parse(date)>=Date.parse(checked))) return entry;
   return {
-    profile:{...x,season_year:2026,summary:r.summary,feature_1:r.period,feature_2:r.event,feature_3:r.clubs.length+'本掲載',ball_name:r.ball,verified_at:checked},
+    profile:{...x,season_year:r.year ?? 2026,summary:r.summary,feature_1:r.period,feature_2:r.event,feature_3:r.clubs.length+'本掲載',ball_name:r.ball,verified_at:checked},
     bagItems:r.clubs.map((club,i)=>({...club,profile_id:x.id,slot_order:i+1,source_note:r.period+'・'+r.event})),
     sources:r.sources.map(([source_type,source_title,source_url],i)=>({profile_id:x.id,source_type,source_title,source_url,checked_at:checked,notes:i?null:r.period+'・'+r.event}))
   };
@@ -74,7 +79,8 @@ export function applyReport(entry) {
 export function reportArticle(row,slug) {
   const r=reports[slug];
   if (!r) return row;
+  const caveat = r.year && r.year < 2026 ? 'この資料以降の使用状況は未確認です。' : '';
   const links=r.sources.map(([,label,url])=>'['+label+']('+url+')').join('\n\n');
-  return {...row,title:r.title,excerpt:r.summary,season_year:2026,published_at:checked,
-    body:r.summary+'\n\n'+r.detail+'\n\n## 番手別の構成\n\n/pros/'+slug+'\n\n## 参考資料\n\n'+links+'\n\n2026年12月14日改訂。初出は'+row.published_at.slice(0,10)+'。'};
+  return {...row,title:r.title,excerpt:r.summary,season_year:r.year ?? 2026,published_at:checked,
+    body:r.summary+'\n\n'+r.detail+(r.detail.includes('2026年') ? '' : caveat)+'\n\n## 番手別の構成\n\n/pros/'+slug+'\n\n## 参考資料\n\n'+links+'\n\n2026年12月14日改訂。初出は'+row.published_at.slice(0,10)+'。'};
 }
