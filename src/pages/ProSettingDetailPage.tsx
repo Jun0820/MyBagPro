@@ -178,7 +178,7 @@ const getUsageConfirmedPeriod = (setting: PublicSettingProfile) => {
 
 const buildDataFreshnessItems = (setting: PublicSettingProfile) => [
   {
-    label: setting.seasonYear && setting.seasonYear < new Date().getFullYear() ? '資料の時期' : '使用確認時期',
+    label: setting.strengths[1]?.startsWith('動画公開') ? '動画公開日' : setting.seasonYear && setting.seasonYear < new Date().getFullYear() ? '資料の時期' : '使用確認時期',
     value: getUsageConfirmedPeriod(setting),
   },
   {

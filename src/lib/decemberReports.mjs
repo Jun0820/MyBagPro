@@ -1,5 +1,7 @@
 // Dated club reports. Rows: label, brand, model, loft, shaft, flex, weight.
+import { videoReports } from './videoReports.mjs';
 export const decemberReports = {
+  ...videoReports,
   'yuji-igarashi': {
     period: "2025年5月1日",
     event: "ALBA取材記事",
