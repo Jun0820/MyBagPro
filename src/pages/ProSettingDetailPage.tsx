@@ -156,6 +156,8 @@ const pickUsageConfirmedSource = (setting: PublicSettingProfile) => {
 };
 
 const getUsageConfirmedPeriod = (setting: PublicSettingProfile) => {
+  if (!setting.clubs.length) return '確認中';
+  if (setting.seasonYear && setting.seasonYear < new Date().getFullYear()) return setting.seasonYear + '年の資料';
   const season = setting.sources.find(s => s.type === 'youtube')?.notes?.match(/^([0-9]{4}年[春夏秋冬])の使用クラブ/);
   if (season) return season[1];
   const source = pickUsageConfirmedSource(setting);
@@ -172,11 +174,11 @@ const getUsageConfirmedPeriod = (setting: PublicSettingProfile) => {
 
 const buildDataFreshnessItems = (setting: PublicSettingProfile) => [
   {
-    label: '使用確認時期',
+    label: setting.seasonYear && setting.seasonYear < new Date().getFullYear() ? '資料の時期' : '使用確認時期',
     value: getUsageConfirmedPeriod(setting),
   },
   {
-    label: '更新日',
+    label: '情報確認日',
     value: getLatestConfirmedDate(setting),
   },
 ];
@@ -186,16 +188,6 @@ const shortenTagline = (tagline: string) =>
     .replace(/^\d{4}年取材・/, '')
     .replace(/^\d{4}年掲載・/, '')
     .replace(/注目セッティング/g, '注目')
-    .trim();
-
-const shortenSummary = (summary: string, name: string) =>
-  summary
-    .replace(new RegExp(`${name}の`, 'g'), '')
-    .replace(/^\d{4}年[^。]*で確認できた/, '')
-    .replace(/^\d{4}年[^。]*掲載。?/, '')
-    .replace(/14本セッティング。?$/, '14本')
-    .replace(/セッティング/g, '')
-    .replace(/\s+/g, ' ')
     .trim();
 
 const formatBirthplace = (birthplace?: string | null, nationality?: string | null) => {
@@ -355,7 +347,7 @@ export const ProSettingDetailPage = () => {
       removeStructuredData('profile-faq');
       applySeo({
         title: 'プロのクラブセッティング詳細',
-        description: '確認済みの14本のクラブセッティング詳細ページです。',
+        description: '掲載中のクラブセッティング詳細ページです。',
         path: getSeoPath(`/pros/${slug}`),
       });
       return;
@@ -365,9 +357,8 @@ export const ProSettingDetailPage = () => {
     const seoClubNames = setting.clubs
       .map((club) => [club.brand, club.model].filter(Boolean).join(' '))
       .filter(Boolean);
-    const seoDriver = driverClub ? [driverClub.brand, driverClub.model].filter(Boolean).join(' ') : 'ドライバー';
-    const seoTitle = `${setting.name} クラブセッティング ${seasonLabel}｜ドライバー・アイアン・パターまで`;
-    const seoDescription = `${setting.name}のクラブセッティング${seasonLabel}版。${seoDriver}、フェアウェイウッド、アイアン、ウェッジ、パター、ボール${setting.ball !== EMPTY_LABEL ? `（${setting.ball}）` : ''}まで確認できます。`;
+    const seoTitle = !setting.clubs.length ? setting.name + " プロフィール" : `${setting.name} クラブセッティング ${seasonLabel}｜掲載クラブと出典`;
+    const seoDescription = setting.summary;
     const seoImage = getProfileVisuals(setting.slug, setting.instagramHandle).hero;
 
     applySeo({
@@ -407,7 +398,7 @@ export const ProSettingDetailPage = () => {
       },
       hasPart: {
         '@type': 'ItemList',
-        name: `${setting.name}の14本セッティング`,
+        name: `${setting.name}の掲載クラブ`,
         numberOfItems: setting.clubs.length,
         itemListElement: setting.clubs.map((club, index) => ({
           '@type': 'ListItem',
@@ -442,6 +433,10 @@ export const ProSettingDetailPage = () => {
       ],
     });
 
+    if (!setting.clubs.length) {
+      removeStructuredData('profile-faq');
+      return;
+    }
     setStructuredData('profile-faq', {
       '@context': 'https://schema.org',
       '@type': 'FAQPage',
@@ -451,7 +446,7 @@ export const ProSettingDetailPage = () => {
           name: `${setting.name}のクラブセッティングでは何が確認できますか？`,
           acceptedAnswer: {
             '@type': 'Answer',
-            text: `${setting.name}のドライバー、フェアウェイウッド、アイアン、ウェッジ、パター、使用ボール、契約メーカーを確認できます。`,
+            text: setting.summary,
           },
         },
         {
@@ -554,8 +549,10 @@ export const ProSettingDetailPage = () => {
     { label: 'ベストスコア', value: formatStatLabel(setting.bestScore) },
   ];
   const dataFreshnessItems = buildDataFreshnessItems(setting);
-  const compactTagline = shortenTagline(setting.tagline);
-  const compactSummary = shortenSummary(setting.summary, setting.name);
+  const compactTagline = !setting.clubs.length ? '使用クラブ確認中' :
+    setting.seasonYear && setting.seasonYear < new Date().getFullYear()
+      ? setting.seasonYear + '年の記録｜現在の使用クラブは未確認です' : shortenTagline(setting.tagline);
+
   const openRelatedArticles = () => {
     setIsRelatedArticlesOpen(true);
     requestAnimationFrame(() => {
@@ -614,7 +611,7 @@ export const ProSettingDetailPage = () => {
                 {setting.age ? <span className="ml-2 text-base font-bold text-white/65 md:text-xl">({setting.age})</span> : null}
               </h1>
               <p className="mt-1.5 text-sm font-bold leading-6 text-cyan-200 md:mt-2 md:text-base">{compactTagline}</p>
-              <p className="mt-1 text-sm leading-6 text-slate-300 md:mt-1.5 md:max-w-3xl">{compactSummary}</p>
+              <p className="mt-1 text-sm leading-6 text-slate-300 md:mt-1.5 md:max-w-3xl">{setting.summary}</p>
             </div>
           </div>
 
@@ -771,7 +768,7 @@ export const ProSettingDetailPage = () => {
         </div>
       </section>
 
-      <section className="mt-4 md:mt-6">
+      {setting.clubs.length > 0 && <section className="mt-4 md:mt-6">
         <div className="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200/80 md:p-5">
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
@@ -1087,7 +1084,7 @@ export const ProSettingDetailPage = () => {
             </div>
           </div>
         </div>
-      </section>
+      </section>}
 
       {setting.sources.length > 0 && (
         <section className="mt-4 md:mt-6">
@@ -1112,11 +1109,13 @@ export const ProSettingDetailPage = () => {
                     <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0">
                         <div className="text-[10px] font-black tracking-[0.14em] text-slate-400">{formatSourceTypeLabel(source.type)}</div>
-                        <div className="mt-1 truncate text-sm font-black text-trust-navy">{source.title}</div>
+                        {source.url.startsWith('https://') ? (
+                          <a href={source.url} target="_blank" rel="noopener noreferrer" className="mt-1 block break-words text-sm font-black text-trust-navy underline underline-offset-4">{source.title} ↗</a>
+                        ) : <div className="mt-1 text-sm font-black text-trust-navy">{source.title}</div>}
                       </div>
                       {sourceDateLabel && (
                         <div className="shrink-0 text-right text-[11px] font-bold leading-4 text-slate-500">
-                          <div className="text-[10px] font-black tracking-[0.12em] text-slate-400">記事日</div>
+                          <div className="text-[10px] font-black tracking-[0.12em] text-slate-400">資料の時期</div>
                           <div>{sourceDateLabel}</div>
                         </div>
                       )}

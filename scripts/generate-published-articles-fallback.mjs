@@ -1,3 +1,4 @@
+import { reviewArticle } from '../src/lib/reviewedSettings.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createClient } from '@supabase/supabase-js';
@@ -162,7 +163,7 @@ async function main() {
         generatedAt: new Date().toISOString(),
         source,
         count: normalized.length,
-        articles: normalized,
+        articles: normalized.map(reviewArticle).sort((a,b) => Date.parse(b.published_at) - Date.parse(a.published_at)),
       },
       null,
       2

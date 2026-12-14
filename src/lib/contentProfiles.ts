@@ -1,3 +1,4 @@
+import { reviewPackage } from './reviewedSettings.mjs';
 import { getProfileMetadata, type ContractStatus, type ProfileCategory } from './profileMetadata';
 import { isSupabaseConfigured, supabase } from './supabase';
 
@@ -248,16 +249,20 @@ const inferTagline = (strengths: string[], type: PublicSettingProfile['type']) =
   return '2026シーズン基準で追っていく掲載プロフィール';
 };
 
-const inferStyle = (strengths: string[]) => strengths[0] || '最新セッティング';
+const inferStyle = (strengths: string[]) => strengths[0] || '掲載情報';
 
 const buildProfiles = (
   profiles: SettingProfileRow[],
   bagItems: BagItemRow[],
   sourceRows: SourceRow[]
 ): PublicSettingProfile[] =>
-  profiles.map((profile) => {
-    const clubs = bagItems
-      .filter((item) => item.profile_id === profile.id)
+  profiles.map((rawProfile) => {
+    const { profile, bagItems: rows, sources: refs } = reviewPackage({
+      profile: rawProfile,
+      bagItems: bagItems.filter(item => item.profile_id === rawProfile.id),
+      sources: sourceRows.filter(source => source.profile_id === rawProfile.id && source.source_url),
+    });
+    const clubs = rows
       .sort((a, b) => a.slot_order - b.slot_order)
       .map((item) => ({
         category: item.category,
@@ -293,8 +298,7 @@ const buildProfiles = (
       free_contract: '契約フリー',
       checking: '契約情報確認中',
     };
-    const sources = sourceRows
-      .filter((source) => source.profile_id === profile.id && source.source_url)
+    const sources = refs
       .map((source) => ({
         type: source.source_type,
         title: source.source_title || '確認ソース',

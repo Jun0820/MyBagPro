@@ -363,6 +363,9 @@ export const ProsSettingsPage = () => {
                 />
                 <div className="min-w-0">
                   <div className="text-[14px] font-black text-trust-navy md:text-base">{setting.name}</div>
+                  <div className="mt-1 text-xs font-bold text-slate-600">
+                    {!setting.clubs.length || !setting.seasonYear ? '使用クラブ確認中' : setting.seasonYear + '年資料'}
+                  </div>
                   {setting.kanaName && <div className="mt-0.5 text-[10px] font-bold text-slate-500 md:text-[11px]">{setting.kanaName}</div>}
                 </div>
                 <ArrowRight size={16} className="ml-auto shrink-0 text-slate-400" />

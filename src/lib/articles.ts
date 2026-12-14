@@ -1,3 +1,4 @@
+import { reviewArticle } from './reviewedSettings.mjs';
 import { editorialArticles } from '../data/editorialArticles';
 import { isSupabaseConfigured, supabase } from './supabase';
 
@@ -48,7 +49,9 @@ interface FallbackArticleRow {
 const FALLBACK_ARTICLES_PATH = '/published-articles-fallback.json';
 let fallbackArticlesPromise: Promise<PublicArticle[]> | null = null;
 
-const mapArticle = (row: ArticleRow): PublicArticle => ({
+const mapArticle = (input: ArticleRow): PublicArticle => toArticle(reviewArticle(input));
+
+const toArticle = (row: ArticleRow): PublicArticle => ({
   slug: row.slug,
   title: row.title,
   excerpt: row.excerpt || '',

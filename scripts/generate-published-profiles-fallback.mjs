@@ -1,3 +1,4 @@
+import { reviewPackage } from '../src/lib/reviewedSettings.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createClient } from '@supabase/supabase-js';
@@ -131,7 +132,7 @@ async function main() {
         generatedAt: new Date().toISOString(),
         source: 'supabase',
         count: packages.length,
-        profiles: packages,
+        profiles: packages.map(reviewPackage),
       },
       null,
       2

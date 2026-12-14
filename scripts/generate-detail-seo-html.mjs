@@ -77,11 +77,6 @@ const writeHtml = (urlPath, html) => {
   fs.writeFileSync(path.join(outputDir, 'index.html'), html);
 };
 
-const getDriverName = (profilePackage) => {
-  const driver = (profilePackage.bagItems || []).find((club) => club.category === 'Driver');
-  return [driver?.brand, driver?.model_name].filter(Boolean).join(' ') || 'ドライバー';
-};
-
 const generateProsHtml = () => {
   if (!fs.existsSync(prosShellPath) || !fs.existsSync(profilesPath)) return 0;
   const shell = fs.readFileSync(prosShellPath, 'utf8');
@@ -92,8 +87,8 @@ const generateProsHtml = () => {
     const profile = profilePackage.profile || {};
     if (!profile.slug || !profile.display_name) continue;
     const year = profile.season_year ? `${profile.season_year}年` : '最新';
-    const title = `${profile.display_name} クラブセッティング ${year}｜ドライバー・アイアン・パターまで`;
-    const description = `${profile.display_name}のクラブセッティング${year}版。${getDriverName(profilePackage)}、フェアウェイウッド、アイアン、ウェッジ、パター、使用ボールまで確認できます。`;
+    const title = !profilePackage.bagItems?.length ? profile.display_name + ' プロフィール' : `${profile.display_name} クラブセッティング ${year}｜掲載クラブと出典`;
+    const description = profile.summary || '使用クラブ確認中';
     const canonical = `${siteUrl}/pros/${profile.slug}`;
     const html = applySeo(shell, { title, description, canonical, image: `${siteUrl}/article-visuals/clubs-grass.jpg` });
     writeHtml(`/pros/${profile.slug}`, html);

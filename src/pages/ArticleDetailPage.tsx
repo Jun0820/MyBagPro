@@ -588,14 +588,14 @@ export const ArticleDetailPage = () => {
             </div>
           </section>
         )}
-        {relatedProfile && (
+        {relatedProfile && relatedProfile.clubs.length > 0 && (
           <section className="mt-4 rounded-lg bg-slate-50/80 px-4 py-3.5 ring-1 ring-slate-100 md:mt-5 md:px-5 md:py-4">
             <div className="text-[11px] font-black tracking-[0.14em] text-slate-500">SETTING SUMMARY</div>
             <h2 className="mt-2 text-lg font-black text-trust-navy md:text-xl">
               {relatedProfile.name}のクラブセッティング概要
             </h2>
             <p className="mt-3 text-sm leading-7 text-slate-700 md:leading-8">
-              {relatedProfile.name}の{relatedProfile.seasonYear ? `${relatedProfile.seasonYear}年` : '最新'}クラブセッティングでは、
+              {relatedProfile.name}の{relatedProfile.seasonYear ? `${relatedProfile.seasonYear}年` : ''}クラブセッティングでは、
               使用ドライバー{relatedProfile.clubs.find((club) => club.category === 'Driver')?.model || '-'}、
               使用ボール{relatedProfile.ball}、
               契約メーカー{relatedProfile.contractDisplay}を確認できます。詳細ページではクラブ名、メーカー、シャフト、ロフト、
