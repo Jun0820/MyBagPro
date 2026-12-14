@@ -34,3 +34,22 @@ export const videoReports = {
       ...['52°','55°','58°'].map(d=>[d,'Cleveland',d==='58°'?'RTZ LOW':'RTZ MID',d])]
   }
 };
+
+// Keep dated observations separate from the historical full set.
+export const videoNotes = {
+  'konosuke-nakazato': ['2022年11月27日','堀川未来夢チャンネル','Cz4DFJmFKQs',368,
+    '5番から9番はキャロウェイのAPEX。続く6分33秒からはJAWSウェッジ4本（46度・52度・56度・60度）を紹介しています。'],
+  'shunya-takeyasu': ['2021年8月21日','堀川未来夢チャンネル','MwNYQk5Kj-I',334,
+    'PWの下に52度と58度のウェッジを入れています。2026年7月の切り抜きも、元の映像は2021年のものです。'],
+  'nanoko-hayashi': ['2025年4月25日','本間ゴルフ公式・林菜乃子と金澤志奈の対談','xTi7nIbTGCE',185,
+    '林選手はドライバーの下に4Wと7Wを入れています。16.5度の4Wは、ティーショットで刻むときも、球を高く上げてグリーンを狙うときも使いやすいと話しています。'],
+  'kanazawa-shina': ['2025年4月25日','本間ゴルフ公式・林菜乃子と金澤志奈の対談','xTi7nIbTGCE',105,
+    '金澤選手は、試合で使うアイアンは7番からで、長い距離にはウッドやユーティリティを多く入れると説明しています。']
+};
+export function videoNote(slug) {
+  const note = videoNotes[slug];
+  if (!note) return null;
+  const [date,channel,id,seconds,description] = note;
+  return {title:channel+'（'+date+'公開）',url:'https://www.youtube.com/watch?v='+id+'&t='+seconds+'s',
+    text:date+'公開の本人解説では、'+description.replace(/^林選手は|^金澤選手は、/,'')};
+}

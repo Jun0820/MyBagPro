@@ -1,3 +1,4 @@
+import { videoNote } from './videoReports.mjs';
 import { applyReport, reportArticle } from './settingReports.mjs';
 export const holdNotice = '出典を確認できないため、クラブとボールの掲載を保留しています。';
 const profiles = {
@@ -202,10 +203,12 @@ export function reviewArticle(row) {
     .replace(/最新公開セッティング/g, 'セッティング').replace(/現在の/g, '当時の')
     .replace(/2026シーズン基準で/g, '').replace(/2026シーズン基準/g, year+'年の').replace(/最新(?=WITB|セッティング)/g, '').replace(/確認できた最新の公開ソースベースで掲載しています。/g, '')
     .replace(/2026年マスターズ出場時点で参照/g, 'マスターズ出場時に参照');
+  const note = videoNote(slug);
+  const supplement = note ? '\n\n## 本人の動画解説（掲載一覧とは別の記録）\n\n'+note.text+'\n\n['+note.title+']('+note.url+')\n\n## '+year+'年の掲載記録' : '';
   const title = dated(row.title).replace(/【2026年最新】|【2026年マスターズ出場】/g,'');
   return { ...row, season_year: year, title: title.includes(year+'年') ? title : title+'（'+year+'年資料）',
     excerpt: year+'年の資料に基づく記録です。'+dated(row.excerpt),
-    body: '資料年：'+year+'年。現在の使用クラブは未確認です。\n\n'+dated(row.body) };
+    body: '資料年：'+year+'年。現在の使用クラブは未確認です。'+supplement+'\n\n'+dated(row.body) };
 }
 
 export function reviewPackage(entry) {
@@ -219,5 +222,13 @@ export function reviewPackage(entry) {
   if (updated !== entry) return updated;
   const reviewed = reviewProfile(entry.profile);
   if (reviewed.summary === holdNotice) return { profile: reviewed, bagItems: [], sources: [] };
+  const note = videoNote(profile.slug);
+  if (note && profile.summary === profiles[profile.slug][1] && !entry.sources.some(s=>s.source_url===note.url)) {
+    const intro = profile.slug === 'kanazawa-shina' ? '番手一覧は2025年ミヤギテレビ杯ダンロップ女子オープン取材時の記録です。' :
+      '番手一覧は'+reviewed.season_year+'年の記録です。';
+    return { ...entry, profile: {...reviewed, summary:intro+note.text},
+      sources:[...entry.sources,{profile_id:profile.id,source_type:'youtube',source_title:note.title,
+        source_url:note.url,checked_at:'2026-12-14T04:40:00Z',notes:'一覧とは別の記録です。'+note.text}] };
+  }
   return { ...entry, profile: reviewed };
 }
