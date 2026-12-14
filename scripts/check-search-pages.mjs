@@ -8,6 +8,13 @@ const read = file => fs.readFileSync('dist/'+file,'utf8');
 const index = read('mybagpro-pros.html');
 const news = read('mybagpro-articles.html');
 const drivers = read('mybagpro-drivers.html');
+const catalog = JSON.parse(read('driver-records.json'));
+assert.ok(drivers.includes('href="/driver-records.json"'));
+assert.equal(catalog.length,(drivers.match(/年）<\/a>/g)||[]).length);
+for (const row of catalog) {
+  assert.deepEqual(Object.keys(row).sort(),['brand','flex','kind','loft','model','name','shaft','slug','title','year']);
+  assert.ok(drivers.includes('/pros/'+row.slug+'"') && drivers.includes(esc(row.model)));
+}
 for (const [base, paths, file] of [[site,pages,'sitemap.xml'],[golf,golfPages,'sitemap-golfid.xml']]) {
   const urls = [...read(file).matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
   assert.equal(urls.length,new Set(urls).size);

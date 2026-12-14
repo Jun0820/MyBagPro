@@ -1,4 +1,4 @@
-import { catalogDescription, catalogNote, driverKind, loftKey } from '../src/lib/driverCatalog.mjs';
+import { catalogDescription, catalogNote, driverKind, loftKey, flexKey } from '../src/lib/driverCatalog.mjs';
 import buy from '../src/data/qi4d-buy.json' with {type:'json'};
 import { driverGuides, loftLabel, tournament, shaftGuides } from '../src/lib/driverGuides.mjs';
 import fs from 'node:fs';
@@ -140,7 +140,9 @@ function landing(base, route, title, description, body) {
   const isGolf = base === golf;
   const template = (isGolf ? golfHome : myHome).replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g,'');
   const shell = applySeo(template, {title,description,canonical:base+route,image:base+'/article-visuals/golf-bag-course.jpg'});
-  const html = snapshot(shell,title,'<p>'+escapeHtml(description)+'</p>'+body,base);
+  const templateHtml = route==='/clubs/drivers'
+    ? shell.replace('</head>','<link rel="preload" href="/driver-records.json" as="fetch" crossorigin></head>') : shell;
+  const html = snapshot(templateHtml,title,'<p>'+escapeHtml(description)+'</p>'+body,base);
   if (route.startsWith('/clubs/drivers/')) writeHtml(route,html);
   else saveShell((isGolf ? golfPages : pages)[route],html);
 }
@@ -148,10 +150,12 @@ landing(golf,'/explore','みんなのGolf IDを見る','公開されているGol
 landing(siteUrl,'/sitemap','サイトマップ','MyBagPro の主要ページ一覧です。',navigation);
 const records = profiles.flatMap(({profile:p,bagItems,sources})=>bagItems
   .filter(c=>c.category==='Driver' && c.model_name && sources.some(s=>s.source_url) && p.season_year)
-  .map(c=>({year:p.season_year, slug:p.slug, name:p.display_name,
+  .map(c=>({year:String(p.season_year), slug:p.slug, name:p.display_name,
+    brand:c.brand || "",title:c.model_name,flex:flexKey(c.shaft_flex),
     model:[c.brand,c.model_name].filter(Boolean).join(' '), loft:loftKey(c.loft_label), kind:driverKind(c.model_name,c.spec_label),
     shaft:[c.shaft_brand,c.shaft_model,c.shaft_flex].filter(Boolean).join(' ')})))
   .sort((a,b)=>b.year-a.year || a.model.localeCompare(b.model,'ja'));
+fs.writeFileSync(path.join(distDir,'driver-records.json'),JSON.stringify(records));
 landing(siteUrl,'/clubs/drivers','プロの使用ドライバー一覧',
   catalogDescription,
   '<details><summary>比較ガイド</summary>'+guideNav+'</details><p>年は番手表の対象年で、現在の使用状況とは異なる場合があります。</p><ul>'+records.map(r=>

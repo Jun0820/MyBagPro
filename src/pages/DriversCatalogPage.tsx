@@ -35,8 +35,38 @@ function ComparisonGuides() {
   </nav>;
 }
 
+const profileRows = (profiles:PublicSettingProfile[]) => profiles.flatMap(p => p.clubs
+    .filter(c => c.category === 'Driver' && c.model && p.sources.length && p.seasonYear)
+    .map(c => ({
+      name: p.name, slug: p.slug, year: String(p.seasonYear),
+      brand:c.brand, title:c.model, model: [c.brand,c.model].filter(Boolean).join(' '), loft: loftKey(c.loft),
+      kind: driverKind(c.model,c.specLabel), flex: flexKey(c.shaftFlex),
+      shaft: [c.shaftBrand,c.shaftModel,c.shaftFlex].filter(Boolean).join(' '),
+    }))).sort((a,b)=>b.year.localeCompare(a.year) || a.model.localeCompare(b.model,'ja'));
+
+type DriverRow = ReturnType<typeof profileRows>[number];
+let cached: DriverRow[] | undefined;
+let pending: Promise<DriverRow[]> | undefined;
+function loadRecords() {
+  if (!pending) pending = (async () => {
+    if (import.meta.env.PROD) {
+      try {
+        const response = await fetch('/driver-records.json',{signal:AbortSignal.timeout(7000)});
+        if (response.ok) {
+          const data = await response.json();
+          if (Array.isArray(data) && data.length && data.every(r=>
+            ['name','slug','year','brand','title','loft','kind','flex','shaft','model'].every(k=>typeof r?.[k]==='string')
+            && /^[a-zA-Z0-9_-]+$/.test(r.slug))) return data as DriverRow[];
+        }
+      } catch { /* Use the full published profiles if the compact file is unavailable. */ }
+    }
+    return profileRows(await fetchPublishedSettingProfiles());
+  })().finally(()=>{pending=undefined;});
+  return pending;
+}
+
 export const DriversCatalogPage = () => {
-  const [profiles, setProfiles] = useState<PublicSettingProfile[]>();
+  const [records,setRecords] = useState<DriverRow[] | undefined>(cached);
   const { key } = useLocation();
   const [filters,setFilters] = useState<DriverFilters>(()=>previous?.key===key ? previous.filters : empty);
   const [guides,setGuides] = useState(()=>previous?.key===key && previous.guides);
@@ -46,30 +76,34 @@ export const DriversCatalogPage = () => {
   const selected = keys.filter(k=>filters[k]);
   const activeFilters = Object.values(filters).some(v=>v.trim());
   useEffect(()=>{
-    if (!profiles || !restore.current) return;
+    if (!records || !restore.current) return;
     const frame = requestAnimationFrame(()=>{window.scrollTo(0,restore.current);restore.current=0;});
     return ()=>cancelAnimationFrame(frame);
-  },[profiles]);
+  },[records]);
   function remember() {
     previous = { key, filters, guides, top:window.scrollY };
   }
   useEffect(() => {
     let active = true;
-    fetchPublishedSettingProfiles().then(data => { if (active) setProfiles(data); })
-      .catch(() => { if (active) setProfiles([]); });
+    if (cached) return;
+    loadRecords().then(data => {
+      if (data.length) cached=data;
+      if (active) setRecords(data);
+    })
+      .catch(() => { if (active) setRecords([]); });
     return () => { active = false; };
   }, [retry]);
-  const rows = (profiles || []).flatMap(p => p.clubs
-    .filter(c => c.category === 'Driver' && c.model && p.sources.length && p.seasonYear)
-    .map(c => ({
-      name: p.name, slug: p.slug, year: String(p.seasonYear),
-      brand:c.brand, title:c.model, model: [c.brand,c.model].filter(Boolean).join(' '), loft: loftKey(c.loft),
-      kind: driverKind(c.model,c.specLabel), flex: flexKey(c.shaftFlex),
-      shaft: [c.shaftBrand,c.shaftModel,c.shaftFlex].filter(Boolean).join(' '),
-    }))).sort((a,b)=>b.year.localeCompare(a.year) || a.model.localeCompare(b.model,'ja'));
+  const rows = records || [];
+  const searchStart = useRef<HTMLDivElement>(null);
+  function revealResults() {
+    const start = searchStart.current;
+    if (!start) return;
+    const offset = start.getBoundingClientRect().top - parseFloat(getComputedStyle(start).scrollMarginTop);
+    if (offset < 0) window.scrollBy(0,offset);
+  }
   const results = rows.filter(row=>matchesDriver(row,filters));
   return (
-    <section className="mx-auto max-w-5xl text-slate-900" onClickCapture={e=>{
+    <section className="mx-auto max-w-5xl scroll-mt-20 text-slate-900 md:scroll-mt-24" onClickCapture={e=>{
       if (e.target instanceof Element && e.target.closest('a')) remember();
     }}>
       <div className="flex items-center justify-between gap-2">
@@ -83,14 +117,15 @@ export const DriversCatalogPage = () => {
         </button>)}
       </div>
       {guides ? <ComparisonGuides/> : <>
-        <div className="flex gap-2">
+        <div ref={searchStart} className="h-0 scroll-mt-[76px] md:scroll-mt-[88px]" aria-hidden="true"/>
+        <div className="sticky top-[68px] z-20 -my-2 flex gap-2 bg-[#f5f7f3] py-2 md:top-20">
           <label className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute left-3 top-3.5 text-slate-500" size={19}/>
             <input type="search" aria-label="選手名・モデル名・シャフトで検索" placeholder="選手名・モデルなど"
               className="h-12 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-2 text-base placeholder:text-sm placeholder:text-slate-500 focus:outline-emerald-700"
-              value={filters.query} onChange={e=>setFilters({...filters,query:e.target.value})}/>
+              value={filters.query} onChange={e=>{revealResults();setFilters({...filters,query:e.target.value});}}/>
           </label>
-          <button aria-expanded={expanded} aria-controls="driver-options" onClick={()=>setExpanded(!expanded)}
+          <button aria-expanded={expanded} aria-controls="driver-options" onClick={()=>{revealResults();setExpanded(!expanded);}}
             className={'flex h-12 shrink-0 items-center gap-1.5 rounded-xl px-3 text-sm font-bold '+(expanded||selected.length?'bg-emerald-800 text-white':'border border-slate-300 bg-white')}>
             <SlidersHorizontal size={16}/>絞り込み{selected.length ? " ("+selected.length+")" : ""}
           </button>
@@ -117,12 +152,17 @@ export const DriversCatalogPage = () => {
           <button key={k} className="flex min-h-11 items-center gap-2 rounded-lg bg-emerald-50 px-3 text-sm font-bold text-emerald-900"
             aria-label={options[k]+'の条件を外す'} onClick={()=>setFilters({...filters,[k]:''})}>{options[k]} {filters[k]}<X size={14}/></button>)}</div>}
         <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 text-sm">
-          <p role="status" className="text-slate-600">{!profiles?'読み込み中…':!rows.length?'読み込みに失敗しました':<>
+          <p role="status" className="text-slate-600">{!records?'読み込み中…':!rows.length?'読み込みに失敗しました':<>
             <strong className="text-base tabular-nums text-slate-900">{results.length}件</strong>　{activeFilters?'検索結果':'番手表の年順'}</>}</p>
-          {!rows.length && profiles ? <button className="min-h-11 font-bold underline" onClick={()=>{setProfiles(undefined);setRetry(retry+1);}}>再読み込み</button> :
+          {!rows.length && records ? <button className="min-h-11 font-bold underline" onClick={()=>{setRecords(undefined);setRetry(retry+1);}}>再読み込み</button> :
             activeFilters ? <button className="min-h-11 font-bold text-emerald-800" onClick={()=>{setFilters(empty);setExpanded(false);}}>条件をクリア</button> :
             <span className="text-xs text-slate-600">選手ごとの番手表・出典へ</span>}
         </div>
+        {!records && <div aria-hidden="true" className="min-h-screen divide-y overflow-hidden rounded-xl border bg-white">
+          {[0,1,2,3,4,5,6,7].map(n=><div key={n} className="space-y-2 p-4 motion-safe:animate-pulse">
+            <div className="h-4 w-24 rounded bg-slate-200"/><div className="h-4 w-2/3 rounded bg-slate-100"/><div className="h-4 w-1/2 rounded bg-slate-100"/>
+          </div>)}
+        </div>}
         {rows.length>0 && !results.length && <p className="rounded-xl border bg-white p-6 text-sm">該当する記録がありません。検索語を短くするか、絞り込み条件を外してください。</p>}
         {!!results.length && <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
           <div className="hidden grid-cols-[22%_34%_14%_1fr_18px] bg-slate-100 px-5 py-3 text-sm font-bold text-slate-600 md:grid">
@@ -130,7 +170,7 @@ export const DriversCatalogPage = () => {
           </div>
           <ul className="divide-y divide-slate-200">
             {results.map((r,i)=><li key={r.slug+'-'+i}>
-              <Link to={'/pros/'+r.slug} className="group grid grid-cols-[minmax(0,1fr)_auto_14px] items-center gap-x-2 px-3.5 py-3.5 [overflow-wrap:anywhere] hover:bg-emerald-50 focus-visible:outline-offset-[-3px] md:grid-cols-[22%_34%_14%_1fr_18px] md:gap-x-0 md:px-5 md:py-4">
+              <Link to={'/pros/'+r.slug} className="group grid scroll-mt-40 scroll-mb-28 grid-cols-[minmax(0,1fr)_auto_14px] items-center gap-x-2 px-3.5 py-3.5 [overflow-wrap:anywhere] hover:bg-emerald-50 focus-visible:outline-offset-[-3px] md:grid-cols-[22%_34%_14%_1fr_18px] md:gap-x-0 md:px-5 md:py-4">
                 <div className="flex flex-wrap items-center gap-2 md:block md:pr-3">
                   <h2 className="text-base font-bold leading-6 group-hover:text-emerald-800">{r.name}</h2>
                   <span className="text-xs text-slate-500">{r.year}年</span>
