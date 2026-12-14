@@ -1,3 +1,4 @@
+import { clubSearch } from '../lib/clubSearch.mjs';
 import { driverGuides, tournament, shaftGuides } from '../lib/driverGuides.mjs';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ChevronDown, Globe, Instagram, PlayCircle, ShoppingBag, Twitter } from 'lucide-react';
@@ -306,6 +307,7 @@ export const ProSettingDetailPage = () => {
   const [distanceMode, setDistanceMode] = useState<'carry' | 'total'>('carry');
   const [isMediaSectionOpen, setIsMediaSectionOpen] = useState(false);
   const [isRelatedArticlesOpen, setIsRelatedArticlesOpen] = useState(false);
+  const [broadSearch, setBroadSearch] = useState<Record<string,boolean>>({});
   const [expandedClubKeys, setExpandedClubKeys] = useState<Record<string, boolean>>({});
   const relatedArticlesRef = useRef<HTMLElement | null>(null);
 
@@ -833,7 +835,7 @@ export const ProSettingDetailPage = () => {
               <a className="mt-2 inline-block font-bold underline underline-offset-4" href="https://sports.dunlop.co.jp/golf/players/detail/kohei_okada.html" target="_blank" rel="noopener noreferrer">ダンロップ公式で番手を確認する ↗</a>
             </aside>
           )}
-          <p className="mt-3 text-xs leading-5 text-slate-600"><span className="md:hidden">複数の行を開いて仕様を比較できます。<br /></span>購入先は広告リンクです。各店の検索結果で番手・ロフト・シャフトをご確認ください。</p>
+          <p className="mt-3 text-xs leading-5 text-slate-600"><span className="md:hidden">複数の行を開いて仕様を比較できます。<br /></span>購入先は広告リンクです。各店の検索結果には別の番手やヘッド単体も含まれます。購入前に番手・ロフト・左右・シャフトをご確認ください。</p>
           <div className="mt-3 overflow-hidden rounded-lg ring-1 ring-slate-200 md:mt-4">
             <div className="hidden bg-slate-100 md:grid md:grid-cols-[0.65fr_1fr_1.7fr_1.85fr_0.7fr_0.7fr_0.7fr_0.9fr_0.9fr]">
               {['クラブ', 'メーカー', 'クラブ名', 'シャフト', '重量', 'ロフト', '硬さ', useEstimates ? '目安' : distanceMode === 'carry' ? 'キャリー' : '総距離', '購入'].map((heading) => (
@@ -849,6 +851,21 @@ export const ProSettingDetailPage = () => {
                 const shaftLabel = [club.shaftBrand, club.shaftModel].filter(Boolean).join(' ');
                 const clubKey = `${setting.slug}-${club.category}-${index}`;
                 const isExpanded = Boolean(expandedClubKeys[clubKey]);
+                const broad = Boolean(broadSearch[clubKey]);
+                const search = clubSearch(setting.slug, club, broad);
+                const searchChoice = search.spec ? (
+                  <div className="mt-2 text-xs leading-5 text-slate-600">
+                    <div className="font-bold text-golf-700">検索語　{club.brand} {search.term}</div>
+                    <button type="button" className="min-h-12 py-2 text-left font-bold underline underline-offset-4"
+                      onClick={()=>{
+                        setBroadSearch(prev=>({...prev,[clubKey]:!broad}));
+                        trackEvent('change_club_search',{profile_slug:setting.slug,model_name:club.model,
+                          ...search.params,next_search_mode:broad?'spec':'model'});
+                      }}>
+                      {broad ? search.spec+'を指定して探す' : '見つからないときはモデル名だけで探す'}
+                    </button>
+                  </div>
+                ) : null;
                 return (
                   <div
                     key={clubKey}
@@ -863,6 +880,7 @@ export const ProSettingDetailPage = () => {
                       </div>
                       <div>
                         <div className="text-sm font-black text-trust-navy">{club.model}</div>
+                        {searchChoice}
                       </div>
                       <div>
                         <div className="text-sm font-bold text-slate-600">{shaftLabel || EMPTY_LABEL}</div>
@@ -883,11 +901,12 @@ export const ProSettingDetailPage = () => {
                       </div>
                       <div className="flex flex-col gap-2">
                         <a
-                          href={getAffiliateUrl(club.brand || '', club.model, 'RAKUTEN')}
+                          href={getAffiliateUrl(club.brand || '', search.term, 'RAKUTEN')}
                           target="_blank"
                           rel="sponsored noopener noreferrer"
                           onClick={() => {
                             trackEvent('click_affiliate_shop', {
+                              ...search.params,
                               source_page: 'pro_setting_detail_club_table',
                               profile_slug: setting.slug,
                               profile_name: setting.name,
@@ -900,14 +919,15 @@ export const ProSettingDetailPage = () => {
                           }}
                           className="inline-flex items-center justify-center rounded-full bg-[#bf0000] px-3 py-2 text-xs font-black text-white transition hover:bg-[#a60000]"
                         >
-                          楽天で見る
+                          楽天で検索
                         </a>
                         <a
-                          href={getAffiliateUrl(club.brand || '', club.model, 'AMAZON')}
+                          href={getAffiliateUrl(club.brand || '', search.term, 'AMAZON')}
                           target="_blank"
                           rel="sponsored noopener noreferrer"
                           onClick={() => {
                             trackEvent('click_affiliate_shop', {
+                              ...search.params,
                               source_page: 'pro_setting_detail_club_table',
                               profile_slug: setting.slug,
                               profile_name: setting.name,
@@ -920,14 +940,15 @@ export const ProSettingDetailPage = () => {
                           }}
                           className="inline-flex items-center justify-center rounded-full bg-slate-800 px-3 py-2 text-xs font-black text-white transition hover:bg-slate-700"
                         >
-                          Amazonで見る
+                          Amazonで検索
                         </a>
                         <a
-                          href={getAffiliateUrl(club.brand || '', club.model, 'YAHOO')}
+                          href={getAffiliateUrl(club.brand || '', search.term, 'YAHOO')}
                           target="_blank"
                           rel="sponsored noopener noreferrer"
                           onClick={() => {
                             trackEvent('click_affiliate_shop', {
+                              ...search.params,
                               source_page: 'pro_setting_detail_club_table',
                               profile_slug: setting.slug,
                               profile_name: setting.name,
@@ -940,7 +961,7 @@ export const ProSettingDetailPage = () => {
                           }}
                           className="inline-flex items-center justify-center rounded-full bg-orange-600 px-3 py-2 text-xs font-black text-white transition hover:bg-orange-700"
                         >
-                          Yahoo!で見る
+                          Yahoo!で検索
                         </a>
                         {isDriver && driverDetail ? (
                           <button
@@ -969,6 +990,7 @@ export const ProSettingDetailPage = () => {
                         onClick={() => {
                           toggleClubDetails(clubKey);
                           if (!isExpanded) trackEvent('open_club_details', {
+                            ...search.params,
                             source_page: 'pro_setting_detail_club_card',
                             profile_slug: setting.slug,
                             model_name: club.model,
@@ -1024,13 +1046,15 @@ export const ProSettingDetailPage = () => {
                             </div>
                           ) : null}
 
+                          {searchChoice}
                           <div className="mt-3 flex flex-wrap gap-2">
                             <a
-                              href={getAffiliateUrl(club.brand || '', club.model, 'RAKUTEN')}
+                              href={getAffiliateUrl(club.brand || '', search.term, 'RAKUTEN')}
                               target="_blank"
                               rel="sponsored noopener noreferrer"
                               onClick={() => {
                                 trackEvent('click_affiliate_shop', {
+                                  ...search.params,
                                   source_page: 'pro_setting_detail_club_card',
                                   profile_slug: setting.slug,
                                   profile_name: setting.name,
@@ -1043,14 +1067,15 @@ export const ProSettingDetailPage = () => {
                               }}
                               className="inline-flex min-w-[7rem] flex-1 items-center justify-center rounded-full bg-[#bf0000] px-4 py-2.5 text-xs font-black text-white"
                             >
-                              楽天で見る
+                              楽天で検索
                             </a>
                             <a
-                              href={getAffiliateUrl(club.brand || '', club.model, 'AMAZON')}
+                              href={getAffiliateUrl(club.brand || '', search.term, 'AMAZON')}
                               target="_blank"
                               rel="sponsored noopener noreferrer"
                               onClick={() => {
                                 trackEvent('click_affiliate_shop', {
+                                  ...search.params,
                                   source_page: 'pro_setting_detail_club_card',
                                   profile_slug: setting.slug,
                                   profile_name: setting.name,
@@ -1063,14 +1088,15 @@ export const ProSettingDetailPage = () => {
                               }}
                               className="inline-flex min-w-[7rem] flex-1 items-center justify-center rounded-full bg-slate-800 px-4 py-2.5 text-xs font-black text-white"
                             >
-                              Amazonで見る
+                              Amazonで検索
                             </a>
                             <a
-                              href={getAffiliateUrl(club.brand || '', club.model, 'YAHOO')}
+                              href={getAffiliateUrl(club.brand || '', search.term, 'YAHOO')}
                               target="_blank"
                               rel="sponsored noopener noreferrer"
                               onClick={() => {
                                 trackEvent('click_affiliate_shop', {
+                                  ...search.params,
                                   source_page: 'pro_setting_detail_club_card',
                                   profile_slug: setting.slug,
                                   profile_name: setting.name,
@@ -1083,7 +1109,7 @@ export const ProSettingDetailPage = () => {
                               }}
                               className="inline-flex min-w-[7rem] flex-1 items-center justify-center rounded-full bg-orange-600 px-4 py-2.5 text-xs font-black text-white"
                             >
-                              Yahoo!で見る
+                              Yahoo!で検索
                             </a>
                             {isDriver && driverDetail ? (
                               <button
