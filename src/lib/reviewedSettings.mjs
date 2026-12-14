@@ -212,6 +212,11 @@ export function reviewPackage(entry) {
   const updated = applyReport(entry);
   if (updated !== entry) return updated;
   const profile = reviewProfile(entry.profile);
+  if (profile.slug === 'yuji-igarashi' && profile.birth_date === '1984-04-23') {
+    return { ...entry, profile: { ...profile, birth_date: '1968-08-28', height_cm: 170, birthplace: '埼玉県' },
+      sources: entry.sources.map(s => s.source_url === 'https://www.jgto.org/player/14530/profile'
+        ? { ...s, source_url: 'https://www.jgto.org/player/2063/profile', checked_at: '2026-12-14T04:40:00Z', notes: '生年月日、身長、出身地を確認。' } : s) };
+  }
   if (profile.summary === holdNotice) return { profile, bagItems: [], sources: [] };
   return { ...entry, profile };
 }

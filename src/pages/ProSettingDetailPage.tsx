@@ -549,9 +549,11 @@ export const ProSettingDetailPage = () => {
     { label: 'ベストスコア', value: formatStatLabel(setting.bestScore) },
   ];
   const dataFreshnessItems = buildDataFreshnessItems(setting);
+  const datedHeadline = /^20\d{2}年\d+月/.test(setting.strengths[0]) && setting.strengths[2]?.endsWith('本掲載')
+    ? setting.strengths.join('｜') : undefined;
   const compactTagline = !setting.clubs.length ? '使用クラブ確認中' :
     setting.seasonYear && setting.seasonYear < new Date().getFullYear()
-      ? setting.seasonYear + '年の記録｜現在の使用クラブは未確認です' : shortenTagline(setting.tagline);
+      ? setting.seasonYear + '年の記録｜現在の使用クラブは未確認です' : datedHeadline ?? shortenTagline(setting.tagline);
 
   const openRelatedArticles = () => {
     setIsRelatedArticlesOpen(true);
