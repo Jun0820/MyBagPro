@@ -3,7 +3,7 @@ import { decemberReports } from './decemberReports.mjs';
 const checked = '2026-12-14T04:40:00Z';
 const club = (spec, brand, model, loft = null, shaft = null, flex = null, weight = null) => ({
   category: ['1W','Mini'].includes(spec) ? 'Driver' : spec.startsWith('PT') ? 'Putter' :
-    /UT/.test(spec) || (spec.includes('UW') && brand === 'Callaway') ? 'Utility' : /^\d(W|T|HL)$/.test(spec) ? 'Fairway Wood' :
+    /UT/.test(spec) || (spec.includes('UW') && brand === 'Callaway') ? 'Utility' : spec === 'FW' || /^\d(W|T|HL)$/.test(spec) ? 'Fairway Wood' :
     spec.endsWith('°') || spec === 'AW' ? 'Wedge' : 'Iron',
   spec_label: spec, brand, model_name: model, loft_label: loft,
   shaft_model: shaft, shaft_flex: flex, shaft_weight: weight, shaft_brand: null,
