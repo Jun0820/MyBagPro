@@ -357,7 +357,7 @@ export const ProSettingDetailPage = () => {
       return;
     }
 
-    const seasonLabel = setting.seasonYear ? `${setting.seasonYear}年` : '最新';
+    const seasonLabel = setting.seasonYear ? `${setting.seasonYear}年` : '';
     const seoClubNames = setting.clubs
       .map((club) => [club.brand, club.model].filter(Boolean).join(' '))
       .filter(Boolean);

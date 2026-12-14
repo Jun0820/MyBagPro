@@ -170,6 +170,7 @@ export const ProsSettingsPage = () => {
               </h1>
               <p className="mt-1.5 text-sm font-bold text-slate-500">
                 選手名、メーカー、番手、クラブ名、ボール名で素早く絞り込めます。
+                <a href="/clubs/drivers" className="inline-block py-2 text-golf-700 underline">ドライバーをモデル別に比較する →</a>
               </p>
             </div>
             <div className="inline-flex self-start rounded-full bg-slate-100/90 px-3 py-1.5 text-sm font-black text-trust-navy">

@@ -29,7 +29,7 @@
           "value": "mybagpro.jp"
         }
       ],
-      "dest": "/mybagpro.html"
+      "dest": "/mybagpro-home.html"
     },
     {
       "src": "/",
@@ -39,7 +39,7 @@
           "value": "www.mybagpro.jp"
         }
       ],
-      "dest": "/mybagpro.html"
+      "dest": "/mybagpro-home.html"
     },
     {
       "src": "/sitemap\\.xml",
@@ -80,6 +80,28 @@
         }
       ],
       "dest": "/robots-golfid.txt"
+    },
+    {
+      "src": "/",
+      "dest": "/golfid-home.html"
+    },
+    {
+      "src": "/explore",
+      "dest": "/golfid-explore.html"
+    },
+    {
+      "src": "/clubs/drivers",
+      "dest": "/mybagpro-drivers.html"
+    },
+    {
+      "src": "/sitemap",
+      "has": [{ "type": "host", "value": "www.mybagpro.jp" }],
+      "dest": "/mybagpro-sitemap.html"
+    },
+    {
+      "src": "/sitemap",
+      "has": [{ "type": "host", "value": "mybagpro.jp" }],
+      "dest": "/mybagpro-sitemap.html"
     },
     {
       "handle": "filesystem"

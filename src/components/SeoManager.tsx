@@ -43,8 +43,8 @@ const getRouteSeoMap = (): Record<string, { title: string; description: string; 
       keywords: ['Golf ID 一覧', 'ゴルフ プロフィール', 'ゴルフ SNS プロフィール', 'QR共有'],
     },
     '/clubs/drivers': {
-      title: '人気ドライバー一覧',
-      description: '人気ドライバーと使用者の掲載データを見ながら、比較と購入導線につなげられます。',
+      title: 'プロの使用ドライバー一覧',
+      description: 'プロの使用ドライバーをモデル別に比較。気になるモデルの使用選手とクラブセッティングを確認できます。',
     },
     '/articles': {
       title: '更新記事一覧',
@@ -201,12 +201,10 @@ export const SeoManager = () => {
         if (!slug) return;
         const profile = await fetchPublishedSettingProfileBySlug(slug);
         if (cancelled || !profile) return;
-        const yearLabel = profile.seasonYear ? `${profile.seasonYear}年` : '最新';
-        const driver = profile.clubs.find((club) => club.category === 'Driver');
-        const driverName = driver ? [driver.brand, driver.model].filter(Boolean).join(' ') : 'ドライバー';
+        const yearLabel = profile.seasonYear ? `${profile.seasonYear}年` : '';
         applySeo({
-          title: `${profile.name} クラブセッティング ${yearLabel}｜ドライバー・アイアン・パターまで`,
-          description: `${profile.name}のクラブセッティング${yearLabel}版。${driverName}、フェアウェイウッド、アイアン、ウェッジ、パター、ボールまで確認できます。`,
+          title: profile.clubs.length ? `${profile.name} クラブセッティング ${yearLabel}｜掲載クラブと出典` : profile.name + ' プロフィール',
+          description: profile.summary,
           path: `/pros/${slug}`,
           keywords: [
             `${profile.name} クラブセッティング`,

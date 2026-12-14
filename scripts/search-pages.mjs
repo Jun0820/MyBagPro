@@ -1,0 +1,19 @@
+import fs from 'node:fs';
+
+const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
+export const profiles = read('public/published-profiles-fallback.json').profiles
+  .filter(({profile:p}) => p.is_published !== false && p.display_name && p.slug);
+const editorial = read('docs/editorial-articles-2026-12-06.json').articles;
+export const articles = [...editorial, ...read('public/published-articles-fallback.json').articles
+  .filter(a => !editorial.some(e => e.slug === a.slug))]
+  .filter(a => a.published !== false && a.slug && a.title);
+for (const slug of [...profiles.map(p=>p.profile.slug), ...articles.map(a=>a.slug)]) {
+  if (!/^[a-zA-Z0-9_-]+$/.test(slug)) throw Error('Invalid published slug: '+slug);
+}
+export const site = 'https://www.mybagpro.jp';
+export const golf = 'https://golfid.jp';
+export const pages = {
+  '/': 'mybagpro-home', '/pros': 'mybagpro-pros', '/articles': 'mybagpro-articles',
+  '/clubs/drivers': 'mybagpro-drivers', '/sitemap': 'mybagpro-sitemap',
+};
+export const golfPages = {'/':'golfid-home', '/create':'golfid-create', '/explore':'golfid-explore'};

@@ -1,13 +1,15 @@
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Home, ClipboardList, Target, User, Share2, Shield, FileText, Info, Newspaper } from 'lucide-react';
 
 export const Sitemap = () => {
-    const navigate = useNavigate();
+
 
     const sections = [
         {
             title: 'メインメニュー',
             items: [
+                { name: '選手一覧', path: '/pros', icon: <User size={18} /> },
+                { name: 'プロの使用ドライバー一覧', path: '/clubs/drivers', icon: <Target size={18} /> },
                 { name: 'ホーム', path: '/', icon: <Home size={18} /> },
                 { name: 'My Page (クラブ管理)', path: '/mypage', icon: <User size={18} /> },
             ]
@@ -58,15 +60,15 @@ export const Sitemap = () => {
                             <ul className="space-y-4">
                                 {section.items.map((item, iIdx) => (
                                     <li key={iIdx}>
-                                        <button
-                                            onClick={() => navigate(item.path)}
+                                        <Link
+                                            to={item.path}
                                             className="flex items-center gap-3 text-slate-600 hover:text-golf-600 font-bold transition-colors group"
                                         >
                                             <span className="text-slate-400 group-hover:text-golf-500 transition-colors">
                                                 {item.icon}
                                             </span>
                                             {item.name}
-                                        </button>
+                                        </Link>
                                     </li>
                                 ))}
                             </ul>
@@ -75,12 +77,12 @@ export const Sitemap = () => {
                 </div>
 
                 <div className="mt-16 text-center">
-                    <button
-                        onClick={() => navigate('/')}
+                    <Link
+                        to="/"
                         className="text-slate-400 hover:text-trust-navy font-bold text-sm underline underline-offset-4"
                     >
                         ホームに戻る
-                    </button>
+                    </Link>
                 </div>
             </div>
         </div>

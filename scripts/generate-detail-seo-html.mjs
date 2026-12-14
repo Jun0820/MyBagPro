@@ -3,21 +3,12 @@ import path from 'node:path';
 
 const rootDir = process.cwd();
 const distDir = path.join(rootDir, 'dist');
-const profilesPath = path.join(rootDir, 'public', 'published-profiles-fallback.json');
-const articlesPath = path.join(rootDir, 'public', 'published-articles-fallback.json');
-const prosShellPath = path.join(distDir, 'mybagpro-pros.html');
-const articlesShellPath = path.join(distDir, 'mybagpro-articles.html');
-const siteUrl = 'https://www.mybagpro.jp';
+import { profiles, articles, site as siteUrl, golf, pages, golfPages } from './search-pages.mjs';
+import { esc as escapeHtml, snapshot, playerBody, articleBody, articleList, proList, navigation, golfLinks } from './search-content.mjs';
+
+const readShell = name => fs.readFileSync(path.join(distDir,name+'.html'),'utf8');
+const saveShell = (name,html) => fs.writeFileSync(path.join(distDir,name+'.html'),html);
 const fallbackImage = `${siteUrl}/article-visuals/golf-bag-course.jpg`;
-
-const readJson = (filePath) => JSON.parse(fs.readFileSync(filePath, 'utf8'));
-
-const escapeHtml = (value) =>
-  String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
 
 const stripText = (value) =>
   String(value ?? '')
@@ -34,27 +25,28 @@ const truncate = (value, fallback) => {
   return `${text.slice(0, 117)}...`;
 };
 
-const replaceTag = (html, pattern, replacement) => html.replace(pattern, replacement);
+const replaceTag = (html, pattern, replacement) => html.replace(pattern, () => replacement);
 
 const replaceMeta = (html, attr, name, content) => {
   const escaped = escapeHtml(content);
   const selector = `${attr}="${name}"`;
   const pattern = new RegExp(`<meta\\s+${selector}\\s+content="[^"]*"\\s*/?>`, 'i');
   const replacement = `<meta ${selector} content="${escaped}" />`;
-  if (pattern.test(html)) return html.replace(pattern, replacement);
-  return html.replace('</head>', `  ${replacement}\n</head>`);
+  if (pattern.test(html)) return html.replace(pattern, () => replacement);
+  return html.replace('</head>', () => `  ${replacement}\n</head>`);
 };
 
 const replaceCanonical = (html, url) => {
   const escaped = escapeHtml(url);
   const pattern = /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i;
   const replacement = `<link rel="canonical" href="${escaped}" />`;
-  if (pattern.test(html)) return html.replace(pattern, replacement);
-  return html.replace('</head>', `  ${replacement}\n</head>`);
+  if (pattern.test(html)) return html.replace(pattern, () => replacement);
+  return html.replace('</head>', () => `  ${replacement}\n</head>`);
 };
 
 const applySeo = (html, { title, description, canonical, image = fallbackImage, type = 'website' }) => {
-  const fullTitle = title.endsWith('| MyBagPro') ? title : `${title} | MyBagPro`;
+  const brand = canonical.startsWith(golf+'/') ? 'Golf ID' : 'MyBagPro';
+  const fullTitle = title.endsWith('| '+brand) ? title : `${title} | ${brand}`;
   let next = html;
   next = replaceTag(next, /<title>.*?<\/title>/i, `<title>${escapeHtml(fullTitle)}</title>`);
   next = replaceCanonical(next, canonical);
@@ -63,7 +55,7 @@ const applySeo = (html, { title, description, canonical, image = fallbackImage, 
   next = replaceMeta(next, 'property', 'og:description', description);
   next = replaceMeta(next, 'property', 'og:url', canonical);
   next = replaceMeta(next, 'property', 'og:type', type);
-  next = replaceMeta(next, 'property', 'og:site_name', 'MyBagPro');
+  next = replaceMeta(next, 'property', 'og:site_name', brand);
   next = replaceMeta(next, 'property', 'og:image', image);
   next = replaceMeta(next, 'name', 'twitter:title', fullTitle);
   next = replaceMeta(next, 'name', 'twitter:description', description);
@@ -78,20 +70,21 @@ const writeHtml = (urlPath, html) => {
 };
 
 const generateProsHtml = () => {
-  if (!fs.existsSync(prosShellPath) || !fs.existsSync(profilesPath)) return 0;
-  const shell = fs.readFileSync(prosShellPath, 'utf8');
-  const { profiles = [] } = readJson(profilesPath);
+  const shell = readShell(pages['/pros']);
   let count = 0;
 
   for (const profilePackage of profiles) {
     const profile = profilePackage.profile || {};
     if (!profile.slug || !profile.display_name) continue;
-    const year = profile.season_year ? `${profile.season_year}年` : '最新';
+    const year = profile.season_year ? `${profile.season_year}年` : '';
     const title = !profilePackage.bagItems?.length ? profile.display_name + ' プロフィール' : `${profile.display_name} クラブセッティング ${year}｜掲載クラブと出典`;
     const description = profile.summary || '使用クラブ確認中';
     const canonical = `${siteUrl}/pros/${profile.slug}`;
     const html = applySeo(shell, { title, description, canonical, image: `${siteUrl}/article-visuals/clubs-grass.jpg` });
-    writeHtml(`/pros/${profile.slug}`, html);
+    writeHtml(`/pros/${profile.slug}`, snapshot(html,title,playerBody(profilePackage),siteUrl,{
+      '@type':'ProfilePage', name:title, url:canonical, description,
+      mainEntity:{'@type':'Person',name:profile.display_name},
+    }));
     count += 1;
   }
 
@@ -99,11 +92,7 @@ const generateProsHtml = () => {
 };
 
 const generateArticleHtml = () => {
-  if (!fs.existsSync(articlesShellPath) || !fs.existsSync(articlesPath)) return 0;
-  const shell = fs.readFileSync(articlesShellPath, 'utf8');
-  const { articles: savedArticles = [] } = readJson(articlesPath);
-  const { articles: editorialArticles = [] } = readJson(path.join(rootDir, 'docs', 'editorial-articles-2026-12-06.json'));
-  const articles = [...editorialArticles, ...savedArticles.filter((article) => !editorialArticles.some((entry) => entry.slug === article.slug))];
+  const shell = readShell(pages['/articles']);
   let count = 0;
 
   for (const article of articles) {
@@ -115,7 +104,11 @@ const generateArticleHtml = () => {
     );
     const canonical = `${siteUrl}/articles/${article.slug}`;
     const html = applySeo(shell, { title, description, canonical, image: `${siteUrl}/article-visuals/green-flag.jpg`, type: 'article' });
-    writeHtml(`/articles/${article.slug}`, html);
+    writeHtml(`/articles/${article.slug}`, snapshot(html,title,articleBody(article),siteUrl,{
+      '@type':'Article', headline:title, url:canonical, description,
+      datePublished:article.published_at || article.publishedAt || undefined,
+      publisher:{'@type':'Organization',name:'MyBagPro'},
+    }));
     count += 1;
   }
 
@@ -125,3 +118,35 @@ const generateArticleHtml = () => {
 const prosCount = generateProsHtml();
 const articleCount = generateArticleHtml();
 console.log(`Generated detail SEO HTML: ${prosCount} pro pages, ${articleCount} article pages.`);
+
+const myHome = readShell('mybagpro');
+const golfHome = readShell('index');
+saveShell(pages['/'],snapshot(myHome,'MyBagPro｜プロと自分のクラブセッティングを比較',
+  '<p>選手の番手表からモデルやシャフトを調べ、自分のバッグの飛距離の間隔やクラブ構成を見直せます。</p>'+navigation));
+saveShell(pages['/pros'],snapshot(readShell(pages['/pros']),'プロのクラブセッティング一覧',navigation+proList));
+saveShell(pages['/articles'],snapshot(readShell(pages['/articles']),'クラブセッティングとクラブ選びの記事',navigation+articleList));
+saveShell(golfPages['/'],snapshot(golfHome,'あなたのゴルフを、1ページで伝える。',
+  '<p>Golf IDはスコアや使用クラブ、SNSをまとめて、QRコードでコーチや同伴者に共有できるゴルフプロフィールです。</p>'+golfLinks,golf));
+saveShell(golfPages['/create'],snapshot(readShell(golfPages['/create']),'Golf IDを作る',
+  '<p>スコアやクラブセッティングをまとめて共有するプロフィールを作成します。入力にはJavaScriptが必要です。</p>'+golfLinks,golf));
+
+function landing(base, route, title, description, body) {
+  const isGolf = base === golf;
+  const template = (isGolf ? golfHome : myHome).replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g,'');
+  const shell = applySeo(template, {title,description,canonical:base+route,image:base+'/article-visuals/golf-bag-course.jpg'});
+  saveShell((isGolf ? golfPages : pages)[route],snapshot(shell,title,'<p>'+escapeHtml(description)+'</p>'+body,base));
+}
+landing(golf,'/explore','みんなのGolf IDを見る','公開されているGolf IDから、スコア、ヘッドスピード、My Bag、SNSリンクの見せ方を参考にできます。',golfLinks);
+landing(siteUrl,'/sitemap','サイトマップ','MyBagPro の主要ページ一覧です。',navigation);
+const records = profiles.flatMap(({profile:p,bagItems,sources})=>bagItems
+  .filter(c=>c.category==='Driver' && c.model_name && sources.some(s=>s.source_url) && p.season_year)
+  .map(c=>({year:p.season_year, slug:p.slug, name:p.display_name,
+    model:[c.brand,c.model_name].filter(Boolean).join(' '), loft:c.loft_label,
+    shaft:[c.shaft_brand,c.shaft_model,c.shaft_flex].filter(Boolean).join(' ')})))
+  .sort((a,b)=>b.year-a.year || a.model.localeCompare(b.model,'ja'));
+landing(siteUrl,'/clubs/drivers','プロの使用ドライバー一覧',
+  'プロの使用ドライバーをモデル別に比較。気になるモデルの使用選手とクラブセッティングを確認できます。',
+  '<p>年は番手表の対象年で、現在の使用状況とは異なる場合があります。</p><ul>'+records.map(r=>
+    `<li><a href="/pros/${r.slug}">${escapeHtml(r.name)}（${escapeHtml(r.year)}年）</a> ${escapeHtml(r.model)}<br>ロフト　${escapeHtml(r.loft || '記載なし')}　シャフト　${escapeHtml(r.shaft || '記載なし')}</li>`
+  ).join('')+'</ul>');
+console.log('Driver records:',records.length);

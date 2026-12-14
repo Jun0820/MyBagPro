@@ -1,39 +1,54 @@
-import { CarFront, ShoppingBag } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { fetchPublishedSettingProfiles, type PublicSettingProfile } from '../lib/contentProfiles';
+
+const normalize = (text: string) => text.normalize('NFKC').toLowerCase().replace(/[\s-]/g, '');
 
 export const DriversCatalogPage = () => {
+  const [profiles, setProfiles] = useState<PublicSettingProfile[]>();
+  const [query, setQuery] = useState('');
+  const [year, setYear] = useState('');
+  useEffect(() => {
+    let active = true;
+    fetchPublishedSettingProfiles().then(data => { if (active) setProfiles(data); })
+      .catch(() => { if (active) setProfiles([]); });
+    return () => { active = false; };
+  }, []);
+  const rows = (profiles || []).flatMap(p => p.clubs
+    .filter(c => c.category === 'Driver' && c.model && p.sources.length && p.seasonYear)
+    .map(c => ({
+      name: p.name, slug: p.slug, year: String(p.seasonYear),
+      model: [c.brand,c.model].filter(Boolean).join(' '), loft: c.loft,
+      shaft: [c.shaftBrand,c.shaftModel,c.shaftFlex].filter(Boolean).join(' '),
+    }))).sort((a,b)=>b.year.localeCompare(a.year) || a.model.localeCompare(b.model,'ja'));
+  const terms = query.trim().split(/\s+/).map(normalize);
+  const results = rows.filter(r => (!year || year === r.year) &&
+    terms.every(t => normalize([r.model,r.name,r.shaft,r.loft].join(' ')).includes(t)));
+
   return (
-    <div className="min-h-screen pb-20">
-      <section className="rounded-[2rem] bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 px-6 py-10 text-white md:px-10 md:py-14">
-        <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-[11px] font-black uppercase tracking-[0.2em] text-amber-200">
-          <CarFront size={14} />
-          Driver Catalog
+    <section className="mx-auto max-w-5xl pb-20">
+      <div className="rounded-3xl bg-slate-900 p-6 text-white md:p-10">
+        <Link to="/pros" className="text-sm underline">選手一覧へ</Link>
+        <h1 className="mt-4 text-2xl font-black md:text-4xl">プロの使用ドライバー一覧</h1>
+        <p className="mt-3 text-sm leading-7 text-slate-200">選手の番手表に掲載した記録です。年はその表の対象年で、現在の使用状況とは異なる場合があります。出典と用具別の追加情報は選手名から確認できます。</p>
+        <div className="mt-5 flex flex-wrap gap-2 text-base text-slate-900">
+          <input type="search" aria-label="選手名・モデル名・シャフトで検索" placeholder="例　三浦桃香、G440、Diamana"
+            className="min-w-0 flex-auto rounded-xl bg-white p-3" value={query} onChange={e=>setQuery(e.target.value)} />
+          <select aria-label="番手表の対象年" className="rounded-xl bg-white p-3" value={year} onChange={e=>setYear(e.target.value)}>
+            <option value="">すべての年</option>
+            {[...new Set(rows.map(r=>r.year))].map(y=><option key={y} value={y}>{y}年</option>)}
+          </select>
         </div>
-        <h1 className="mt-5 max-w-3xl text-4xl font-black tracking-tight md:text-6xl">
-          人気ドライバーから、使っている人と購入導線までつなげる。
-        </h1>
-        <p className="mt-5 max-w-2xl text-sm leading-7 text-slate-300 md:text-base">
-          製品軸のページは、検索流入と収益化の両方を担います。まずは人気モデルの一覧から、使用者と購入を行き来できる入口を置きます。
-        </p>
-      </section>
-
-      <section className="mt-8 rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
-        <div className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400">No Sample Products</div>
-        <h2 className="mt-3 text-2xl font-black text-trust-navy">ドライバー一覧は確認済みデータのみで公開します。</h2>
-        <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-600">
-          サンプル製品や推定スペックは掲載しません。ブランド、モデル、シャフト、飛距離、参照元URLまで確認できたものから順次公開します。
-        </p>
-      </section>
-
-      <section className="mt-10 rounded-[2rem] border border-amber-100 bg-amber-50 px-6 py-8 md:px-8">
-        <div className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.2em] text-amber-700">
-          <ShoppingBag size={14} />
-          Commerce Layer
-        </div>
-        <h2 className="mt-3 text-2xl font-black text-trust-navy">このカテゴリページが、そのまま購入比較の入口になります。</h2>
-        <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600">
-          次の実装では、各モデルに新品・中古・ショップ比較を差し込み、診断結果の候補とも相互にリンクさせると収益導線が太くなります。
-        </p>
-      </section>
-    </div>
+      </div>
+      <p role="status" className="my-5 text-sm font-bold">{!profiles ? '読み込み中…' : !rows.length ? 'データを取得できませんでした。' : results.length ? results.length+'件の使用記録' : '該当なし。選手名やモデル名を短くしてお試しください。'}</p>
+      <ul className="grid gap-3 md:grid-cols-2">
+        {results.map((r,i)=><li key={r.slug+'-'+i} className="rounded-2xl border border-slate-200 bg-white p-5">
+          <div className="text-sm text-slate-600">{r.year}年の番手表</div>
+          <h2 className="my-2 text-lg font-bold">{r.model}</h2>
+          <p className="text-sm leading-7">ロフト　{r.loft || '記載なし'}<br/>シャフト　{r.shaft || '記載なし'}</p>
+          <Link className="mt-3 inline-block py-2 font-bold text-golf-700 underline" to={'/pros/'+r.slug}>{r.name}のセッティングと出典 →</Link>
+        </li>)}
+      </ul>
+    </section>
   );
 };

@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {site,golf,pages,golfPages,profiles,articles} from './search-pages.mjs';
+import {esc,articleBody} from './search-content.mjs';
+
+const read = file => fs.readFileSync('dist/'+file,'utf8');
+const index = read('mybagpro-pros.html');
+const news = read('mybagpro-articles.html');
+const drivers = read('mybagpro-drivers.html');
+for (const [base, paths, file] of [[site,pages,'sitemap.xml'],[golf,golfPages,'sitemap-golfid.xml']]) {
+  const urls = [...read(file).matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
+  assert.equal(urls.length,new Set(urls).size);
+  assert.equal(urls.length,Object.keys(paths).length+(base===site?profiles.length+articles.length:0));
+  for (const url of urls) {
+    assert.equal(new URL(url).origin,base);
+    const path = new URL(url).pathname;
+    const html = read(paths[path] ? paths[path]+'.html' : path.slice(1)+'/index.html');
+    assert.deepEqual([...html.matchAll(/rel="canonical" href="([^"]+)"/g)].map(m=>m[1]),[url]);
+    assert.equal(html.match(/<h1>/g)?.length,1,url);
+    assert.match(html,/<main data-snapshot>/);
+    assert.match(html,/<a href=/);
+    assert.doesNotMatch(html,/content="noindex|\[(?:IMAGE |CALLOUT |DIAGRAM\])|href="javascript:/i,url);
+    if (base===golf) assert.doesNotMatch(html,/href="(?:https:\/\/golfid.jp)?\/(?:u\/|@)/);
+    for (const [,payload] of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+      const data = JSON.parse(payload);
+      if (data['@type']==='Article'||data['@type']==='ProfilePage') assert.equal(data.url,url);
+    }
+  }
+  console.log(base,urls.length,'valid sitemap pages');
+}
+for (const {profile:p,bagItems} of profiles) {
+  assert.ok(index.includes('href="'+site+'/pros/'+p.slug+'"'));
+  const html = read('pros/'+p.slug+'/index.html');
+  assert.equal((html.match(/<th scope="row">/g)||[]).length,bagItems.length,p.slug);
+  assert.ok(html.includes(esc(p.summary)),p.slug);
+  for (const c of bagItems) assert.ok(html.includes(esc(c.model_name)),p.slug);
+}
+for (const a of articles) {
+  assert.ok(news.includes('href="'+site+'/articles/'+a.slug+'"'));
+  assert.match(read('articles/'+a.slug+'/index.html'),/<article>.+<\/article>/);
+}
+assert.match(drivers,/href="\/pros\//);
+assert.doesNotMatch(drivers,/収益化|Commerce Layer/);
+assert.doesNotMatch(articleBody({body:'<script>alert(1)</script>\n[a](javascript:alert)'}),/<script>|href="javascript:/);
+
+// Fail closed if a build silently reuses the old, unreviewed fallback files.
+const miura = read('pros/momoka-miura/index.html');
+assert.match(miura,/3lJ7DenZIMM/);
+assert.doesNotMatch(miura,/2019年ダイキンオーキッドレディス時点/);
+assert.doesNotMatch(read('pros/takamitsu-tokimatsu/index.html'),/11361|GT3/);

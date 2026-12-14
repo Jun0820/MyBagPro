@@ -267,7 +267,6 @@ export const ArticleDetailPage = () => {
       articleSection: article.articleType,
       image: toAbsoluteUrl(visual.url),
       datePublished: article.publishedAt || undefined,
-      dateModified: article.publishedAt || undefined,
       mainEntityOfPage: toAbsoluteUrl(getSeoPath(`/articles/${slug}`)),
       url: toAbsoluteUrl(getSeoPath(`/articles/${slug}`)),
       about: article.relatedProfileName
