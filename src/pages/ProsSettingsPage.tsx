@@ -62,6 +62,7 @@ export const ProsSettingsPage = () => {
   const [profiles, setProfiles] = useState<PublicSettingProfile[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchText, setSearchText] = useState(searchParams.get('search') || '');
+  const [expanded,setExpanded]=useState(false);
   const activeCategory = (searchParams.get('category') as 'all' | ProfileCategory | null) || 'all';
   const activeKana = searchParams.get('kana') || 'all';
   const activeHeadSpeed = searchParams.get('headSpeed') || 'all';
@@ -158,60 +159,38 @@ export const ProsSettingsPage = () => {
     );
   };
 
-  return (
-    <div className="min-h-screen overflow-x-hidden space-y-4 pb-20 md:space-y-6">
-      <section className="rounded-lg bg-white px-4 py-4 shadow-sm ring-1 ring-slate-200/80 md:px-7 md:py-6">
-        <div>
-          <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
-            <div>
-              <div className="text-[11px] font-black tracking-[0.16em] text-slate-400">PRO SETTINGS</div>
-              <h1 className="mt-1.5 text-[1.65rem] font-black tracking-tight text-trust-navy md:text-[3.15rem]">
-                プロのクラブセッティング一覧
-              </h1>
-              <p className="mt-1.5 text-sm font-bold text-slate-500">
-                選手名、メーカー、番手、クラブ名、ボール名で素早く絞り込めます。
-                <a href="/clubs/drivers" className="inline-block py-2 text-golf-700 underline">ドライバーをモデル別に比較する →</a>
-              </p>
-            </div>
-            <div className="inline-flex self-start rounded-full bg-slate-100/90 px-3 py-1.5 text-sm font-black text-trust-navy">
-              {filteredProfiles.length}件
-            </div>
-          </div>
 
-          <div className="mt-3.5 rounded-lg bg-slate-50/75 px-3 py-3 ring-1 ring-slate-100/80 md:mt-4 md:px-3.5 md:py-3.5">
-            <div className="flex flex-col gap-2.5 md:flex-row md:items-center">
-              <div className="flex items-center gap-3 rounded-lg bg-white px-4 py-2.5 ring-1 ring-slate-100 md:flex-1">
-                <Search size={18} className="text-slate-400" />
-                <input
-                  value={searchText}
-                  onChange={(event) => setSearchText(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') {
-                      applyFilters({ search: searchText.trim(), category: activeCategory, kana: activeKana, headSpeed: activeHeadSpeed });
-                    }
-                  }}
-                  placeholder="選手名・メーカー・番手・クラブ名で検索"
-                  className="w-full bg-transparent text-sm font-bold text-slate-800 outline-none placeholder:text-slate-400"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-2 md:flex">
-                <button
-                  onClick={() => applyFilters({ search: searchText.trim(), category: activeCategory, kana: activeKana, headSpeed: activeHeadSpeed })}
-                  className="rounded-lg bg-trust-navy px-4 py-2.5 text-sm font-black text-white transition hover:bg-slate-800"
-                >
-                  検索
-                </button>
-                <button
-                  onClick={() => {
-                    setSearchText('');
-                    applyFilters({ category: activeCategory, kana: activeKana, headSpeed: activeHeadSpeed });
-                  }}
-                  className="rounded-lg bg-white px-4 py-2.5 text-sm font-black text-slate-600 ring-1 ring-slate-100 transition hover:bg-slate-50"
-                >
-                  クリア
-                </button>
-              </div>
-            </div>
+  const hasFilters=[activeCategory,activeKana,activeHeadSpeed].some(v=>v!=='all');
+  const reset=()=>{setSearchText('');applyFilters({});};
+  return (
+    <div className="mx-auto min-h-screen max-w-6xl space-y-4">
+      <section>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-x-2">
+          <h1 className="text-xl font-black md:text-3xl">選手のクラブセッティング</h1>
+          <a className="inline-flex min-h-11 items-center text-sm font-bold text-emerald-800" href="/clubs/drivers">ドライバー比較 →</a>
+        </div>
+        <form className="flex gap-2" role="search" onSubmit={e=>{
+          e.preventDefault();
+          applyFilters({search:searchText.trim(),category:activeCategory,kana:activeKana,headSpeed:activeHeadSpeed});
+        }}>
+          <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border bg-white px-3 focus-within:ring-2 focus-within:ring-emerald-700">
+            <Search size={18} className="shrink-0 text-slate-500"/>
+            <input type="search" value={searchText} onChange={e=>setSearchText(e.target.value)}
+              aria-label="選手名・メーカー・番手・クラブ名で検索" placeholder="選手名・メーカー・番手"
+              className="h-12 min-w-0 flex-1 text-base outline-none placeholder:text-sm"/>
+          </label>
+          <button className="rounded-xl bg-emerald-800 px-4 font-bold text-white">検索</button>
+        </form>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+          <span role="status" className="font-bold">{isLoading?'読み込み中…':filteredProfiles.length+'件'}</span>
+          <div className="flex gap-3">
+            {(hasFilters || searchText) && <button onClick={reset} className="min-h-11 text-emerald-800 underline">条件をクリア</button>}
+            <button className="min-h-11 font-bold" aria-expanded={expanded} aria-controls="player-filters" onClick={()=>setExpanded(!expanded)}>
+              {expanded?'条件を閉じる':hasFilters?'絞り込み中 ▾':'絞り込み ▾'}
+            </button>
+          </div>
+        </div>
+        <div hidden={!expanded} id="player-filters" className="rounded-xl border bg-white p-4">
             <div className="mt-2 flex flex-wrap gap-1.5">
               {searchSuggestions.map((suggestion) => (
                 <button
@@ -220,7 +199,7 @@ export const ProsSettingsPage = () => {
                     setSearchText(suggestion);
                     applyFilters({ search: suggestion, category: activeCategory, kana: activeKana, headSpeed: activeHeadSpeed });
                   }}
-                  className="rounded-full bg-white px-2.5 py-1 text-[11px] font-black text-slate-600 ring-1 ring-slate-100 transition hover:bg-golf-50 hover:text-golf-700"
+                  className="min-h-11 rounded-full bg-white px-2.5 py-1 text-[11px] font-black text-slate-600 ring-1 ring-slate-100 transition hover:bg-golf-50 hover:text-golf-700"
                 >
                   {suggestion}
                 </button>
@@ -228,15 +207,15 @@ export const ProsSettingsPage = () => {
             </div>
             <div className="mt-3.5 space-y-2.5">
               <div>
-                <div className="mb-1.5 text-[11px] font-black tracking-[0.14em] text-slate-400">カテゴリ</div>
-                <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <div className="mb-1.5 text-[11px] font-black tracking-[0.14em] text-slate-600">カテゴリ</div>
+                <div className="-mx-1 flex gap-2 flex-wrap px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   {profileCategories.map((category) => (
                     <button
                       key={category.id}
                       onClick={() =>
                         applyFilters({ search: searchText.trim(), category: category.id, kana: activeKana, headSpeed: activeHeadSpeed })
                       }
-                      className={`shrink-0 rounded-lg px-3.5 py-1.5 text-sm font-black transition ${
+                      className={`min-h-11 shrink-0 rounded-lg px-3.5 py-1.5 text-sm font-black transition ${
                         activeCategory === category.id
                           ? 'bg-trust-navy text-white'
                           : 'bg-white text-slate-600 ring-1 ring-slate-100 hover:bg-slate-50'
@@ -249,15 +228,15 @@ export const ProsSettingsPage = () => {
               </div>
 
               <div>
-                <div className="mb-1.5 text-[11px] font-black tracking-[0.14em] text-slate-400">フリガナ</div>
-                <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <div className="mb-1.5 text-[11px] font-black tracking-[0.14em] text-slate-600">フリガナ</div>
+                <div className="-mx-1 flex gap-2 flex-wrap px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   {kanaGroups.map((group) => (
                     <button
                       key={group.id}
                       onClick={() =>
                         applyFilters({ search: searchText.trim(), category: activeCategory, kana: group.id, headSpeed: activeHeadSpeed })
                       }
-                      className={`shrink-0 rounded-lg px-3.5 py-1.5 text-sm font-black transition ${
+                      className={`min-h-11 shrink-0 rounded-lg px-3.5 py-1.5 text-sm font-black transition ${
                         activeKana === group.id
                           ? 'bg-golf-700 text-white'
                           : 'bg-white text-slate-600 ring-1 ring-slate-100 hover:bg-slate-50'
@@ -270,15 +249,15 @@ export const ProsSettingsPage = () => {
               </div>
 
               <div>
-                <div className="mb-1.5 text-[11px] font-black tracking-[0.14em] text-slate-400">ヘッドスピード</div>
-                <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <div className="mb-1.5 text-[11px] font-black tracking-[0.14em] text-slate-600">ヘッドスピード</div>
+                <div className="-mx-1 flex gap-2 flex-wrap px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   {headSpeedGroups.map((group) => (
                     <button
                       key={group.id}
                       onClick={() =>
                         applyFilters({ search: searchText.trim(), category: activeCategory, kana: activeKana, headSpeed: group.id })
                       }
-                      className={`shrink-0 rounded-lg px-3.5 py-1.5 text-sm font-black transition ${
+                      className={`min-h-11 shrink-0 rounded-lg px-3.5 py-1.5 text-sm font-black transition ${
                         activeHeadSpeed === group.id
                           ? 'bg-emerald-600 text-white'
                           : 'bg-white text-slate-600 ring-1 ring-slate-100 hover:bg-slate-50'
@@ -290,30 +269,10 @@ export const ProsSettingsPage = () => {
                 </div>
               </div>
             </div>
-          </div>
+
+          <button onClick={()=>setExpanded(false)} className="mt-3 min-h-11 w-full rounded-lg bg-emerald-800 font-bold text-white">{filteredProfiles.length}件の結果を見る</button>
         </div>
       </section>
-
-      <section className="rounded-lg bg-emerald-950 px-4 py-5 text-white shadow-sm ring-1 ring-emerald-900/40 md:px-6">
-        <div className="grid gap-4 md:grid-cols-[1fr_auto] md:items-center">
-          <div>
-            <div className="text-[11px] font-black uppercase tracking-[0.16em] text-emerald-200">Golf ID</div>
-            <h2 className="mt-2 text-xl font-black md:text-2xl">このクラブ、あなたにも合う？</h2>
-            <p className="mt-2 text-sm font-semibold leading-6 text-emerald-50">
-              気になるプロの14本を見つけたら、自分のスコア・My Bag・SNSリンクをGolf IDにまとめて共有できます。詳しいクラブ診断はMyBagProで確認できます。
-            </p>
-          </div>
-          <a
-            href="https://golfid.jp/create"
-            onClick={() => trackEvent('mybagpro_to_golfid_click', { source_page: 'pros', destination: 'https://golfid.jp/create' })}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-black text-emerald-950 transition hover:bg-emerald-50"
-          >
-            無料でGolf IDを作る
-            <ArrowRight size={16} />
-          </a>
-        </div>
-      </section>
-
       <section className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
         {isLoading && (
           <div className="rounded-lg bg-white p-6 text-sm font-bold text-slate-500 shadow-sm ring-1 ring-slate-200">
@@ -334,6 +293,9 @@ export const ProsSettingsPage = () => {
         {filteredProfiles.map((setting) => {
           const visuals = getProfileVisuals(setting.slug, setting.instagramHandle, { preferInstagramPortrait: true });
 
+          const match = searchText.trim() && setting.clubs.find(c=>matchesSearchText([c.model,c.brand,c.category,c.specLabel,c.shaftModel,c.loft,c.shaftBrand,c.shaftFlex],searchText));
+          const club = match || setting.clubs.find(c=>c.category==='Driver') || setting.clubs[0];
+
           return (
             <button
               key={setting.slug}
@@ -343,31 +305,24 @@ export const ProsSettingsPage = () => {
                   profile_slug: setting.slug,
                   profile_name: setting.name,
                 });
+
+                if (searchText.trim()!==(searchParams.get('search') || '')) {
+                  applyFilters({search:searchText.trim(),category:activeCategory,kana:activeKana,headSpeed:activeHeadSpeed});
+                }
                 navigate(`/pros/${setting.slug}`);
               }}
               className="rounded-[1.125rem] bg-white p-2.5 text-left shadow-sm ring-1 ring-slate-200/80 transition-all hover:-translate-y-0.5 hover:ring-golf-300 hover:shadow-md md:rounded-[1.25rem] md:p-3"
             >
               <div className="flex items-center gap-2.5">
-                <img
-                  src={visuals.portrait}
-                  alt={`${setting.name}の写真またはプレースホルダー画像`}
-                  className={`h-10 w-10 rounded-full bg-white object-cover ring-1 ring-slate-200/80 md:h-11 md:w-11 ${
-                    visuals.portraitMedia ? '' : 'p-2'
-                  }`}
-                  onError={(event) => {
-                    const fallbackSrc = visuals.portraitMedia?.fallbackSrc;
-                    if (!fallbackSrc) return;
-                    const target = event.currentTarget;
-                    if (target.src === fallbackSrc) return;
-                    target.src = fallbackSrc;
-                  }}
-                />
-                <div className="min-w-0">
-                  <div className="text-[14px] font-black text-trust-navy md:text-base">{setting.name}</div>
-                  <div className="mt-1 text-xs font-bold text-slate-600">
-                    {!setting.clubs.length || !setting.seasonYear ? '使用クラブ確認中' : setting.seasonYear + '年資料'}
-                  </div>
-                  {setting.kanaName && <div className="mt-0.5 text-[10px] font-bold text-slate-500 md:text-[11px]">{setting.kanaName}</div>}
+
+                {visuals.portraitMedia && <img src={visuals.portraitMedia.src} alt="" loading="lazy"
+                  className="h-12 w-12 shrink-0 rounded-full object-cover" onError={e=>{e.currentTarget.hidden=true;}}/>}
+                <div className="min-w-0 [overflow-wrap:anywhere]">
+                  <span className="font-bold">{setting.name}</span>
+                  <span className="ml-2 inline-block text-xs text-slate-600">{setting.seasonYear && setting.clubs.length ? setting.seasonYear+'年' : '番手表確認中'}</span>
+                  {club && <p className="mt-1 text-sm text-slate-700"><b className="mr-2 text-emerald-800">{club.specLabel || club.category}</b>{club.model}</p>}
+                  {match && match.shaftModel && <p className="text-xs text-slate-600">{match.shaftModel} {match.shaftFlex}</p>}
+                  {searchText && !match && <p className="mt-1 text-xs text-slate-500">選手名・紹介文・資料などに一致</p>}
                 </div>
                 <ArrowRight size={16} className="ml-auto shrink-0 text-slate-400" />
               </div>
@@ -380,6 +335,25 @@ export const ProsSettingsPage = () => {
             条件に合うプロフィールが見つかりませんでした。
           </div>
         )}
+      </section>
+      <section className="rounded-lg bg-emerald-950 px-4 py-5 text-white shadow-sm ring-1 ring-emerald-900/40 md:px-6">
+        <div className="grid gap-4 md:grid-cols-[1fr_auto] md:items-center">
+          <div>
+            <div className="text-[11px] font-black uppercase tracking-[0.16em] text-emerald-200">Golf ID</div>
+            <h2 className="mt-2 text-xl font-black md:text-2xl">自分のクラブ構成を共有する</h2>
+            <p className="mt-2 text-sm font-semibold leading-6 text-emerald-50">
+              自分のスコア・My Bag・SNSリンクをGolf IDにまとめて共有できます。詳しいクラブ診断はMyBagProで確認できます。
+            </p>
+          </div>
+          <a
+            href="https://golfid.jp/create"
+            onClick={() => trackEvent('mybagpro_to_golfid_click', { source_page: 'pros', destination: 'https://golfid.jp/create' })}
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-black text-emerald-950 transition hover:bg-emerald-50"
+          >
+            無料でGolf IDを作る
+            <ArrowRight size={16} />
+          </a>
+        </div>
       </section>
     </div>
   );

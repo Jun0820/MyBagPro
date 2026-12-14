@@ -1,3 +1,4 @@
+import picks from '../src/data/homePicks.json' with {type:'json'};
 import { catalogDescription, catalogNote, driverKind, loftKey, flexKey } from '../src/lib/driverCatalog.mjs';
 import buy from '../src/data/qi4d-buy.json' with {type:'json'};
 import { driverGuides, loftLabel, tournament, shaftGuides } from '../src/lib/driverGuides.mjs';
@@ -127,8 +128,22 @@ console.log(`Generated detail SEO HTML: ${prosCount} pro pages, ${articleCount} 
 
 const myHome = readShell('mybagpro');
 const golfHome = readShell('index');
+const homeLinks = [
+  ...picks.players.map(([slug,name,year,model,loft])=>{
+    const pkg=profiles.find(e=>e.profile.slug===slug);
+    if (pkg?.profile.display_name!==name || String(pkg.profile.season_year)!==year ||
+      !pkg.bagItems.some(c=>c.category==='Driver' && c.model_name===model && c.loft_label===loft))
+      throw Error('Review home player: '+slug);
+    return ['/pros/'+slug,name+' '+year+'年 1W '+model+' '+loft];
+  }),
+  ...driverGuides.filter(g=>g.slug.match(/^(g440|qi4d|quantum)-2026$/)).map(g=>[g.path,g.family+' '+g.rows.length+'人のロフト・シャフト']),
+  ...picks.stories.map(([slug,title,,image])=>{
+    if (!articles.some(a=>a.slug===slug) || !fs.existsSync(path.join(distDir,'article-visuals',image+'.jpg'))) throw Error('Review home story: '+slug);
+    return ['/articles/'+slug,title];
+  })
+];
 saveShell(pages['/'],snapshot(myHome,'MyBagPro｜プロと自分のクラブセッティングを比較',
-  '<p>選手の番手表からモデルやシャフトを調べ、自分のバッグの飛距離の間隔やクラブ構成を見直せます。</p>'+navigation));
+  '<p>選手の番手表からモデルやシャフトを調べ、自分のバッグの飛距離の間隔やクラブ構成を見直せます。</p>'+navigation+'<ul>'+homeLinks.map(([path,label])=>'<li><a href="'+escapeHtml(path)+'">'+escapeHtml(label)+'</a></li>').join('')+'</ul>'));
 saveShell(pages['/pros'],snapshot(readShell(pages['/pros']),'プロのクラブセッティング一覧',navigation+proList));
 saveShell(pages['/articles'],snapshot(readShell(pages['/articles']),'クラブセッティングとクラブ選びの記事',navigation+articleList));
 saveShell(golfPages['/'],snapshot(golfHome,'あなたのゴルフを、1ページで伝える。',

@@ -1,3 +1,4 @@
+import { MyBagProHome } from './MyBagProHome';
 import {
   ArrowRight,
   BarChart3,
@@ -119,7 +120,9 @@ const shortcutLinks = [
 
 const searchExamples = ['松山英樹', '山下美夢有', 'ピン', '7W', 'ユーティリティ'];
 
-export const Home = () => {
+export const Home = () => getBrandConfig().brand==='mybagpro' ? <MyBagProHome/> : <GolfHome/>;
+
+const GolfHome = () => {
   const navigate = useNavigate();
   const { user } = useDiagnosis();
   const [heroSearch, setHeroSearch] = useState('');

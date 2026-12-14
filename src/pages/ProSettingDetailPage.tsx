@@ -578,62 +578,40 @@ export const ProSettingDetailPage = () => {
     }));
   };
 
+  const hasCarry = setting.clubs.some(c=>c.carryDistance!=null);
+  const hasTotal = setting.clubs.some(c=>c.totalDistance!=null);
+  const mode = !hasCarry ? 'total' : !hasTotal ? 'carry' : distanceMode;
+  const hasDistance = useEstimates || hasCarry || hasTotal;
+  const distanceTitle = useEstimates ? '目安' : mode==='carry' ? 'キャリー' : '総距離';
   return (
-    <div className="min-h-screen overflow-x-hidden pb-20">
-      <button
-        onClick={() => navigate('/pros')}
-        className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-slate-500 transition-colors hover:text-trust-navy md:mb-6"
-      >
-        <ArrowLeft size={16} />
-        プロ一覧へ戻る
-      </button>
-
-      <section className="overflow-hidden rounded-[1.5rem] bg-slate-950 text-white md:rounded-[2rem]">
-        <div className="px-4 py-4 md:px-8 md:py-8">
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-black text-cyan-200">
-              {setting.type}
-            </div>
-          </div>
-
-          <div className="mt-3 flex items-start gap-3 md:mt-4 md:gap-4">
-            <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full border border-white/10 bg-slate-200 md:h-24 md:w-24">
-              {visuals.portraitMedia ? (
-                <img
-                  src={visuals.portraitMedia.src}
-                  alt={visuals.portraitMedia.alt}
-                  className="h-full w-full object-cover object-top"
-                  onError={(event) => {
-                    const fallbackSrc = visuals.portraitMedia?.fallbackSrc;
-                    if (!fallbackSrc) return;
-                    const target = event.currentTarget;
-                    if (target.src === fallbackSrc) return;
-                    target.src = fallbackSrc;
-                  }}
-                />
-              ) : (
-                <img src={visuals.hero} alt="" className="h-full w-full object-cover object-top" />
-              )}
-            </div>
-
-            <div className="min-w-0 flex-1">
-              {setting.kanaName && <div className="text-[11px] font-bold text-white/65 md:text-xs">{setting.kanaName}</div>}
-              <h1 className="mt-1 text-[1.55rem] font-black leading-[1.04] tracking-tight md:text-[4.25rem]">
-                {setting.name}
-                {setting.age ? <span className="ml-2 text-base font-bold text-white/65 md:text-xl">({setting.age})</span> : null}
-              </h1>
-              <p className="mt-1.5 text-sm font-bold leading-6 text-cyan-200 md:mt-2 md:text-base">{compactTagline}</p>
-              <p className="mt-1 text-sm leading-6 text-slate-300 md:mt-1.5 md:max-w-3xl">{setting.summary}</p>
-            </div>
-          </div>
-
+    <div className="mx-auto min-h-screen max-w-6xl pb-12 [overflow-wrap:anywhere]">
+      <nav className="mb-2 flex items-center justify-between text-sm font-bold text-emerald-800">
+        <a href="/pros" className="flex min-h-11 items-center gap-1"><ArrowLeft size={16}/>選手一覧</a>
+        {setting.sources.length>0 && <a href="#sources" className="flex min-h-11 items-center">出典を見る ↓</a>}
+      </nav>
+      <header className="flex items-center gap-3 sm:gap-5">
+        {visuals.portraitMedia && <img className="h-16 w-16 shrink-0 rounded-full bg-slate-100 object-cover object-top md:h-20 md:w-20"
+          src={visuals.portraitMedia.src} alt={visuals.portraitMedia.alt}
+          onError={e=>{e.currentTarget.hidden=true;}}/>}
+        <div className="min-w-0">
+          <div className="text-xs font-bold text-emerald-800">{setting.categoryLabel}　{dataFreshnessItems[0].value}</div>
+          <h1 className="my-1 text-2xl font-black leading-tight tracking-tight md:text-4xl">{setting.name}</h1>
+          <p className="text-sm font-bold leading-5 text-slate-700">{compactTagline}</p>
+        </div>
+      </header>
+      {!setting.clubs.length && <p className="my-4 text-sm leading-6">{setting.summary}</p>}
+      <details key={setting.slug} className="my-2 border-b border-slate-200">
+        <summary className="cursor-pointer py-3 text-sm font-bold text-emerald-800">プロフィール・使用ボール・スコア</summary>
+        <div className="mb-3 rounded-xl bg-white p-4">
+          <p className="text-sm text-slate-600">{setting.kanaName}　{setting.type} {setting.age ? setting.age+'歳' : ''}</p>
+          {!!setting.clubs.length && <p className="mt-2 text-sm leading-6">{setting.summary}</p>}
           <dl className="mt-3 grid grid-cols-2 gap-2 md:mt-4 md:grid-cols-4">
             {profileFacts.map((fact) => (
-              <div key={fact.label} className="rounded-[1rem] border border-white/10 bg-white/5 px-3 py-2.5 md:rounded-2xl">
-                <dt className="text-[10px] font-black tracking-[0.14em] text-slate-400">{fact.label}</dt>
-                <dd className="mt-1 text-sm font-black leading-5 text-white">{fact.value}</dd>
+              <div key={fact.label} className="rounded-[1rem] border border-slate-100 bg-slate-50 px-3 py-2.5 md:rounded-2xl">
+                <dt className="text-[10px] font-black tracking-[0.14em] text-slate-600">{fact.label}</dt>
+                <dd className="mt-1 text-sm font-black leading-5 text-slate-900">{fact.value}</dd>
                 {fact.label.endsWith('ボール') && fact.value !== EMPTY_LABEL ? (
-                  <div className="mt-2 flex flex-wrap gap-2">
+                  <div className="mt-2 flex flex-wrap gap-2"><span className="w-full text-xs text-slate-600">広告・ボールを検索</span>
                   <a
                     href={getAffiliateUrl('', fact.value, 'RAKUTEN')}
                     target="_blank"
@@ -651,7 +629,7 @@ export const ProSettingDetailPage = () => {
                     }}
                     className="inline-flex rounded-full bg-[#bf0000] px-3 py-1.5 text-[11px] font-black text-white transition hover:bg-[#a60000]"
                   >
-                    楽天で見る
+                    楽天で検索
                   </a>
                   <a
                     href={getAffiliateUrl('', fact.value, 'AMAZON')}
@@ -670,7 +648,7 @@ export const ProSettingDetailPage = () => {
                     }}
                     className="inline-flex rounded-full bg-slate-800 px-3 py-1.5 text-[11px] font-black text-white transition hover:bg-slate-700"
                   >
-                    Amazonで見る
+                    Amazonで検索
                   </a>
                   <a
                     href={getAffiliateUrl('', fact.value, 'YAHOO')}
@@ -689,7 +667,7 @@ export const ProSettingDetailPage = () => {
                     }}
                     className="inline-flex rounded-full bg-orange-600 px-3 py-1.5 text-[11px] font-black text-white transition hover:bg-orange-700"
                   >
-                    Yahoo!で見る
+                    Yahoo!で検索
                   </a>
                   </div>
                 ) : null}
@@ -697,117 +675,52 @@ export const ProSettingDetailPage = () => {
             ))}
           </dl>
 
-          <dl className="mt-3 grid gap-2 rounded-lg border border-white/10 bg-white/5 p-3 md:mt-4 md:grid-cols-2">
-            {dataFreshnessItems.map((item) => (
-              <div key={item.label} className="min-w-0">
-                <dt className="text-[10px] font-black tracking-[0.14em] text-slate-400">{item.label}</dt>
-                <dd className="mt-1 text-sm font-black leading-5 text-white md:text-base">{item.value}</dd>
-              </div>
-            ))}
+          <dl className="mt-3 flex flex-wrap gap-4">
+            {statCards.map(card=><div key={card.label}><dt className="text-xs text-slate-600">{card.label}</dt><dd className="font-bold">{card.value}</dd></div>)}
           </dl>
-
           <div className="mt-3 flex flex-wrap gap-2 md:mt-4">
             <button
               onClick={() => navigate(`/pros?category=${setting.category}`)}
-              className="rounded-full border border-white/15 bg-white/10 px-3 py-2 text-xs font-black text-white transition hover:bg-white/15 md:text-sm"
+              className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-black text-emerald-900 transition hover:bg-emerald-100 md:text-sm"
             >
               {setting.categoryLabel}
             </button>
             <button
               onClick={() => navigate('/pros')}
-              className="rounded-full border border-white/15 bg-white/10 px-3 py-2 text-xs font-black text-white transition hover:bg-white/15 md:text-sm"
+              className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-black text-emerald-900 transition hover:bg-emerald-100 md:text-sm"
             >
               一覧で探す
             </button>
             {relatedArticles.length > 0 && (
               <button
                 onClick={openRelatedArticles}
-                className="rounded-full border border-white/15 bg-white/10 px-3 py-2 text-xs font-black text-white transition hover:bg-white/15 md:text-sm"
+                className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-black text-emerald-900 transition hover:bg-emerald-100 md:text-sm"
               >
                 関連記事を開く
               </button>
             )}
           </div>
         </div>
-      </section>
 
-      <section className="mt-4 rounded-lg bg-emerald-950 px-4 py-5 text-white shadow-sm ring-1 ring-emerald-900/40 md:mt-6 md:px-6">
-        <div className="grid gap-4 md:grid-cols-[1fr_auto] md:items-center">
-          <div>
-            <div className="text-[11px] font-black uppercase tracking-[0.16em] text-emerald-200">Golf ID</div>
-            <h2 className="mt-2 text-xl font-black md:text-2xl">このクラブ、あなたにも合う？</h2>
-            <p className="mt-2 text-sm font-semibold leading-6 text-emerald-50">
-              {setting.name}のセッティングを参考にしながら、自分のMy BagやスコアをGolf IDで共有できます。詳しいクラブ診断はMyBagProで確認できます。
-            </p>
-          </div>
-          <a
-            href="https://golfid.jp/create"
-            onClick={() =>
-              trackEvent('mybagpro_to_golfid_click', {
-                source_page: 'pro_setting_detail',
-                profile_slug: setting.slug,
-                profile_name: setting.name,
-                destination: 'https://golfid.jp/create',
-              })
-            }
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-black text-emerald-950 transition hover:bg-emerald-50"
-          >
-            無料でGolf IDを作る
-            <ArrowRight size={16} />
-          </a>
-        </div>
-      </section>
-
-      <section className="mt-4 md:mt-6">
-        <div className="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200/80 md:p-5">
-          <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
-            <div>
-              <div className="text-[11px] font-black tracking-[0.14em] text-slate-400">PLAYER STATS</div>
-              <h2 className="mt-2 text-2xl font-black text-trust-navy">スイングとスコア</h2>
-            </div>
-            <p className="text-sm leading-6 text-slate-500">
-              公開ソース確認分のみ掲載。
-            </p>
-          </div>
-          <div className="mt-3 grid grid-cols-3 gap-1.5 md:mt-5 md:gap-2">
-            {statCards.map((card) => (
-              <div key={card.label} className="rounded-lg bg-slate-50 px-2.5 py-3 md:px-4 md:py-3.5">
-                <div className="text-[10px] font-black tracking-[0.08em] text-slate-400 md:text-[11px] md:tracking-[0.14em]">{card.label}</div>
-                <div className="mt-1 text-lg font-black leading-none text-trust-navy md:mt-1.5 md:text-2xl">{card.value}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {tournament.rows.some(r=>r.slug===setting.slug) && <a href={tournament.path} className="block rounded-2xl bg-slate-900 p-4 font-bold text-white underline">
-        同じ大会の女子プロ14人とシャフトを比較する（2026年ダイキン） →
-      </a>}
-      {shaftGuide && <a href={shaftGuide.path} className="block rounded-2xl bg-emerald-50 p-4 font-bold text-golf-700 underline">
-        {shaftGuide.label}を使う{shaftGuide.rows.length}人の重量と硬さを比較する →
-      </a>}
-      {comparison && <a href={comparison.path} className="block rounded-2xl bg-emerald-50 p-4 font-bold text-golf-700 underline">
-        {comparison.model}の使用プロ{comparison.rows.length}人を比較する（2026年） →
-      </a>}
+      </details>
       {observations.length > 0 && (
-        <section className="mt-4 rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200 md:mt-6 md:p-5">
-          <h2 className="text-xl font-black text-trust-navy">用具別の記録</h2>
+        <details className="mb-3 rounded-lg bg-emerald-50 px-3 text-emerald-950" open={!setting.clubs.length}>
+          <summary className="cursor-pointer py-3 text-sm font-bold">{setting.clubs.length?'番手表とは別の用具記録':'用具別の記録'}（{observations.length}件）</summary>
           {observations.map(source => (
             <div className="mt-3 border-t border-slate-100 pt-3 text-sm leading-6" key={source.url}>
               <a className="font-bold text-golf-700 underline underline-offset-4" href={source.url} target="_blank" rel="noopener noreferrer">{source.title.replace(/^用具別記録｜/, "")} ↗</a>
               <p className="mt-1 text-slate-700">{source.notes}</p>
             </div>
           ))}
-        </section>
+        </details>
       )}
-      {setting.clubs.length > 0 && <section className="mt-4 md:mt-6">
-        <div className="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200/80 md:p-5">
-          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div>
-              <h2 className="text-2xl font-black text-trust-navy">{observations.length ? setting.seasonYear+'年のクラブセッティング' : 'クラブセッティング'}</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-500">{useEstimates ? '飛距離は本人が紹介した目安です。キャリーと総距離の区別は全番手で明示されていません。' : '飛距離はキャリーと総距離を切り替えて確認できます。'}</p>
-            </div>
-            {useEstimates ? (youtubeSource && <a className="text-sm font-bold text-golf-700 underline" href={youtubeSource.url} target="_blank" rel="noopener noreferrer">本人の解説を動画で見る ↗</a>) : (
+
+      {setting.clubs.length > 0 && <section id="clubs" className="scroll-mt-24">
+        <div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-black md:text-2xl">{setting.seasonYear ? setting.seasonYear+'年の' : ''}クラブセッティング</h2>
+            {useEstimates && youtubeSource && <a className="py-1 text-sm font-bold text-emerald-800 underline" href={youtubeSource.url} target="_blank" rel="noopener noreferrer">本人の解説動画 ↗</a>}
+            {hasCarry && hasTotal && (
             <div className="inline-flex self-start rounded-full bg-slate-100 p-1 ring-1 ring-slate-200">
               {[
                 { id: 'carry', label: 'キャリー' },
@@ -815,8 +728,8 @@ export const ProSettingDetailPage = () => {
               ].map((tab) => (
                 <button
                   key={tab.id}
-                  onClick={() => setDistanceMode(tab.id as 'carry' | 'total')}
-                  className={`rounded-full px-4 py-2 text-sm font-black transition ${
+                  aria-pressed={mode===tab.id} onClick={() => setDistanceMode(tab.id as 'carry' | 'total')}
+                  className={`min-h-11 rounded-full px-4 py-2 text-sm font-black transition ${
                     distanceMode === tab.id
                       ? 'bg-white text-trust-navy shadow-sm'
                       : 'text-slate-500 hover:text-trust-navy'
@@ -835,16 +748,12 @@ export const ProSettingDetailPage = () => {
               <a className="mt-2 inline-block font-bold underline underline-offset-4" href="https://sports.dunlop.co.jp/golf/players/detail/kohei_okada.html" target="_blank" rel="noopener noreferrer">ダンロップ公式で番手を確認する ↗</a>
             </aside>
           )}
-          <p className="mt-3 text-xs leading-5 text-slate-600"><span className="md:hidden">複数の行を開いて仕様を比較できます。<br /></span>購入先は広告リンクです。各店の検索結果には別の番手やヘッド単体も含まれます。購入前に番手・ロフト・左右・シャフトをご確認ください。</p>
-          <div className="mt-3 overflow-hidden rounded-lg ring-1 ring-slate-200 md:mt-4">
-            <div className="hidden bg-slate-100 md:grid md:grid-cols-[0.65fr_1fr_1.7fr_1.85fr_0.7fr_0.7fr_0.7fr_0.9fr_0.9fr]">
-              {['クラブ', 'メーカー', 'クラブ名', 'シャフト', '重量', 'ロフト', '硬さ', useEstimates ? '目安' : distanceMode === 'carry' ? 'キャリー' : '総距離', '購入'].map((heading) => (
-                <div key={heading} className="px-4 py-3 text-[11px] font-black uppercase tracking-[0.16em] text-slate-500">
-                  {heading}
-                </div>
-              ))}
-            </div>
 
+          <p className="my-2 text-xs leading-5 text-slate-600">{useEstimates && '飛距離は本人の目安で、キャリーと総距離の区別はありません。'} 番手を開くと仕様・購入先（広告）を確認できます。</p>
+          <div className="overflow-hidden rounded-xl border border-slate-200">
+            <div className="grid grid-cols-[3.3rem_minmax(0,1fr)_4.5rem_1rem] items-center gap-2 bg-slate-100 px-3 py-2 text-xs font-bold text-slate-600 md:grid-cols-[5rem_2fr_1.7fr_5rem_6rem_1rem] md:px-5">
+              <span>番手</span><span>モデル</span><span className="hidden md:block">シャフト・硬さ</span><span className="hidden md:block">ロフト</span><span className="text-right">{hasDistance ? distanceTitle : '仕様'}</span>
+            </div>
             <div className="divide-y divide-slate-200 bg-white">
               {setting.clubs.map((club, index) => {
                 const isDriver = club.category === 'Driver';
@@ -871,169 +780,53 @@ export const ProSettingDetailPage = () => {
                     key={clubKey}
                     className="w-full text-left"
                   >
-                    <div className="hidden gap-3 px-4 py-4 md:grid md:grid-cols-[0.65fr_1fr_1.7fr_1.85fr_0.7fr_0.7fr_0.7fr_0.9fr_0.9fr] md:items-center">
-                      <div>
-                        <div className="text-sm font-black text-trust-navy">{formatClubLabel(club.category, club.specLabel)}</div>
-                      </div>
-                      <div>
-                        <div className="text-sm font-bold text-slate-600">{club.brand || EMPTY_LABEL}</div>
-                      </div>
-                      <div>
-                        <div className="text-sm font-black text-trust-navy">{club.model}</div>
-                        {searchChoice}
-                      </div>
-                      <div>
-                        <div className="text-sm font-bold text-slate-600">{shaftLabel || EMPTY_LABEL}</div>
-                      </div>
-                      <div>
-                        <div className="text-sm font-bold text-slate-600">{club.shaftWeight || EMPTY_LABEL}</div>
-                      </div>
-                      <div>
-                        <div className="text-sm font-bold text-slate-600">{club.loft || EMPTY_LABEL}</div>
-                      </div>
-                      <div>
-                        <div className="text-sm font-bold text-slate-600">{club.shaftFlex || EMPTY_LABEL}</div>
-                      </div>
-                      <div>
-                        <div className="text-sm font-bold text-slate-600">
-                          {useEstimates ? (club.sourceNote?.match(/^本人の飛距離目安 ([0-9〜]+yd)/)?.[1] || EMPTY_LABEL) : formatDistanceForMode(distanceMode, club.category, club.carryDistance, club.totalDistance)}
-                        </div>
-                      </div>
-                      <div className="flex flex-col gap-2">
-                        <a
-                          href={getAffiliateUrl(club.brand || '', search.term, 'RAKUTEN')}
-                          target="_blank"
-                          rel="sponsored noopener noreferrer"
-                          onClick={() => {
-                            trackEvent('click_affiliate_shop', {
-                              ...search.params,
-                              source_page: 'pro_setting_detail_club_table',
-                              profile_slug: setting.slug,
-                              profile_name: setting.name,
-                              shop_id: 'RAKUTEN',
-                              shop_name: '楽天市場',
-                              brand: club.brand || '',
-                              model_name: club.model,
-                              club_category: club.category,
-                            });
-                          }}
-                          className="inline-flex items-center justify-center rounded-full bg-[#bf0000] px-3 py-2 text-xs font-black text-white transition hover:bg-[#a60000]"
-                        >
-                          楽天で検索
-                        </a>
-                        <a
-                          href={getAffiliateUrl(club.brand || '', search.term, 'AMAZON')}
-                          target="_blank"
-                          rel="sponsored noopener noreferrer"
-                          onClick={() => {
-                            trackEvent('click_affiliate_shop', {
-                              ...search.params,
-                              source_page: 'pro_setting_detail_club_table',
-                              profile_slug: setting.slug,
-                              profile_name: setting.name,
-                              shop_id: 'AMAZON',
-                              shop_name: 'Amazon',
-                              brand: club.brand || '',
-                              model_name: club.model,
-                              club_category: club.category,
-                            });
-                          }}
-                          className="inline-flex items-center justify-center rounded-full bg-slate-800 px-3 py-2 text-xs font-black text-white transition hover:bg-slate-700"
-                        >
-                          Amazonで検索
-                        </a>
-                        <a
-                          href={getAffiliateUrl(club.brand || '', search.term, 'YAHOO')}
-                          target="_blank"
-                          rel="sponsored noopener noreferrer"
-                          onClick={() => {
-                            trackEvent('click_affiliate_shop', {
-                              ...search.params,
-                              source_page: 'pro_setting_detail_club_table',
-                              profile_slug: setting.slug,
-                              profile_name: setting.name,
-                              shop_id: 'YAHOO',
-                              shop_name: 'Yahoo!ショッピング',
-                              brand: club.brand || '',
-                              model_name: club.model,
-                              club_category: club.category,
-                            });
-                          }}
-                          className="inline-flex items-center justify-center rounded-full bg-orange-600 px-3 py-2 text-xs font-black text-white transition hover:bg-orange-700"
-                        >
-                          Yahoo!で検索
-                        </a>
-                        {isDriver && driverDetail ? (
-                          <button
-                            onClick={() => {
-                              trackEvent('view_product_detail', {
-                                source_page: 'pro_setting_detail',
-                                profile_slug: setting.slug,
-                                profile_name: setting.name,
-                                product_slug: driverDetail.slug,
-                                product_name: `${driverDetail.brand} ${driverDetail.name}`,
-                                category: 'drivers',
-                              });
-                              navigate(`/clubs/drivers/${driverDetail.slug}`);
-                            }}
-                            className="inline-flex items-center justify-center rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-black text-trust-navy transition hover:border-cyan-300 hover:bg-cyan-50"
-                          >
-                            詳細
-                          </button>
-                        ) : null}
-                      </div>
-                    </div>
 
-                    <div className="md:hidden">
+                    <div>
                       <button
                         type="button"
                         onClick={() => {
                           toggleClubDetails(clubKey);
                           if (!isExpanded) trackEvent('open_club_details', {
                             ...search.params,
-                            source_page: 'pro_setting_detail_club_card',
+                            source_page: window.matchMedia('(min-width:768px)').matches ? 'pro_setting_detail_club_table' : 'pro_setting_detail_club_card',
                             profile_slug: setting.slug,
                             model_name: club.model,
                             club_category: club.category,
                           });
                         }}
                         aria-expanded={isExpanded}
-                        className="grid w-full grid-cols-[2.8rem_minmax(0,1fr)_4.2rem_1.25rem] items-center gap-2 px-3 py-3 text-left"
+
+                        className="grid w-full grid-cols-[3.3rem_minmax(0,1fr)_4.5rem_1rem] items-center gap-2 px-3 py-3 text-left hover:bg-emerald-50 aria-expanded:bg-emerald-50 md:grid-cols-[5rem_2fr_1.7fr_5rem_6rem_1rem] md:px-5 max-[360px]:grid-cols-[2.5rem_minmax(0,1fr)_3.6rem_1rem] max-[360px]:gap-1.5"
                       >
-                        <div className="min-w-0">
-                          <div className="text-[11px] font-black uppercase tracking-[0.1em] text-slate-500">
-                            {formatClubLabel(club.category, club.specLabel)}
-                          </div>
-                        </div>
-                        <div className="min-w-0">
-                          <div className="break-words text-xs font-black text-slate-600">{club.brand || EMPTY_LABEL}</div>
-                          <div className="break-words text-sm font-black leading-5 text-trust-navy">{club.model}</div>
-                        </div>
-                        <div className="text-right">
-                          <div className="text-sm font-black text-golf-700">
-                            {useEstimates ? (club.sourceNote?.match(/^本人の飛距離目安 ([0-9〜]+yd)/)?.[1] || EMPTY_LABEL) : formatDistanceForMode(distanceMode, club.category, club.carryDistance, club.totalDistance)}
-                          </div>
-                          <span className="text-[11px] font-bold text-emerald-800">{isExpanded ? '閉じる' : '仕様・購入先'}</span>
-                        </div>
+                        <span className="text-sm font-black text-emerald-800">{formatClubLabel(club.category,club.specLabel)}</span>
+                        <span className="min-w-0 text-sm font-bold leading-5 md:text-base">
+                          {club.brand && !club.model.toLowerCase().startsWith(club.brand.toLowerCase()) && <span className="block text-xs font-medium text-slate-600">{club.brand}</span>}
+                          {club.model}
+                        </span>
+                        <span className="hidden text-sm text-slate-700 md:block">{[shaftLabel,club.shaftWeight,club.shaftFlex].filter(Boolean).join(' ') || EMPTY_LABEL}</span>
+                        <span className="hidden text-sm md:block">{club.loft || EMPTY_LABEL}</span>
+                        <span className="text-right text-sm font-bold tabular-nums text-emerald-800">{hasDistance ?
+(useEstimates ? (club.sourceNote?.match(/^本人の飛距離目安 ([0-9〜]+yd)/)?.[1] || EMPTY_LABEL) : formatDistanceForMode(mode, club.category, club.carryDistance, club.totalDistance))
+                          : isExpanded ? '閉じる' : '開く'}</span>
                         <ChevronDown
                           size={16}
-                          className={`justify-self-end text-slate-400 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+                          className={`justify-self-end text-slate-600 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
                         />
                       </button>
 
                       {isExpanded ? (
                         <div className="border-t border-slate-100 px-3 pb-3 pt-3">
-                          <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                          <div className="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-2 text-sm">
                             <div>
-                              <div className="text-[10px] font-black tracking-[0.14em] text-slate-400">シャフト</div>
+                              <div className="text-xs font-black tracking-[0.14em] text-slate-600">シャフト</div>
                               <div className="mt-0.5 font-bold leading-5 text-slate-600">{shaftLabel || EMPTY_LABEL}</div>
                             </div>
                             <div>
-                              <div className="text-[10px] font-black tracking-[0.14em] text-slate-400">重量</div>
+                              <div className="text-xs font-black tracking-[0.14em] text-slate-600">重量</div>
                               <div className="mt-0.5 font-bold leading-5 text-slate-600">{club.shaftWeight || EMPTY_LABEL}</div>
                             </div>
                             <div>
-                              <div className="text-[10px] font-black tracking-[0.14em] text-slate-400">ロフト / 硬さ</div>
+                              <div className="text-xs font-black tracking-[0.14em] text-slate-600">ロフト / 硬さ</div>
                               <div className="mt-0.5 font-bold leading-5 text-slate-600">
                                 {[club.loft || EMPTY_LABEL, club.shaftFlex || EMPTY_LABEL].join(' / ')}
                               </div>
@@ -1046,6 +839,8 @@ export const ProSettingDetailPage = () => {
                             </div>
                           ) : null}
 
+
+                          <p className="mt-3 text-xs leading-5 text-slate-600">広告・販売店の検索結果には別の番手やヘッド単体も含まれます。ロフト・左右・シャフトもご確認ください。</p>
                           {searchChoice}
                           <div className="mt-3 flex flex-wrap gap-2">
                             <a
@@ -1055,7 +850,7 @@ export const ProSettingDetailPage = () => {
                               onClick={() => {
                                 trackEvent('click_affiliate_shop', {
                                   ...search.params,
-                                  source_page: 'pro_setting_detail_club_card',
+                                  source_page: window.matchMedia('(min-width:768px)').matches ? 'pro_setting_detail_club_table' : 'pro_setting_detail_club_card',
                                   profile_slug: setting.slug,
                                   profile_name: setting.name,
                                   shop_id: 'RAKUTEN',
@@ -1065,7 +860,7 @@ export const ProSettingDetailPage = () => {
                                   club_category: club.category,
                                 });
                               }}
-                              className="inline-flex min-w-[7rem] flex-1 items-center justify-center rounded-full bg-[#bf0000] px-4 py-2.5 text-xs font-black text-white"
+                              className="inline-flex min-h-11 min-w-[7rem] flex-1 items-center justify-center rounded-full bg-[#bf0000] px-4 py-2.5 text-xs font-black text-white"
                             >
                               楽天で検索
                             </a>
@@ -1076,7 +871,7 @@ export const ProSettingDetailPage = () => {
                               onClick={() => {
                                 trackEvent('click_affiliate_shop', {
                                   ...search.params,
-                                  source_page: 'pro_setting_detail_club_card',
+                                  source_page: window.matchMedia('(min-width:768px)').matches ? 'pro_setting_detail_club_table' : 'pro_setting_detail_club_card',
                                   profile_slug: setting.slug,
                                   profile_name: setting.name,
                                   shop_id: 'AMAZON',
@@ -1086,7 +881,7 @@ export const ProSettingDetailPage = () => {
                                   club_category: club.category,
                                 });
                               }}
-                              className="inline-flex min-w-[7rem] flex-1 items-center justify-center rounded-full bg-slate-800 px-4 py-2.5 text-xs font-black text-white"
+                              className="inline-flex min-h-11 min-w-[7rem] flex-1 items-center justify-center rounded-full bg-slate-800 px-4 py-2.5 text-xs font-black text-white"
                             >
                               Amazonで検索
                             </a>
@@ -1097,7 +892,7 @@ export const ProSettingDetailPage = () => {
                               onClick={() => {
                                 trackEvent('click_affiliate_shop', {
                                   ...search.params,
-                                  source_page: 'pro_setting_detail_club_card',
+                                  source_page: window.matchMedia('(min-width:768px)').matches ? 'pro_setting_detail_club_table' : 'pro_setting_detail_club_card',
                                   profile_slug: setting.slug,
                                   profile_name: setting.name,
                                   shop_id: 'YAHOO',
@@ -1107,7 +902,7 @@ export const ProSettingDetailPage = () => {
                                   club_category: club.category,
                                 });
                               }}
-                              className="inline-flex min-w-[7rem] flex-1 items-center justify-center rounded-full bg-orange-600 px-4 py-2.5 text-xs font-black text-white"
+                              className="inline-flex min-h-11 min-w-[7rem] flex-1 items-center justify-center rounded-full bg-orange-600 px-4 py-2.5 text-xs font-black text-white"
                             >
                               Yahoo!で検索
                             </a>
@@ -1143,15 +938,15 @@ export const ProSettingDetailPage = () => {
       </section>}
 
       {setting.sources.length > 0 && (
-        <section className="mt-4 md:mt-6">
+        <section id="sources" className="mt-4 scroll-mt-24 md:mt-6">
           <div className="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200/80 md:p-5">
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="text-[11px] font-black tracking-[0.14em] text-slate-400">SOURCE NOTES</div>
-                <h2 className="mt-1.5 text-xl font-black text-trust-navy">確認ソース</h2>
+                <h2 className="mt-1.5 text-xl font-black text-trust-navy">出典・確認時期</h2>
               </div>
               <p className="text-xs leading-5 text-slate-500">
-                要点のみ表示
+                {dataFreshnessItems[1].label}　{dataFreshnessItems[1].value}
               </p>
             </div>
             <div className="mt-3 grid gap-2.5">
@@ -1162,8 +957,8 @@ export const ProSettingDetailPage = () => {
                     key={`${source.type}-${source.url}`}
                     className="rounded-lg bg-slate-50/80 px-3 py-2.5"
                   >
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="min-w-0">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="min-w-0 flex-1 basis-48">
                         <div className="text-[10px] font-black tracking-[0.14em] text-slate-400">{formatSourceTypeLabel(source.type)}</div>
                         {source.url.startsWith('https://') ? (
                           <a href={source.url} target="_blank" rel="noopener noreferrer" className="mt-1 block break-words text-sm font-black text-trust-navy underline underline-offset-4">{source.title} ↗</a>
@@ -1185,6 +980,20 @@ export const ProSettingDetailPage = () => {
         </section>
       )}
 
+
+      <nav className="mt-4 grid gap-2 md:grid-cols-2">
+        <a className="rounded-xl border bg-white p-4 font-bold text-emerald-900" href="/clubs/drivers">ほかの選手のドライバーを探す →</a>
+      {tournament.rows.some(r=>r.slug===setting.slug) && <a href={tournament.path} className="block rounded-2xl bg-slate-900 p-4 font-bold text-white underline">
+        同じ大会の女子プロ14人とシャフトを比較する（2026年ダイキン） →
+      </a>}
+      {shaftGuide && <a href={shaftGuide.path} className="block rounded-2xl bg-emerald-50 p-4 font-bold text-golf-700 underline">
+        {shaftGuide.label}を使う{shaftGuide.rows.length}人の重量と硬さを比較する →
+      </a>}
+      {comparison && <a href={comparison.path} className="block rounded-2xl bg-emerald-50 p-4 font-bold text-golf-700 underline">
+        {comparison.model}の使用プロ{comparison.rows.length}人を比較する（2026年） →
+      </a>}
+      </nav>
+      {(primaryYoutubeEmbed || channelLinks.length>0) && <>
       <section className="mt-4 md:mt-6">
         <div className="overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-slate-200/80">
           <button
@@ -1192,7 +1001,7 @@ export const ProSettingDetailPage = () => {
             onClick={() => setIsMediaSectionOpen((open) => !open)}
             className="flex w-full items-center justify-between gap-4 border-b border-slate-200/80 px-4 py-3.5 text-left md:px-7 md:py-4"
           >
-            <h2 className="text-xl font-black text-trust-navy md:text-2xl">動画と公式リンク</h2>
+            <h2 className="text-xl font-black text-trust-navy md:text-2xl">{primaryYoutubeEmbed?'動画と公式リンク':'公式リンク'}</h2>
             <span className="inline-flex items-center gap-2 text-sm font-black text-slate-500">
               {isMediaSectionOpen ? '閉じる' : '開く'}
               <ChevronDown size={18} className={`transition-transform ${isMediaSectionOpen ? 'rotate-180' : ''}`} />
@@ -1212,13 +1021,7 @@ export const ProSettingDetailPage = () => {
                     allowFullScreen
                   />
                 </div>
-              ) : (
-                <div className="relative overflow-hidden bg-[radial-gradient(circle_at_top_left,_rgba(34,197,94,0.18),_transparent_35%),linear-gradient(135deg,#0f172a_0%,#111827_50%,#0b1120_100%)] px-4 py-7 text-white md:px-7 md:py-10">
-                  <div className="max-w-xl">
-                    <h3 className="text-2xl font-black tracking-tight">動画は順次追加しています。</h3>
-                  </div>
-                </div>
-              )}
+              ) : null}
 
               {channelLinks.length > 0 && (
                 <div className="border-t border-slate-200/80 px-4 py-4 md:px-7">
@@ -1251,6 +1054,33 @@ export const ProSettingDetailPage = () => {
               )}
             </>
           )}
+        </div>
+      </section>
+      </>}
+      <section className="mt-4 rounded-lg bg-emerald-950 px-4 py-5 text-white shadow-sm ring-1 ring-emerald-900/40 md:mt-6 md:px-6">
+        <div className="grid gap-4 md:grid-cols-[1fr_auto] md:items-center">
+          <div>
+            <div className="text-[11px] font-black uppercase tracking-[0.16em] text-emerald-200">Golf ID</div>
+            <h2 className="mt-2 text-xl font-black md:text-2xl">自分のクラブ構成を共有する</h2>
+            <p className="mt-2 text-sm font-semibold leading-6 text-emerald-50">
+              {setting.name}のセッティングを参考にしながら、自分のMy BagやスコアをGolf IDで共有できます。詳しいクラブ診断はMyBagProで確認できます。
+            </p>
+          </div>
+          <a
+            href="https://golfid.jp/create"
+            onClick={() =>
+              trackEvent('mybagpro_to_golfid_click', {
+                source_page: 'pro_setting_detail',
+                profile_slug: setting.slug,
+                profile_name: setting.name,
+                destination: 'https://golfid.jp/create',
+              })
+            }
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-black text-emerald-950 transition hover:bg-emerald-50"
+          >
+            無料でGolf IDを作る
+            <ArrowRight size={16} />
+          </a>
         </div>
       </section>
 
