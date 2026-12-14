@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
-import { driverGuides, method } from '../lib/driverGuides.mjs';
+import { driverGuides, driverSeries, loftLabel } from '../lib/driverGuides.mjs';
 import { trackEvent } from '../lib/analytics';
 
 export const DriverDetailPage = () => {
@@ -14,8 +14,8 @@ export const DriverDetailPage = () => {
         <h1 className="mt-4 text-2xl font-black leading-snug md:text-4xl">{page.title}</h1>
         <p className="mt-4 leading-7">{page.description}</p>
       </header>
-      <nav aria-label="G440のモデル別比較" className="my-4 flex flex-wrap gap-2">
-        {driverGuides.map(g=><Link key={g.slug} to={g.path} aria-current={page===g?'page':undefined}
+      <nav aria-label={page.family+'のモデル別比較'} className="my-4 flex flex-wrap gap-2">
+        {driverGuides.filter(g=>g.family===page.family).map(g=><Link key={g.slug} to={g.path} aria-current={page===g?'page':undefined}
           className={'rounded-xl px-4 py-3 text-sm font-bold '+(page===g?'bg-slate-900 text-white':'bg-white text-golf-700 ring-1 ring-slate-200')}>
           {g.label}　{g.rows.length}人</Link>)}
       </nav>
@@ -25,7 +25,7 @@ export const DriverDetailPage = () => {
       <ul className="grid gap-3 md:grid-cols-2">
         {page.rows.map(r=><li key={r.slug} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5">
           <h3 className="text-lg font-black">{r.name}</h3>
-          <p className="my-2 text-xl font-black text-golf-700">{r.model}　{r.loft}°</p>
+          <p className="my-2 text-xl font-black text-golf-700">{r.model}　{loftLabel(r)}</p>
           <p className="text-sm">シャフト　{r.shaft}</p>
           <p className="mb-4 mt-2 text-sm text-slate-600">2026年 {r.when}</p>
           <div className="mt-auto flex flex-wrap justify-between gap-2 border-t border-slate-100 pt-2 text-sm font-bold underline">
@@ -35,7 +35,11 @@ export const DriverDetailPage = () => {
         </li>)}
       </ul>
       <h2 className="mb-2 mt-7 font-bold">集計方法と対象範囲</h2>
-      <p className="text-sm leading-7 text-slate-600">{method}</p>
+      <p className="text-sm leading-7 text-slate-600">{page.method}</p>
+      <nav className="mt-5 flex flex-wrap gap-4" aria-label="他のシリーズ">
+        {driverSeries.filter(g=>g.family!==page.family).map(g=>
+          <Link key={g.slug} to={g.path} className="py-3 font-bold text-golf-700 underline">{g.family}の比較へ →</Link>)}
+      </nav>
     </article>
   );
 };

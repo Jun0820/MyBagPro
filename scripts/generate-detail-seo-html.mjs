@@ -1,4 +1,4 @@
-import { driverGuides, method } from '../src/lib/driverGuides.mjs';
+import { driverGuides, loftLabel } from '../src/lib/driverGuides.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -159,9 +159,9 @@ console.log('Driver records:',records.length);
 
 for (const guide of driverGuides) {
   const rows = guide.rows.map(r=>
-    `<tr><th scope="row"><a href="/pros/${r.slug}">${escapeHtml(r.name)}</a></th><td>${escapeHtml(r.model)} ${r.loft}°</td><td>${escapeHtml(r.shaft)}</td><td>2026年 ${escapeHtml(r.when)} <a href="${escapeHtml(r.url)}">${escapeHtml(r.source)}</a></td></tr>`
+    `<tr><th scope="row"><a href="/pros/${r.slug}">${escapeHtml(r.name)}</a></th><td>${escapeHtml(r.model)} ${escapeHtml(loftLabel(r))}</td><td>${escapeHtml(r.shaft)}</td><td>2026年 ${escapeHtml(r.when)} <a href="${escapeHtml(r.url)}">${escapeHtml(r.source)}</a></td></tr>`
   ).join('');
   landing(siteUrl,guide.path,guide.title,guide.description,
     '<p>'+escapeHtml(guide.note)+'</p><table><caption>選手別のロフトとシャフト</caption><thead><tr><th>選手</th><th>モデル・ロフト</th><th>シャフト</th><th>取材・出典</th></tr></thead><tbody>'+
-    rows+'</tbody></table><h2>集計方法と対象範囲</h2><p>'+escapeHtml(method)+'</p>'+guideNav+'<a href="/clubs/drivers">ドライバー一覧へ</a>');
+    rows+'</tbody></table><h2>集計方法と対象範囲</h2><p>'+escapeHtml(guide.method)+'</p>'+guideNav+'<a href="/clubs/drivers">ドライバー一覧へ</a>');
 }

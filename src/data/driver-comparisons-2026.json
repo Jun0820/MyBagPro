@@ -1,0 +1,190 @@
+[
+  {
+    "slug": "lala-anai",
+    "name": "穴井詩",
+    "model": "Qi4D",
+    "rawModel": "Qi4D Driver",
+    "loft": 9,
+    "shaft": "SPEEDER NX GOLD 50g台 S",
+    "when": "ダイキンオーキッドレディス",
+    "source": "GDO",
+    "url": "https://news.golfdigest.co.jp/players/setting/6509/2026/1/"
+  },
+  {
+    "slug": "rory-mcilroy",
+    "name": "ローリー・マキロイ",
+    "model": "Qi4D",
+    "rawModel": "Qi4D Driver",
+    "loft": 9,
+    "shaft": "Ventus Black 6X",
+    "when": "マスターズ優勝時",
+    "source": "TaylorMade公式",
+    "url": "https://www.taylormadegolf.com/clubhouse/1368796-rory-mcilroy-winning-witb-in-augusta-2026.html?lang=en_US",
+    "adjusted": 8
+  },
+  {
+    "slug": "wyndham-clark",
+    "name": "ウィンダム・クラーク",
+    "model": "Qi4D",
+    "rawModel": "Qi4D Driver",
+    "loft": 10.5,
+    "shaft": "Project X TITAN YELLOW 60g台 TX",
+    "when": "ザ・メモリアルトーナメント・練習日",
+    "source": "GDO",
+    "url": "https://news.golfdigest.co.jp/news/tgt/pga/article/191872/1/"
+  },
+  {
+    "slug": "tommy-fleetwood",
+    "name": "トミー・フリートウッド",
+    "model": "Qi4D LS",
+    "rawModel": "Qi4D LS Driver",
+    "loft": 9,
+    "shaft": "VENTUS TR 60g台 X",
+    "when": "ザ・メモリアルトーナメント",
+    "source": "GDO",
+    "url": "https://news.golfdigest.co.jp/players/setting/6264/2026/1/"
+  },
+  {
+    "slug": "ryo-hisatsune",
+    "name": "久常 涼",
+    "model": "Qi4D LS",
+    "rawModel": "Qi4D LS Driver",
+    "loft": 10.5,
+    "shaft": "24 VENTUS RED 70g台 X",
+    "when": "ザ・アメリカンエキスプレス",
+    "source": "GDO",
+    "url": "https://news.golfdigest.co.jp/players/setting/17689/2026/1/"
+  },
+  {
+    "slug": "keita-nakajima",
+    "name": "中島 啓太",
+    "model": "Qi4D LS",
+    "rawModel": "Qi4D LS Driver",
+    "loft": 10.5,
+    "shaft": "Tour AD FI 70g台 X",
+    "when": "ソニーオープン",
+    "source": "GDO",
+    "url": "https://news.golfdigest.co.jp/players/setting/17258/2026/1/"
+  },
+  {
+    "slug": "ryo-ishikawa",
+    "name": "石川 遼",
+    "model": "QUANTUM ◆◆◆",
+    "rawModel": "QUANTUM Triple Diamond",
+    "loft": 9,
+    "shaft": "Tour AD GC 60g台 S",
+    "when": "クラブカー選手権",
+    "source": "GDO",
+    "url": "https://news.golfdigest.co.jp/players/setting/100/2026/1/"
+  },
+  {
+    "slug": "riki-kawamoto",
+    "name": "河本 力",
+    "model": "QUANTUM ◆◆◆",
+    "rawModel": "QUANTUM ◆◆◆(トリプルダイヤモンド)ドライバー",
+    "loft": 10.5,
+    "shaft": "VENTUS BLACK 60g台 TX",
+    "when": "東建ホームメイトカップ",
+    "source": "GDO",
+    "url": "https://news.golfdigest.co.jp/players/setting/18052/2026/1/"
+  },
+  {
+    "slug": "kamiya-sora",
+    "name": "神谷そら",
+    "model": "QUANTUM ◆◆◆",
+    "rawModel": "QUANTUM Triple Diamond Driver",
+    "loft": 10.5,
+    "shaft": "24 VENTUS BLACK 50g台 X",
+    "when": "ダイキンオーキッドレディス",
+    "source": "GDO",
+    "url": "https://news.golfdigest.co.jp/players/setting/18007/2026/1/"
+  },
+  {
+    "slug": "yumeno-masada",
+    "name": "政田夢乃",
+    "model": "QUANTUM ◆◆◆",
+    "rawModel": "QUANTUM Triple Diamond Driver",
+    "loft": 10.5,
+    "shaft": "24 VENTUS BLUE 50g台 R",
+    "when": "ダイキンオーキッドレディス",
+    "source": "GDO",
+    "url": "https://news.golfdigest.co.jp/players/setting/15109/2026/1/"
+  },
+  {
+    "slug": "yui-kawamoto",
+    "name": "河本 結",
+    "model": "QUANTUM ◆◆◆ MAX",
+    "rawModel": "QUANTUM ◆◆◆(トリプルダイヤモンド)MAX ドライバー",
+    "loft": 9,
+    "shaft": "SPEEDER NX GOLD 50g台 S",
+    "when": "ワールドレディスチャンピオンシップ サロンパスカップ",
+    "source": "GDO",
+    "url": "https://news.golfdigest.co.jp/players/setting/12505/2026/1/"
+  },
+  {
+    "slug": "yuna-araki",
+    "name": "荒木優奈",
+    "model": "QUANTUM ◆◆◆ MAX",
+    "rawModel": "QUANTUM Triple Diamond MAX",
+    "loft": 9,
+    "shaft": "SPEEDER NX GOLD 50g台 S",
+    "when": "大王製紙エリエールレディスオープン",
+    "source": "GDO",
+    "url": "https://news.golfdigest.co.jp/players/setting/18499/2026/2/"
+  },
+  {
+    "slug": "yuna-nishimura",
+    "name": "西村優菜",
+    "model": "QUANTUM ◆◆◆ MAX",
+    "rawModel": "QUANTUM Triple Diamond MAX Driver",
+    "loft": 9,
+    "shaft": "SPEEDER NX VIOLET 50g台 S",
+    "when": "フォーティネット ファウンダーズカップ・練習日",
+    "source": "GDO",
+    "url": "https://news.golfdigest.co.jp/players/setting/17688/2026/1/"
+  },
+  {
+    "slug": "rin-yoshida",
+    "name": "吉田鈴",
+    "model": "QUANTUM ◆◆◆ MAX",
+    "rawModel": "QUANTUM Triple Diamond MAX Driver",
+    "loft": 9,
+    "shaft": "SPEEDER NX VIOLET 40g台 S",
+    "when": "ホンダLPGA",
+    "source": "GDO",
+    "url": "https://news.golfdigest.co.jp/players/setting/18317/2026/1/"
+  },
+  {
+    "slug": "tatsunori-shogenji",
+    "name": "生源寺 龍憲",
+    "model": "QUANTUM ◆◆◆ MAX",
+    "rawModel": "QUANTUM ◆◆◆(トリプルダイヤモンド)MAX ドライバー",
+    "loft": 9,
+    "shaft": "VENTUS BLUE 60g台 X",
+    "when": "東建ホームメイトカップ",
+    "source": "GDO",
+    "url": "https://news.golfdigest.co.jp/players/setting/17497/2026/1/"
+  },
+  {
+    "slug": "jinichiro-kozuma",
+    "name": "香妻 陣一朗",
+    "model": "QUANTUM ◆◆◆ MAX",
+    "rawModel": "QUANTUM ◆◆◆(トリプルダイヤモンド)MAX ドライバー",
+    "loft": 9,
+    "shaft": "VENTUS TR BLUE 60g台 X",
+    "when": "前澤杯・練習日",
+    "source": "GDO",
+    "url": "https://news.golfdigest.co.jp/players/setting/6526/2026/1/"
+  },
+  {
+    "slug": "hori-kotone",
+    "name": "堀琴音",
+    "model": "QUANTUM ◆◆◆ MAX",
+    "rawModel": "QUANTUM Triple Diamond MAX Driver",
+    "loft": 10.5,
+    "shaft": "Tour AD HD 50g台 S",
+    "when": "ダイキンオーキッドレディス",
+    "source": "GDO",
+    "url": "https://news.golfdigest.co.jp/players/setting/11188/2026/1/"
+  }
+]

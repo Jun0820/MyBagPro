@@ -1,4 +1,4 @@
-import { driverGuides } from '../lib/driverGuides.mjs';
+import { driverGuides, driverSeries } from '../lib/driverGuides.mjs';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchPublishedSettingProfiles, type PublicSettingProfile } from '../lib/contentProfiles';
@@ -41,10 +41,13 @@ export const DriversCatalogPage = () => {
           </select>
         </div>
       </div>
-      <nav aria-label="PING G440の比較" className="mt-4 rounded-2xl bg-emerald-50 p-4">
-        <h2 className="font-bold">PING G440｜プロ12人のロフト・シャフトを比較</h2>
-        <div className="mt-2 flex flex-wrap gap-2">{driverGuides.map(g=>
-          <Link key={g.slug} to={g.path} className="rounded-xl bg-white px-4 py-3 text-sm font-bold text-golf-700 underline">{g.label}　{g.rows.length}人</Link>)}</div>
+      <nav aria-label="シリーズ別の比較" className="mt-4 rounded-2xl bg-emerald-50 p-4">
+        <h2 className="font-bold">プロのロフト・シャフトを比較</h2>
+        {driverSeries.map(series=><div key={series.slug} className="mt-3 flex flex-wrap items-center gap-2">
+          <Link to={series.path} className="w-full py-2 text-sm font-bold text-golf-700 underline md:w-64">{series.family}　{series.rows.length}人を比較 →</Link>
+          {driverGuides.filter(g=>g.family===series.family && g.model).map(g=>
+            <Link key={g.slug} to={g.path} className="rounded-xl bg-white px-4 py-3 text-sm font-bold text-golf-700 underline">{g.label}　{g.rows.length}人</Link>)}
+        </div>)}
       </nav>
       <p role="status" className="my-5 text-sm font-bold">{!profiles ? '読み込み中…' : !rows.length ? 'データを取得できませんでした。' : results.length ? results.length+'件の使用記録' : '該当なし。選手名やモデル名を短くしてお試しください。'}</p>
       <ul className="grid gap-3 md:grid-cols-2">
