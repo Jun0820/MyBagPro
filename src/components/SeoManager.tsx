@@ -1,3 +1,4 @@
+import { driverGuides } from '../lib/driverGuides.mjs';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { getBrandConfig } from '../config/brand';
@@ -137,8 +138,11 @@ const getSeoForPath = (pathname: string) => {
   }
 
   if (pathname.startsWith('/clubs/drivers/')) {
+    const guide = driverGuides.find(g=>g.path===pathname);
+    if (guide) return { title:guide.title, description:guide.description };
     return {
       title: 'ドライバー詳細',
+      noindex: true,
       description: 'ドライバー製品の詳細と使用者データを確認できます。',
     };
   }

@@ -48,3 +48,23 @@ const miura = read('pros/momoka-miura/index.html');
 assert.match(miura,/3lJ7DenZIMM/);
 assert.doesNotMatch(miura,/2019年ダイキンオーキッドレディス時点/);
 assert.doesNotMatch(read('pros/takamitsu-tokimatsu/index.html'),/11361|GT3/);
+
+import { driverGuides } from '../src/lib/driverGuides.mjs';
+const cohort = driverGuides[0].rows;
+assert.equal(new Set(cohort.map(r=>r.slug)).size,12);
+assert.deepEqual([9,10.5,7.5].map(v=>cohort.filter(r=>r.loft===v).length),[7,4,1]);
+assert.deepEqual(driverGuides.map(g=>g.rows.length),[12,5,3,4]);
+for (const guide of driverGuides) {
+  const html = read(pages[guide.path]+'.html');
+  assert.ok(drivers.includes('href="'+guide.path+'"'));
+  assert.ok(html.includes(guide.title));
+  assert.equal(html.match(/<th scope="row">/g).length,guide.rows.length);
+  for (const r of guide.rows) {
+    const p = profiles.find(x=>x.profile.slug===r.slug);
+    assert.equal(p.profile.season_year,2026);
+    assert.ok(p.bagItems.some(c=>c.category==='Driver' && c.model_name.replace(/ Driver$/,'')===r.model && parseFloat(c.loft_label)===r.loft),r.slug);
+    assert.ok(p.sources.some(s=>s.source_url===r.url) && r.url.startsWith('https://'));
+    assert.ok(html.includes('href="'+esc(r.url)+'"') && html.includes('href="/pros/'+r.slug+'"'));
+    if (guide.model) assert.ok(read('pros/'+r.slug+'/index.html').includes('href="'+guide.path+'"'));
+  }
+}

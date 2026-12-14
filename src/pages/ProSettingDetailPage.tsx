@@ -1,3 +1,4 @@
+import { driverGuides } from '../lib/driverGuides.mjs';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ChevronDown, Globe, Instagram, PlayCircle, ShoppingBag, Twitter } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -541,6 +542,7 @@ export const ProSettingDetailPage = () => {
   if (xChannelUrl) channelLinks.push({ label: 'X', url: xChannelUrl, icon: Twitter });
 
   const visuals = getProfileVisuals(setting.slug, setting.instagramHandle);
+  const comparison = driverGuides.find(g=>g.model && g.rows.some(r=>r.slug===setting.slug));
   const observations = setting.sources.filter(source => source.notes && source.title.startsWith('用具別記録｜'));
   const profileFacts = [
     { label: '生年月日', value: setting.birthDate || EMPTY_LABEL },
@@ -775,6 +777,9 @@ export const ProSettingDetailPage = () => {
         </div>
       </section>
 
+      {comparison && <a href={comparison.path} className="block rounded-2xl bg-emerald-50 p-4 font-bold text-golf-700 underline">
+        {comparison.model}の使用プロ{comparison.rows.length}人を比較する（2026年） →
+      </a>}
       {observations.length > 0 && (
         <section className="mt-4 rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200 md:mt-6 md:p-5">
           <h2 className="text-xl font-black text-trust-navy">用具別の記録</h2>

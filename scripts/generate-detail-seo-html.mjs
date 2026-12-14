@@ -1,3 +1,4 @@
+import { driverGuides, method } from '../src/lib/driverGuides.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -69,6 +70,8 @@ const writeHtml = (urlPath, html) => {
   fs.writeFileSync(path.join(outputDir, 'index.html'), html);
 };
 
+const guideLink = g => `<a href="${g.path}">${escapeHtml(g.title)}</a>`;
+const guideNav = '<nav>'+driverGuides.map(g=>'<p>'+guideLink(g)+'</p>').join('')+'</nav>';
 const generateProsHtml = () => {
   const shell = readShell(pages['/pros']);
   let count = 0;
@@ -81,7 +84,8 @@ const generateProsHtml = () => {
     const description = profile.summary || '使用クラブ確認中';
     const canonical = `${siteUrl}/pros/${profile.slug}`;
     const html = applySeo(shell, { title, description, canonical, image: `${siteUrl}/article-visuals/clubs-grass.jpg` });
-    writeHtml(`/pros/${profile.slug}`, snapshot(html,title,playerBody(profilePackage),siteUrl,{
+    const guide = driverGuides.find(g=>g.model && g.rows.some(r=>r.slug===profile.slug));
+    writeHtml(`/pros/${profile.slug}`, snapshot(html,title,playerBody(profilePackage)+(guide ? guideLink(guide) : ""),siteUrl,{
       '@type':'ProfilePage', name:title, url:canonical, description,
       mainEntity:{'@type':'Person',name:profile.display_name},
     }));
@@ -134,7 +138,9 @@ function landing(base, route, title, description, body) {
   const isGolf = base === golf;
   const template = (isGolf ? golfHome : myHome).replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g,'');
   const shell = applySeo(template, {title,description,canonical:base+route,image:base+'/article-visuals/golf-bag-course.jpg'});
-  saveShell((isGolf ? golfPages : pages)[route],snapshot(shell,title,'<p>'+escapeHtml(description)+'</p>'+body,base));
+  const html = snapshot(shell,title,'<p>'+escapeHtml(description)+'</p>'+body,base);
+  if (route.startsWith('/clubs/drivers/')) writeHtml(route,html);
+  else saveShell((isGolf ? golfPages : pages)[route],html);
 }
 landing(golf,'/explore','みんなのGolf IDを見る','公開されているGolf IDから、スコア、ヘッドスピード、My Bag、SNSリンクの見せ方を参考にできます。',golfLinks);
 landing(siteUrl,'/sitemap','サイトマップ','MyBagPro の主要ページ一覧です。',navigation);
@@ -146,7 +152,16 @@ const records = profiles.flatMap(({profile:p,bagItems,sources})=>bagItems
   .sort((a,b)=>b.year-a.year || a.model.localeCompare(b.model,'ja'));
 landing(siteUrl,'/clubs/drivers','プロの使用ドライバー一覧',
   'プロの使用ドライバーをモデル別に比較。気になるモデルの使用選手とクラブセッティングを確認できます。',
-  '<p>年は番手表の対象年で、現在の使用状況とは異なる場合があります。</p><ul>'+records.map(r=>
+  guideNav+'<p>年は番手表の対象年で、現在の使用状況とは異なる場合があります。</p><ul>'+records.map(r=>
     `<li><a href="/pros/${r.slug}">${escapeHtml(r.name)}（${escapeHtml(r.year)}年）</a> ${escapeHtml(r.model)}<br>ロフト　${escapeHtml(r.loft || '記載なし')}　シャフト　${escapeHtml(r.shaft || '記載なし')}</li>`
   ).join('')+'</ul>');
 console.log('Driver records:',records.length);
+
+for (const guide of driverGuides) {
+  const rows = guide.rows.map(r=>
+    `<tr><th scope="row"><a href="/pros/${r.slug}">${escapeHtml(r.name)}</a></th><td>${escapeHtml(r.model)} ${r.loft}°</td><td>${escapeHtml(r.shaft)}</td><td>2026年 ${escapeHtml(r.when)} <a href="${escapeHtml(r.url)}">${escapeHtml(r.source)}</a></td></tr>`
+  ).join('');
+  landing(siteUrl,guide.path,guide.title,guide.description,
+    '<p>'+escapeHtml(guide.note)+'</p><table><caption>選手別のロフトとシャフト</caption><thead><tr><th>選手</th><th>モデル・ロフト</th><th>シャフト</th><th>取材・出典</th></tr></thead><tbody>'+
+    rows+'</tbody></table><h2>集計方法と対象範囲</h2><p>'+escapeHtml(method)+'</p>'+guideNav+'<a href="/clubs/drivers">ドライバー一覧へ</a>');
+}

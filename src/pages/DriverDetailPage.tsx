@@ -1,40 +1,41 @@
-import { ArrowLeft, ShoppingBag } from 'lucide-react';
-import { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { saveRecentlyViewed } from '../lib/recentlyViewed';
+import { Link, useParams } from 'react-router-dom';
+import { driverGuides, method } from '../lib/driverGuides.mjs';
+import { trackEvent } from '../lib/analytics';
 
 export const DriverDetailPage = () => {
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    saveRecentlyViewed({
-      id: 'club:drivers-catalog',
-      type: 'club',
-      title: '人気ドライバー詳細',
-      subtitle: '確認済みモデルのみ順次公開',
-      href: '/clubs/drivers',
-    });
-  }, []);
-
+  const { slug } = useParams();
+  const page = driverGuides.find(g=>g.slug===slug);
+  if (!page) return <section><h1>このモデルの比較資料は準備中です</h1><Link className="underline" to="/clubs/drivers">ドライバー一覧へ</Link></section>;
   return (
-    <div className="min-h-screen pb-20">
-      <button
-        onClick={() => navigate('/clubs/drivers')}
-        className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-slate-500 transition-colors hover:text-trust-navy"
-      >
-        <ArrowLeft size={16} />
-        人気ドライバー一覧へ戻る
-      </button>
-      <section className="rounded-[2rem] border border-slate-200 bg-white p-10">
-        <div className="inline-flex items-center gap-2 rounded-full border border-amber-100 bg-amber-50 px-4 py-2 text-[11px] font-black uppercase tracking-[0.2em] text-amber-700">
-          <ShoppingBag size={14} />
-          Verified Data Only
-        </div>
-        <h1 className="mt-5 text-3xl font-black text-trust-navy md:text-5xl">ドライバー詳細ページは実データ確認後に公開します。</h1>
-        <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-600">
-          サンプル製品や仮スペックは表示しません。ブランド、モデル、シャフト、飛距離、参照元まで確認できたドライバーから順次公開します。
-        </p>
-      </section>
-    </div>
+    <article className="mx-auto max-w-4xl pb-20 text-slate-800">
+      <Link className="inline-block py-3 text-sm font-bold text-golf-700 underline" to="/clubs/drivers">← ドライバー一覧へ</Link>
+      <header className="rounded-3xl bg-slate-900 p-5 text-white md:p-9">
+        <p className="text-sm font-bold text-emerald-200">MyBagPro 独自集計　｜　2026.12.14</p>
+        <h1 className="mt-4 text-2xl font-black leading-snug md:text-4xl">{page.title}</h1>
+        <p className="mt-4 leading-7">{page.description}</p>
+      </header>
+      <nav aria-label="G440のモデル別比較" className="my-4 flex flex-wrap gap-2">
+        {driverGuides.map(g=><Link key={g.slug} to={g.path} aria-current={page===g?'page':undefined}
+          className={'rounded-xl px-4 py-3 text-sm font-bold '+(page===g?'bg-slate-900 text-white':'bg-white text-golf-700 ring-1 ring-slate-200')}>
+          {g.label}　{g.rows.length}人</Link>)}
+      </nav>
+      <p className="rounded-2xl bg-emerald-50 p-5 text-sm leading-7">{page.note}</p>
+      <h2 className="mt-7 text-xl font-black">選手別のロフトとシャフト</h2>
+      <p className="mb-4 mt-1 text-sm leading-6">各選手の番手表から、ほかのクラブと購入先も確認できます。記録は取材時点のものです。</p>
+      <ul className="grid gap-3 md:grid-cols-2">
+        {page.rows.map(r=><li key={r.slug} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5">
+          <h3 className="text-lg font-black">{r.name}</h3>
+          <p className="my-2 text-xl font-black text-golf-700">{r.model}　{r.loft}°</p>
+          <p className="text-sm">シャフト　{r.shaft}</p>
+          <p className="mb-4 mt-2 text-sm text-slate-600">2026年 {r.when}</p>
+          <div className="mt-auto flex flex-wrap justify-between gap-2 border-t border-slate-100 pt-2 text-sm font-bold underline">
+            <Link className="py-3" to={'/pros/'+r.slug} onClick={()=>trackEvent('driver_guide_profile',{guide_slug:page.slug,profile_slug:r.slug,model_name:r.model})}>番手表と購入先を見る →</Link>
+            <a className="py-3 text-slate-600" href={r.url} target="_blank" rel="noopener noreferrer">出典　{r.source} ↗</a>
+          </div>
+        </li>)}
+      </ul>
+      <h2 className="mb-2 mt-7 font-bold">集計方法と対象範囲</h2>
+      <p className="text-sm leading-7 text-slate-600">{method}</p>
+    </article>
   );
 };

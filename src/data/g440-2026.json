@@ -1,0 +1,122 @@
+[
+  {
+    "slug": "takumi-kanaya",
+    "name": "金谷 拓実",
+    "model": "G440 LST",
+    "loft": 9,
+    "shaft": "The ATTAS 60g台 X",
+    "when": "ザ・アメリカンエキスプレス",
+    "source": "GDO",
+    "url": "https://news.golfdigest.co.jp/players/setting/16803/2026/1/"
+  },
+  {
+    "slug": "taiga-semikawa",
+    "name": "蝉川 泰果",
+    "model": "G440 LST",
+    "loft": 9,
+    "shaft": "Tour AD プロトタイプ 60g台 X",
+    "when": "前澤杯",
+    "source": "GDO",
+    "url": "https://news.golfdigest.co.jp/players/setting/16755/2026/1/"
+  },
+  {
+    "slug": "narika-miyata",
+    "name": "宮田成華",
+    "model": "G440 LST",
+    "loft": 9,
+    "shaft": "Tour AD VF 50g台 S",
+    "when": "ホンダLPGA",
+    "source": "GDO",
+    "url": "https://news.golfdigest.co.jp/players/setting/17927/2026/1/"
+  },
+  {
+    "slug": "yusaku-hosono",
+    "name": "細野勇策",
+    "model": "G440 LST",
+    "loft": 10.5,
+    "shaft": "Tour AD GC 60g台 TX",
+    "when": "日本プロ",
+    "source": "GDO",
+    "url": "https://news.golfdigest.co.jp/players/setting/18615/2026/1/"
+  },
+  {
+    "slug": "ryutaro-nagano",
+    "name": "永野 竜太郎",
+    "model": "G440 LST",
+    "loft": 10.5,
+    "shaft": "資料に記載なし",
+    "when": "4月8日",
+    "source": "PING公式",
+    "url": "https://www.clubping.jp/tourpros/ryutaro-nagano"
+  },
+  {
+    "slug": "yuto-katsuragawa",
+    "name": "桂川 有人",
+    "model": "G440 MAX",
+    "loft": 9,
+    "shaft": "Diamana D-LIMITED 60g台 TX",
+    "when": "ヒーローインディアンオープン",
+    "source": "GDO",
+    "url": "https://news.golfdigest.co.jp/players/setting/17988/2026/1/"
+  },
+  {
+    "slug": "rui-hiraoka",
+    "name": "平岡瑠依",
+    "model": "G440 MAX",
+    "loft": 9,
+    "shaft": "資料に記載なし",
+    "when": "3月4日",
+    "source": "PING公式",
+    "url": "https://clubping.jp/tourpros/hiraoka.html"
+  },
+  {
+    "slug": "kota-kaneko",
+    "name": "金子駆大",
+    "model": "G440 MAX",
+    "loft": 10.5,
+    "shaft": "VENTUS TR BLUE 60g台 X",
+    "when": "東建ホームメイトカップ・練習日",
+    "source": "GDO",
+    "url": "https://news.golfdigest.co.jp/players/setting/18407/2026/1/"
+  },
+  {
+    "slug": "lydia-ko",
+    "name": "リディア・コー",
+    "model": "G440 K",
+    "loft": 7.5,
+    "shaft": "Diamana WB 43g S",
+    "when": "トーナメント・オブ・チャンピオンズ",
+    "source": "GDO",
+    "url": "https://news.golfdigest.co.jp/players/setting/11007/2026/1/"
+  },
+  {
+    "slug": "ai-suzuki",
+    "name": "鈴木愛",
+    "model": "G440 K",
+    "loft": 9,
+    "shaft": "VENTUS BLUE 50g台 R",
+    "when": "ダイキンオーキッドレディス",
+    "source": "GDO",
+    "url": "https://news.golfdigest.co.jp/players/setting/6807/2026/1/"
+  },
+  {
+    "slug": "viktor-hovland",
+    "name": "ビクトル・ホブラン",
+    "model": "G440 K",
+    "loft": 9,
+    "shaft": "Diamana WB 73g TX",
+    "when": "WMフェニックスオープン",
+    "source": "GDO",
+    "url": "https://news.golfdigest.co.jp/players/setting/18041/2026/1/"
+  },
+  {
+    "slug": "mizuki-oide",
+    "name": "大出瑞月",
+    "model": "G440 K",
+    "loft": 10.5,
+    "shaft": "資料に記載なし",
+    "when": "6月21日",
+    "source": "PING公式",
+    "url": "https://www.clubping.jp/tourpros/mizuki-oide"
+  }
+]

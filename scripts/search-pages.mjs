@@ -1,3 +1,4 @@
+import { driverGuides } from '../src/lib/driverGuides.mjs';
 import fs from 'node:fs';
 
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -13,6 +14,7 @@ for (const slug of [...profiles.map(p=>p.profile.slug), ...articles.map(a=>a.slu
 export const site = 'https://www.mybagpro.jp';
 export const golf = 'https://golfid.jp';
 export const pages = {
+  ...Object.fromEntries(driverGuides.map(g=>[g.path,g.path.slice(1)+'/index'])),
   '/': 'mybagpro-home', '/pros': 'mybagpro-pros', '/articles': 'mybagpro-articles',
   '/clubs/drivers': 'mybagpro-drivers', '/sitemap': 'mybagpro-sitemap',
 };
