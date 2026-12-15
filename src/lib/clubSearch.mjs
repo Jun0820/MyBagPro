@@ -10,14 +10,16 @@ const trials = [
 export function clubSearch(slug,club,broad=false) {
   const trial=trials.find(([player,category,model,,specs])=>
     slug===player && club.category===category && club.model===model && specs.includes(club.specLabel));
-  const spec=trial ? club.specLabel : '';
+  const g440Seven = club.category==='Fairway Wood' && club.brand==='PING'
+    && club.specLabel==='7W' && ['G440 MAX','G440 MAX Fairway Wood'].includes(club.model);
+  const spec=trial || g440Seven ? club.specLabel : '';
   const narrow=Boolean(spec && !broad);
-  const term=narrow ? trial[3]+' '+spec.replace('°','') : club.model;
+  const term=narrow ? (g440Seven ? 'G440 MAX フェアウェイウッド' : trial[3])+' '+spec.replace('°','') : club.model;
   return {term,spec,params:{
     club_spec:club.specLabel || 'unknown',
     club_loft:club.loft || 'unknown',
     destination_type:'shop_search',
     search_mode:narrow ? 'spec' : 'model',
-    search_trial:trial ? 'number_20261214' : 'none',
+    search_trial:g440Seven ? 'g440_7w_20261215' : trial ? 'number_20261214' : 'none',
   }};
 }
