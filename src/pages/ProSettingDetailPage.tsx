@@ -1,3 +1,4 @@
+import { EquipmentShops } from '../components/EquipmentShops';
 import { clubSearch, driverVariant } from '../lib/clubSearch.mjs';
 import { driverGuides, loftLabel, tournament, shaftGuides } from '../lib/driverGuides.mjs';
 import { useEffect, useRef, useState } from 'react';
@@ -557,7 +558,6 @@ export const ProSettingDetailPage = () => {
     { label: '生年月日', value: setting.birthDate || EMPTY_LABEL },
     { label: '出身地', value: formatBirthplace(setting.birthplace, setting.nationality) },
     { label: '契約', value: setting.contractDisplay },
-    { label: setting.seasonYear && observations.length ? setting.seasonYear+'年のボール' : 'ボール', value: setting.ball },
   ];
   const statCards = [
     { label: 'ヘッドスピード', value: formatStatLabel(setting.headSpeed) },
@@ -608,77 +608,25 @@ export const ProSettingDetailPage = () => {
         </div>
       </header>
       {!setting.clubs.length && <p className="my-4 text-sm leading-6">{setting.summary}</p>}
-      <details open={result?.ballMatch} key={setting.slug} className="my-2 border-b border-slate-200">
-        <summary className="cursor-pointer py-3 text-sm font-bold text-emerald-800">プロフィール・使用ボール・スコア</summary>
+      {setting.ball && setting.ball !== EMPTY_LABEL && (
+        <details key={'ball-'+setting.slug} open={result?.ballMatch} className="my-2 rounded-xl border border-emerald-200 bg-emerald-50/50 px-3 pb-0 open:pb-3"
+          onToggle={event=>{if(event.currentTarget.open && !result?.ballMatch) trackEvent('open_ball_details',{profile_slug:setting.slug,model_name:setting.ball});}}>
+          <summary className="min-h-12 cursor-pointer py-3 text-sm font-bold text-emerald-900">
+            {setting.seasonYear && observations.length ? setting.seasonYear+'年の使用ボール' : '使用ボール'}　{setting.ball}
+          </summary>
+          <EquipmentShops slug={setting.slug} name={setting.name} ball={setting.ball}/>
+        </details>
+      )}
+      <details key={setting.slug} className="my-2 border-b border-slate-200">
+        <summary className="cursor-pointer py-3 text-sm font-bold text-emerald-800">プロフィール・スコア</summary>
         <div className="mb-3 rounded-xl bg-white p-4">
           <p className="text-sm text-slate-600">{setting.kanaName}　{setting.type} {setting.age ? setting.age+'歳' : ''}</p>
           {!!setting.clubs.length && <p className="mt-2 text-sm leading-6">{setting.summary}</p>}
-          <dl className="mt-3 grid grid-cols-2 gap-2 md:mt-4 md:grid-cols-4">
+          <dl className="mt-3 grid grid-cols-2 gap-2 md:mt-4 md:grid-cols-3">
             {profileFacts.map((fact) => (
               <div key={fact.label} className="rounded-[1rem] border border-slate-100 bg-slate-50 px-3 py-2.5 md:rounded-2xl">
                 <dt className="text-[10px] font-black tracking-[0.14em] text-slate-600">{fact.label}</dt>
                 <dd className="mt-1 text-sm font-black leading-5 text-slate-900">{fact.value}</dd>
-                {fact.label.endsWith('ボール') && fact.value !== EMPTY_LABEL ? (
-                  <div className="mt-2 flex flex-wrap gap-2"><span className="w-full text-xs text-slate-600">広告・ボールを検索</span>
-                  <a
-                    href={getAffiliateUrl('', fact.value, 'RAKUTEN')}
-                    target="_blank"
-                    rel="sponsored noopener noreferrer"
-                    onClick={() => {
-                      trackEvent('click_affiliate_shop', {
-                        source_page: 'pro_setting_detail_ball_fact',
-                        profile_slug: setting.slug,
-                        profile_name: setting.name,
-                        shop_id: 'RAKUTEN',
-                        shop_name: '楽天市場',
-                        product_type: 'golf_ball',
-                        model_name: fact.value,
-                      });
-                    }}
-                    className="inline-flex rounded-full bg-[#bf0000] px-3 py-1.5 text-[11px] font-black text-white transition hover:bg-[#a60000]"
-                  >
-                    楽天で検索
-                  </a>
-                  <a
-                    href={getAffiliateUrl('', fact.value, 'AMAZON')}
-                    target="_blank"
-                    rel="sponsored noopener noreferrer"
-                    onClick={() => {
-                      trackEvent('click_affiliate_shop', {
-                        source_page: 'pro_setting_detail_ball_fact',
-                        profile_slug: setting.slug,
-                        profile_name: setting.name,
-                        shop_id: 'AMAZON',
-                        shop_name: 'Amazon',
-                        product_type: 'golf_ball',
-                        model_name: fact.value,
-                      });
-                    }}
-                    className="inline-flex rounded-full bg-slate-800 px-3 py-1.5 text-[11px] font-black text-white transition hover:bg-slate-700"
-                  >
-                    Amazonで検索
-                  </a>
-                  <a
-                    href={getAffiliateUrl('', fact.value, 'YAHOO')}
-                    target="_blank"
-                    rel="sponsored noopener noreferrer"
-                    onClick={() => {
-                      trackEvent('click_affiliate_shop', {
-                        source_page: 'pro_setting_detail_ball_fact',
-                        profile_slug: setting.slug,
-                        profile_name: setting.name,
-                        shop_id: 'YAHOO',
-                        shop_name: 'Yahoo!ショッピング',
-                        product_type: 'golf_ball',
-                        model_name: fact.value,
-                      });
-                    }}
-                    className="inline-flex rounded-full bg-orange-600 px-3 py-1.5 text-[11px] font-black text-white transition hover:bg-orange-700"
-                  >
-                    Yahoo!で検索
-                  </a>
-                  </div>
-                ) : null}
               </div>
             ))}
           </dl>
@@ -887,6 +835,9 @@ export const ProSettingDetailPage = () => {
                               </a>
                             </div>
                           )}
+                          {club.category === 'Wedge' ? (
+                            <EquipmentShops slug={setting.slug} name={setting.name} club={club}/>
+                          ) : <>
                           <p className="mt-3 text-sm font-bold text-slate-800">販売店で検索（広告）</p>
                           {variant && <p className="mt-1 text-sm">{shopBrand} {term}</p>}
                           <p className="mt-1 text-xs leading-5 text-slate-600">同じ仕様の在庫は未確認です。別の番手やヘッド単体も含まれるため、左右・ロフト・シャフト・硬さをご確認ください。</p>
@@ -974,6 +925,7 @@ export const ProSettingDetailPage = () => {
                               </button>
                             ) : null}
                           </div>
+                          </>}
                         </div>
                       ) : null}
 

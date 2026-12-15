@@ -21,10 +21,10 @@ for (const {profile,bagItems} of profiles) for (const c of bagItems) {
   assert.ok(!queries.has(search.term));
   queries.add(search.term);
 }
-assert.equal(queries.size,11);
+assert.equal(queries.size,9);
 assert.equal(seven.size,5);
 console.log('G440 MAX 7W searches:',seven.size);
-console.log('Checked 11 distinct club searches and model fallback');
+console.log('Checked 9 distinct club searches and model fallback');
 
 import {driverVariant} from '../src/lib/clubSearch.mjs';
 import {driverGuides} from '../src/lib/driverGuides.mjs';
@@ -71,3 +71,32 @@ for (const [hostname,tag,sid] of [
   } finally {delete globalThis.window}
 }
 console.log('PASS host-specific Amazon tags and Yahoo IDs');
+
+import {ballSearch,wedgeSearch} from '../src/lib/equipmentSearch.mjs';
+assert.equal(ballSearch('PRO(プロ)V1x ボール＜2025年＞').term,'Titleist Pro V1x 2025 ゴルフボール');
+assert.equal(ballSearch('SRIXON Z-STAR XV（2026年4月）').term,'SRIXON Z-STAR XV ゴルフボール');
+assert.match(ballSearch('Callaway Chrome Tour X+').term,/X\+/);
+for(const b of ['-', 'Prototype','TaylorMade Ball','キャロウェイ クロムツアープロトタイプ']) assert.ok(!ballSearch(b).term);
+for(const model of ['Wedge','P7MC Iron','Vokey WedgeWorks','RTX 4 Forged Prototype','ウェッジ（型番未公表）']) assert.ok(!wedgeSearch({model}).term);
+for(const [specLabel,loft,expected] of [['52°','52°','52°'],['GW','52 degrees','52°'],['SW','50.08F','50°'],['LW','60°→62°',''],['62°','59°',''],['AW','51.5°','51.5°'],['SW',null,'']]){
+  assert.equal(wedgeSearch({model:'MG4 Wedge',specLabel,loft}).option,expected);
+}
+let balls=0,wedges=0,selectable=0,total=0;
+for(const {profile,bagItems} of profiles){
+  const items=[ballSearch(profile.ball_name||'')];
+  if(items[0].term) balls++;
+  for(const c of bagItems.filter(c=>c.category==='Wedge')){
+    total++;
+    const w=wedgeSearch({brand:c.brand,model:c.model_name,specLabel:c.spec_label,loft:c.loft_label});
+    if(w.term) wedges++;
+    if(w.option) selectable++;
+    if(profile.slug==='momoka-miura') assert.equal(w.option,c.spec_label);
+    items.push(w);
+  }
+  for(const {term,option} of items.filter(x=>x.term)) for(const query of [term,...(option?[term+' '+option]:[])]){
+    assert.equal(new URL(getAffiliateUrl('',query,'AMAZON')).searchParams.get('k'),query);
+    assert.equal(new URL(new URL(getAffiliateUrl('',query,'YAHOO')).searchParams.get('vc_url')).searchParams.get('p'),query);
+    assert.equal(decodeURIComponent(new URL(getAffiliateUrl('',query,'RAKUTEN')).searchParams.get('pc')),'https://search.rakuten.co.jp/search/mall/'+query);
+  }
+}
+console.log({balls,wedges,selectable,total});

@@ -2,7 +2,6 @@
 const trials = [
   ['momoka-miura','Fairway Wood','QUANTUM MAX FAST Fairway Wood','QUANTUM MAX FAST フェアウェイウッド',['3W','5W']],
   ['momoka-miura','Utility','QUANTUM MAX FAST Hybrid','QUANTUM MAX FAST ユーティリティ',['4U','5U']],
-  ['momoka-miura','Wedge','X FORGED Wedge','X FORGED ウェッジ',['52°','58°']],
   ['erina-hara','Fairway Wood','G440 MAX Fairway Wood','G440 MAX フェアウェイウッド',['3W','5W']],
   ['erina-hara','Utility','STEALTH Rescue','ステルス レスキュー',['4U','5U','6U']],
 ];
