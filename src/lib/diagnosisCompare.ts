@@ -11,6 +11,7 @@ export interface CompareShortlistItem {
     shaft?: string;
     loft?: string;
     matchPercentage: number;
+    trialOnly?: boolean;
     rank: number;
 }
 
@@ -52,6 +53,7 @@ export const saveDiagnosisRankingsToCompare = (profile: UserProfile, rankings: a
         modelName: item.modelName || '',
         shaft: typeof item.shafts?.[0] === 'string' ? item.shafts[0] : item.shafts?.[0]?.modelName || '',
         loft: item.loft ? String(item.loft) : '',
+        trialOnly: Boolean(item.trialOnly),
         matchPercentage: Number(item.matchPercentage || 0),
         rank: index + 1,
     }));

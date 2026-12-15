@@ -1,3 +1,4 @@
+import { driverPlan } from './trialPlan';
 import { BALL_DB } from './ball_data';
 import { getAllBrands, getAllModels, getBrands, getModels, getShaftModels, mapCategoryToKey } from './data';
 import type { UserProfile } from '../types/golf';
@@ -333,6 +334,7 @@ const scoreModelForProfile = (profile: UserProfile, brand: string, modelName: st
 };
 
 export const buildFallbackClubDiagnosis = (profile: UserProfile) => {
+    if (profile.targetCategory === TargetCategory.DRIVER) return driverPlan(profile);
     const { modelsByBrand } = buildModelLookup(profile);
     const { shafts } = buildShaftLookup(profile);
     const swingDna = buildFallbackSwingType(profile);

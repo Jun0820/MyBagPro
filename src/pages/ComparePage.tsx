@@ -1,3 +1,4 @@
+import { TrialShops } from '../components/TrialShops';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, BarChart3, GitCompareArrows, Heart, ShoppingBag } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -233,12 +234,12 @@ export const ComparePage = () => {
                     <div key={item.id} className="rounded-[1.25rem] border border-slate-200 bg-slate-50 p-4 md:rounded-[1.5rem] md:p-5">
                       <div className="mb-3 grid gap-2 sm:grid-cols-3">
                         <div className="rounded-2xl bg-white px-3.5 py-3">
-                          <div className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-400">BEST MATCH</div>
+                          <div className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-400">{item.trialOnly?'メーカー':'BEST MATCH'}</div>
                           <div className="mt-1 text-sm font-black text-trust-navy">{item.brand}</div>
                         </div>
                         <div className="rounded-2xl bg-white px-3.5 py-3">
-                          <div className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-400">MATCH SCORE</div>
-                          <div className="mt-1 text-sm font-black text-trust-navy">{item.matchPercentage.toFixed(1)}%</div>
+                          <div className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-400">{item.trialOnly?'比較方法':'MATCH SCORE'}</div>
+                          <div className="mt-1 text-sm font-black text-trust-navy">{item.trialOnly?'同じ条件で試打':item.matchPercentage.toFixed(1)+'%'}</div>
                         </div>
                         <div className="rounded-2xl bg-white px-3.5 py-3">
                           <div className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-400">NEXT STEP</div>
@@ -255,7 +256,7 @@ export const ComparePage = () => {
                           </h2>
                           <div className="mt-3 flex flex-wrap gap-2">
                             <span className="rounded-full bg-white px-3 py-1.5 text-[11px] font-black text-slate-500">
-                              適合率 {item.matchPercentage.toFixed(1)}%
+                              {item.trialOnly?'試打候補':'適合率 '+item.matchPercentage.toFixed(1)+'%'}
                             </span>
                             {item.shaft && (
                               <span className="rounded-full bg-white px-3 py-1.5 text-[11px] font-black text-slate-500">
@@ -305,7 +306,7 @@ export const ComparePage = () => {
                             <Heart size={16} />
                             お気に入りに保存
                           </button>
-                          <button
+                          {item.trialOnly ? <TrialShops brand={item.brand} model={item.modelName} rank={item.rank}/> : <button
                             onClick={() => {
                               trackEvent('click_affiliate_shop', {
                                 source_page: 'compare_shortlist',
@@ -320,7 +321,7 @@ export const ComparePage = () => {
                           >
                             <ShoppingBag size={16} />
                             価格を見る
-                          </button>
+                          </button>}
                         </div>
                       </div>
                     </div>

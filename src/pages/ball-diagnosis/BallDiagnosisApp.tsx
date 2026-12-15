@@ -1,3 +1,4 @@
+import { calculateDiagnosis } from '../../data/golfBalls';
 import React, { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useDiagnosis } from '../../context/DiagnosisContext';
@@ -10,6 +11,7 @@ export type ScreenState = 'landing' | 'modeSelect' | 'chat' | 'loading' | 'resul
 export type DiagnosisMode = 'lite' | 'pro';
 
 export interface DiagnosisAnswers {
+  mode?: DiagnosisMode;
   // Lite & Common
   score: number | null; // Changed to number for slider support
   headSpeed: number;
@@ -97,11 +99,12 @@ export const BallDiagnosisApp: React.FC = () => {
   };
 
   const handleDiagnose = async (finalAnswers: any) => {
-    setAnswers(finalAnswers);
+    const completed = {...finalAnswers,mode};
+    setAnswers(completed);
     
     // 1. Map all ball-specific answers to the global profile
-    setProfile(prev => ({
-      ...prev,
+    const completedProfile = {
+      ...profile,
       targetCategory: TargetCategory.BALL,
       headSpeed: finalAnswers.headSpeed,
       averageScore: finalAnswers.score,
@@ -124,12 +127,13 @@ export const BallDiagnosisApp: React.FC = () => {
         preferredFeel: finalAnswers.ballHardness < 65 ? 'VERY_SOFT' : finalAnswers.ballHardness < 80 ? 'SOFT' : finalAnswers.ballHardness < 90 ? 'FIRM' : 'VERY_FIRM',
         priority: finalAnswers.priority?.includes('distance') ? 'DISTANCE' : finalAnswers.priority?.includes('spin') ? 'SPIN' : 'BALANCE'
       }
-    }));
+    } as typeof profile;
+    setProfile(completedProfile);
+    const {ball,reasons}=calculateDiagnosis(completed);
 
-    // 2. Trigger AI diagnosis
     setCurrentScreen('loading');
     try {
-      await runDiagnosis();
+      await runDiagnosis({profile:completedProfile, ball:{name:ball.name,brand:ball.brand,description:reasons.join('・')}});
       setCurrentScreen('result');
     } catch (error) {
       console.error("Ball diagnosis failed:", error);
@@ -192,7 +196,7 @@ export const BallDiagnosisApp: React.FC = () => {
                 <div className="relative z-10">
                   <span className="block text-cyan-400 text-xs font-bold tracking-widest uppercase mb-1">Lite Mode</span>
                   <h3 className="text-lg font-bold mb-2">簡易診断</h3>
-                  <p className="text-slate-400 text-sm leading-relaxed">4つの質問に答えるだけで、あなたに最適なボールを素早く提案します。</p>
+                  <p className="text-slate-400 text-sm leading-relaxed">ヘッドスピードや重視する性能から、試したいボールを絞ります。</p>
                 </div>
               </button>
 
@@ -204,7 +208,7 @@ export const BallDiagnosisApp: React.FC = () => {
                 <div className="relative z-10">
                   <span className="block text-emerald-400 text-xs font-bold tracking-widest uppercase mb-1">Pro Mode</span>
                   <h3 className="text-lg font-bold mb-2">プロ診断</h3>
-                  <p className="text-slate-400 text-sm leading-relaxed">Golf IDのデータや詳細なプレースタイルを考慮し、精度の高い分析を行います。</p>
+                  <p className="text-slate-400 text-sm leading-relaxed">打感の好みやミスの傾向、希望メーカーも加えて候補を探します。</p>
                 </div>
               </button>
             </div>
@@ -237,9 +241,9 @@ export const BallDiagnosisApp: React.FC = () => {
               </div>
             </div>
             <h2 className="text-xl font-bold bg-gradient-to-r from-cyan-400 to-emerald-400 bg-clip-text text-transparent mb-2">
-              AIがあなたのデータを解析中...
+              入力条件を確認中…
             </h2>
-            <p className="text-slate-400 text-sm">最適なボールをマッチングしています</p>
+            <p className="text-slate-400 text-sm">ボールの候補を比較しています</p>
           </div>
         )}
         

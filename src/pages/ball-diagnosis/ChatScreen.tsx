@@ -47,7 +47,7 @@ const LITE_QUESTIONS: Question[] = [
   {
     id: 'score',
     title: '平均スコア',
-    subtitle: 'レベルに合わせた最適なスピン性能を選定します',
+    subtitle: '普段のプレーの目安として入力してください',
     type: 'slider',
     min: 70,
     max: 130,
@@ -87,7 +87,7 @@ const PRO_QUESTIONS: Question[] = [
   {
     id: 'score',
     title: '平均スコア',
-    subtitle: 'コースマネジメントと要求されるスピン性能を分析します',
+    subtitle: '普段のプレーの目安として入力してください',
     type: 'slider',
     min: 70,
     max: 130,
@@ -96,7 +96,7 @@ const PRO_QUESTIONS: Question[] = [
   {
     id: 'headSpeed',
     title: 'ドライバーヘッドスピード',
-    subtitle: 'インパクトの強さとコアの潰れ具合を算出します',
+    subtitle: 'ボールの対象速度帯と照合します',
     type: 'slider',
     min: 30,
     max: 60,
@@ -105,7 +105,7 @@ const PRO_QUESTIONS: Question[] = [
   {
     id: 'swingTempo',
     title: 'スイングテンポ',
-    subtitle: '切り返しの強さに合わせたカバーの食いつきを評価します',
+    subtitle: '普段の振り方を振り返りましょう',
     options: [
       { value: 'fast', label: '速い' },
       { value: 'normal', label: '普通' },
@@ -128,7 +128,7 @@ const PRO_QUESTIONS: Question[] = [
   {
     id: 'shotData_carry',
     title: 'ドライバーの平均キャリー',
-    subtitle: '実質的な飛距離フローと最適な弾道を決定します',
+    subtitle: '試打のときに比較する目安です',
     type: 'slider',
     min: 100,
     max: 350,
@@ -191,8 +191,8 @@ const PRO_QUESTIONS: Question[] = [
   },
   {
     id: 'useMyBag',
-    title: '登録済みのクラブ情報を考慮しますか？',
-    subtitle: 'MyBagのセッティング（ウッド・アイアンの硬さ等）との親和性を分析します',
+    title: '結果に登録クラブの本数を表示しますか？',
+    subtitle: '本数は試打の参考として表示します。候補の順位には影響しません。',
     options: [
       { value: 'true', label: 'はい' },
       { value: 'false', label: 'いいえ' }
@@ -496,7 +496,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({
                         const next = cur.includes(opt.value) ? cur.filter(v => v !== opt.value) : [...cur, opt.value];
                         setAnswers(prev => ({ ...prev, [currentQuestion.id]: next }));
                       } else {
-                        handleSelect(opt.value);
+                        handleSelect(currentQuestion.id==='useMyBag' ? opt.value==='true' : opt.value);
                       }
                     }}
                     className={`w-full group relative flex items-center justify-between rounded-[1.35rem] px-5 py-5 text-left transition-all duration-300 active:scale-[0.98] animate-fadeIn ring-1

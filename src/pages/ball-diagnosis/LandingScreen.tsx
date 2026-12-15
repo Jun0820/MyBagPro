@@ -21,7 +21,7 @@ const LandingScreen: React.FC<LandingScreenProps> = ({ onStart }) => {
           <div className="h-px w-16 bg-gradient-to-r from-transparent via-slate-500 to-transparent mx-auto mt-4 mb-2"></div>
           <p className="text-slate-300 font-medium tracking-widest text-xs uppercase flex items-center justify-center gap-1.5">
             <Sparkles className="w-3 h-3 text-cyan-400" />
-            AIゴルフボール診断
+            ゴルフボール診断
             <Sparkles className="w-3 h-3 text-emerald-400" />
           </p>
         </div>
@@ -29,12 +29,12 @@ const LandingScreen: React.FC<LandingScreenProps> = ({ onStart }) => {
         {/* Hero Copy */}
         <div className="space-y-6 pt-4">
           <h2 className="text-3xl md:text-5xl font-black leading-tight text-white">
-            あなたのスイングに、<br className="hidden md:block" />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400">プロの選択を。</span>
+            いつものボールと、<br className="hidden md:block" />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400">どう違う？</span>
           </h2>
           <p className="text-slate-400 text-base md:text-lg leading-relaxed max-w-2xl mx-auto">
-            たった数問の質問に答えるだけで、<br className="hidden md:block" />
-            AIがあなたに最適な最新ツアーボールを導き出します。
+            ヘッドスピードや求める性能から、<br className="hidden md:block" />
+            試打の候補と比べ方を提案します。
           </p>
         </div>
 

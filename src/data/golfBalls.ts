@@ -226,124 +226,49 @@ export const BALL_DATABASE: GolfBall[] = [
  * 簡易的なマッチングアルゴリズム
  * 各質問の回答とボールのプロファイルを照らし合わせ、スコアを算出する。
  */
-export const calculateDiagnosis = (answers: DiagnosisAnswers): { 
-  ball: GolfBall; 
-  matchScore: number;
-  softAlternative?: GolfBall;
-  hardAlternative?: GolfBall;
-} => {
-  // すべてのボールのスコアを計算
-  const scoredBalls = BALL_DATABASE.map(ball => {
+// Rank catalog entries by matching conditions. The points are only for sorting.
+export function calculateDiagnosis(answers: DiagnosisAnswers) {
+  const hs = answers.headSpeed;
+  const range = hs < 40 ? 'under40' : hs < 44 ? '40-43' : hs < 48 ? '44-47' : hs < 50 ? '48-49' : 'over50';
+  const goals:Record<string,string> = {distance:'飛距離',spin:'スピン',stability:'直進性'};
+  const priorities = [...new Set(answers.priority || [])].filter(key=>goals[key]);
+  const candidates = BALL_DATABASE.map(ball=>{
     let score = 0;
-
-    // 1. ヘッドスピード (ウェイト: 30)
-    const hs = answers.headSpeed;
-    const isTargetHS = ball.profiles.targetSpeed.some(range => {
-      if (range === 'under40' && hs < 40) return true;
-      if (range === '40-43' && hs >= 40 && hs <= 43) return true;
-      if (range === '44-47' && hs >= 44 && hs <= 47) return true;
-      if (range === '48-49' && hs >= 48 && hs <= 49) return true;
-      if (range === 'over50' && hs >= 50) return true;
-      return false;
-    });
-
-    if (isTargetHS) {
-      score += 30;
-    } else {
-      score += 10;
+    const reasons:string[] = [];
+    if(hs>0 && ball.profiles.targetSpeed.includes(range)){
+      score+=30;
+      reasons.push('設定したヘッドスピードが対象範囲内');
     }
-
-    // 2. 年齢による調整 (ウェイト: 5)
-    if (answers.age && (answers.age.includes('60代') || answers.age.includes('70代'))) {
-      if (ball.radar.feel >= 4) score += 5;
+    const matches = priorities.filter(key=>ball.profiles.targetConcern.includes(key));
+    if(matches.length){
+      score+=25*matches.length/priorities.length;
+      reasons.push(matches.map(key=>goals[key]).join('・')+'を重視');
     }
-
-    // 3. 優先事項 (ウェイト: 25)
-    if (answers.priority && answers.priority.length > 0) {
-      const priorityMap: Record<string, string> = {
-        'distance': 'distance',
-        'stability': 'stability',
-        'spin': 'spin',
-        'high': 'distance'
-      };
-      
-      let matchCount = 0;
-      answers.priority.forEach(p => {
-        const mapped = priorityMap[p];
-        if (mapped && ball.profiles.targetConcern.includes(mapped)) {
-          matchCount++;
-        }
-      });
-      
-      score += Math.min(25, (matchCount / answers.priority.length) * 25);
+    if(answers.approachStyle==='spin' && ball.radar.spin>=4.5){
+      score+=10; reasons.push('アプローチのスピンを重視');
     }
-
-    // 4. アプローチスタイル (ウェイト: 10)
-    if (answers.approachStyle) {
-      if (answers.approachStyle === 'spin' && ball.radar.spin >= 4.5) score += 10;
-      if (answers.approachStyle === 'running' && ball.radar.feel >= 4) score += 10;
+    if(answers.approachStyle==='running' && ball.radar.feel>=4){
+      score+=10; reasons.push('転がすアプローチで柔らかめの打感を比較');
     }
-
-    // 5. ボールの硬さ (ウェイト: 10)
-    if (answers.ballHardness) {
-      const preferredFeel = 5 - (answers.ballHardness - 50) / 12.5;
-      const diff = Math.abs(ball.radar.feel - preferredFeel);
-      score += Math.max(0, 10 - diff * 5);
-    }
-
-    // 6. Proモード: ミス傾向 (ウェイト: 10)
-    if (answers.missTendencies && answers.missTendencies.length > 0) {
-      if (answers.missTendencies.includes('slice') && ball.profiles.targetConcern.includes('stability')) {
-        score += 10;
+    if(answers.mode==='pro') {
+      const diff=Math.abs(ball.radar.feel-(5-(answers.ballHardness-50)/12.5));
+      score+=Math.max(0,10-diff*5);
+      if(diff<=0.5) reasons.push('希望する打感に近い');
+      if(answers.missTendencies?.some(m=>m==='slice'||m==='hook') && ball.profiles.targetConcern.includes('stability')){
+        score+=10; reasons.push('左右のミスに対して直進性を比較');
       }
-      if (answers.missTendencies.includes('distance_loss') && ball.profiles.targetConcern.includes('distance')) {
-        score += 10;
+      if(answers.missTendencies?.includes('distance_loss') && ball.profiles.targetConcern.includes('distance')){
+        score+=10; reasons.push('飛距離不足に対して飛びを比較');
+      }
+      if(answers.favoriteBrands?.some(id=>id.toLowerCase()===ball.brand.toLowerCase())){
+        score+=20; reasons.push('希望メーカーに一致');
       }
     }
-
-    // 7. MyBag連携 (ボーナス: 10)
-    if (answers.useMyBag) {
-      if (ball.brand === 'Titleist' || ball.brand === 'TaylorMade' || ball.brand === 'Srixon') {
-        score += 10;
-      }
-    }
-
-    // 8. 好きなメーカー優先 (ボーナス: 20)
-    if (answers.favoriteBrands && answers.favoriteBrands.length > 0) {
-      const isFavorite = answers.favoriteBrands.some(favId => 
-        ball.brand.toLowerCase() === favId.toLowerCase()
-      );
-      if (isFavorite) {
-        score += 20;
-      }
-    }
-
-    const finalMatchScore = Math.min(65 + (score / 100) * 30 + Math.floor(Math.random() * 5), 99);
-    return { ball, finalMatchScore };
-  });
-
-  // スコア順にソート
-  scoredBalls.sort((a, b) => b.finalMatchScore - a.finalMatchScore);
-  
-  const bestResult = scoredBalls[0];
-  const bestBall = bestResult.ball;
-
-  // 代替案の選定 (Soft/Hard)
-  // メインのボールと性能(タイプ)が近く、打感が異なるもの
-  const others = scoredBalls.slice(1).map(b => b.ball);
-  
-  // 柔らかめ: メインよりfeelが高い(数値が大きい)
-  const softAlt = others.find(b => b.radar.feel > bestBall.radar.feel) || 
-                  others.find(b => b.radar.feel >= bestBall.radar.feel - 0.5);
-                  
-  // 硬め: メインよりfeelが低い(数値が小さい)
-  const hardAlt = others.find(b => b.radar.feel < bestBall.radar.feel) ||
-                  others.find(b => b.radar.feel <= bestBall.radar.feel + 0.5);
-
-  return { 
-    ball: bestBall, 
-    matchScore: Math.round(bestResult.finalMatchScore),
-    softAlternative: softAlt,
-    hardAlternative: hardAlt
+    return {ball,score,reasons};
+  }).sort((a,b)=>b.score-a.score);
+  const {ball,reasons}=candidates[0];
+  return {ball,reasons,
+    softAlternative:candidates.find(c=>c.ball.radar.feel>ball.radar.feel)?.ball,
+    hardAlternative:candidates.find(c=>c.ball.radar.feel<ball.radar.feel)?.ball,
   };
-};
+}

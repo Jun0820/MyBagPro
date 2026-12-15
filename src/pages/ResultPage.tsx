@@ -1,3 +1,5 @@
+import { TrialShops } from '../components/TrialShops';
+import { DriverTrial } from '../components/DriverTrial';
 import { Activity, Dumbbell, Zap, Stethoscope, Wrench, AlertTriangle, ChevronDown, Share2, X, Download } from 'lucide-react';
 import { useDiagnosis } from '../context/DiagnosisContext';
 import { useEffect, useState } from 'react';
@@ -91,6 +93,27 @@ export const ResultPage = () => {
     })() : null;
     const activeResultData = resultData || fallbackResultData;
 
+    const result = activeResultData?.result;
+
+    // URLカテゴリとの整合性チェック（新形式: /result/:club/:mode）
+    const expectedTypeFromUrl = getExpectedTypeFromUrl(club, mode);
+    const resultType = result?.type || (profile.targetCategory === TargetCategory.BALL ? 'BALL' : 'CLUB');
+    const isBallResult = resultType === 'BALL';
+
+    // カテゴリ整合性チェック（警告用）
+    const isMismatch = expectedTypeFromUrl && resultType !== expectedTypeFromUrl &&
+        !(expectedTypeFromUrl === 'CLUB' && (resultType === 'DRIVER' || resultType === 'IRON')); // CLUBはDRIVER/IRONも許容
+
+    useEffect(() => {
+        if (!activeResultData?.result) return;
+        trackEvent('diagnosis_result_view', {
+            diagnosis_category: profile.targetCategory || club || 'unknown',
+            result_type: resultType,
+            expected_type: expectedTypeFromUrl || 'none',
+            has_ai_response: Boolean(result.aiResponseText && !result.usedFallback),
+        });
+    }, [resultData, profile.targetCategory, club, resultType, expectedTypeFromUrl, result?.aiResponseText]);
+
     if (diagnosisError) {
         return (
             <div className="text-center py-20 bg-slate-50 min-h-screen px-4">
@@ -119,35 +142,34 @@ export const ResultPage = () => {
         );
     }
 
-    if (!activeResultData) {
+    if (result?.type==='BALL' && result.recommendedBall && club==='ball') {
+        const ball=result.recommendedBall;
+        return <div className="mx-auto max-w-xl space-y-4 rounded-xl bg-white p-5">
+            <h1 className="text-xl font-black">ボールの試打候補</h1>
+            <h2 className="text-lg font-bold">{ball.brand} {ball.name}</h2>
+            {result.ballTrial && <p className="text-sm">{ball.description}</p>}
+            <p>いつものボールと交互に打って、キャリーとグリーン上の転がりを比べましょう。</p>
+            {result.ballTrial && <TrialShops brand={ball.brand} model={ball.name} ball/>}
+            <button className="min-h-11 font-bold text-emerald-800" onClick={()=>navigate('/ball-diagnosis')}>ボールを再診断</button>
+        </div>;
+    }
+    if (result?.usedFallback && !result.trial && result.category===TargetCategory.DRIVER) {
+        return <section className="mx-auto max-w-xl space-y-4 rounded-xl bg-white p-5">
+          <h1 className="text-xl font-bold">以前のドライバー診断</h1>
+          <p>旧版ではロフトとシャフトに共通の初期値が使われていました。仕様は試打でご確認ください。</p>
+          {result.rankings?.map((r:{brand:string;modelName:string})=><p key={r.brand+r.modelName}>{r.brand} {r.modelName}</p>)}
+          <button className="min-h-12 rounded-xl bg-emerald-800 px-4 font-bold text-white"
+            onClick={()=>{resetDiagnosis();navigate('/diagnosis');}}>試打の条件を見直す</button>
+        </section>;
+    }
+    if (!Array.isArray(result?.rankings)) {
         return (
             <div className="text-center py-20 bg-slate-50 min-h-screen">
-                <p className="text-slate-600 mb-4">保存された診断結果がありません。</p>
-                <button onClick={() => navigate('/')} className="text-trust-navy underline font-bold">ホームに戻る</button>
+                <p className="text-slate-600 mb-4">この画面で表示できる診断結果がありません。</p>
+                <button onClick={() => navigate('/diagnosis')} className="text-trust-navy underline font-bold">診断の入口へ</button>
             </div>
         );
     }
-
-    const { result } = activeResultData;
-
-    // URLカテゴリとの整合性チェック（新形式: /result/:club/:mode）
-    const expectedTypeFromUrl = getExpectedTypeFromUrl(club, mode);
-    const resultType = result?.type || (profile.targetCategory === TargetCategory.BALL ? 'BALL' : 'CLUB');
-    const isBallResult = resultType === 'BALL';
-
-    // カテゴリ整合性チェック（警告用）
-    const isMismatch = expectedTypeFromUrl && resultType !== expectedTypeFromUrl &&
-        !(expectedTypeFromUrl === 'CLUB' && (resultType === 'DRIVER' || resultType === 'IRON')); // CLUBはDRIVER/IRONも許容
-
-    useEffect(() => {
-        if (!activeResultData?.result) return;
-        trackEvent('diagnosis_result_view', {
-            diagnosis_category: profile.targetCategory || club || 'unknown',
-            result_type: resultType,
-            expected_type: expectedTypeFromUrl || 'none',
-            has_ai_response: Boolean(result.aiResponseText),
-        });
-    }, [activeResultData, profile.targetCategory, club, resultType, expectedTypeFromUrl, result.aiResponseText]);
 
     const handleRestart = () => {
         resetDiagnosis();
@@ -160,13 +182,13 @@ export const ResultPage = () => {
 
     const handleSaveTopModel = () => {
         if (!topModel) return;
-        const category = profile.targetCategory || TargetCategory.DRIVER;
+        const category = result.category || profile.targetCategory || TargetCategory.DRIVER;
         const newClub = {
             id: generateClubId(),
             category: category as string,
             brand: topModel.brand || '',
             model: topModel.modelName || '',
-            number: topModel.modelName || '',
+            number: result.trial ? '1W' : topModel.modelName || '',
             flex: '',
             shaft: typeof topModel.shafts?.[0] === 'string' ? topModel.shafts[0] : topModel.shafts?.[0]?.modelName || '',
             loft: topModel.loft ? `${topModel.loft}°` : '',
@@ -206,7 +228,7 @@ export const ResultPage = () => {
 
     const handleSaveCompareShortlist = () => {
         if (!Array.isArray(result.rankings) || result.rankings.length === 0) return;
-        saveDiagnosisRankingsToCompare(profile, result.rankings);
+        saveDiagnosisRankingsToCompare(result.trial ? {...profile,targetCategory:TargetCategory.DRIVER} : profile, result.rankings);
         trackEvent('save_compare_shortlist', {
             diagnosis_category: profile.targetCategory || 'unknown',
             shortlist_count: Math.min(result.rankings.length, 3),
@@ -218,7 +240,7 @@ export const ResultPage = () => {
 
     const handleSaveAndReturnToCompare = () => {
         if (!Array.isArray(result.rankings) || result.rankings.length === 0) return;
-        saveDiagnosisRankingsToCompare(profile, result.rankings);
+        saveDiagnosisRankingsToCompare(result.trial ? {...profile,targetCategory:TargetCategory.DRIVER} : profile, result.rankings);
         trackEvent('save_compare_shortlist', {
             diagnosis_category: profile.targetCategory || 'unknown',
             shortlist_count: Math.min(result.rankings.length, 3),
@@ -240,6 +262,14 @@ export const ResultPage = () => {
         reviewedParams.set('mode', 'shortlist');
         navigate(`/compare?${reviewedParams.toString()}`);
     };
+
+    if (result.trial) {
+        if (club !== 'driver' || result.category !== TargetCategory.DRIVER) {
+            return <button className="min-h-12 font-bold" onClick={()=>navigate('/diagnosis')}>保存された結果は別の診断です。診断に戻る</button>;
+        }
+        return <DriverTrial plan={result} compare={handleSaveAndReturnToCompare}
+            save={user.isLoggedIn ? handleSaveTopModel : undefined} restart={()=>{resetDiagnosis();navigate('/diagnosis');}}/>;
+    }
 
     const registeredCategories = new Set(profile.myBag.clubs.map((club) => club.category));
     const resultPrimaryMove = !registeredCategories.has(TargetCategory.DRIVER)

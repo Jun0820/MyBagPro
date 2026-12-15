@@ -66,7 +66,7 @@ export function DiagnosisEntry({signedIn=false}:{signedIn?:boolean}) {
       </section>
       <section className="rounded-2xl border bg-white p-4 md:p-6">
         <h2 className="font-black">{title}の候補を絞る</h2>
-        <p className="my-2 text-sm leading-6 text-slate-700">{driver?'今のクラブとミスの傾向から、ヘッドやシャフトの候補を提案します。':'簡易診断では4つの質問に答えて候補を探します。詳しく比べたい場合は、プレースタイルを考慮するプロ診断も選べます。'}</p>
+        <p className="my-2 text-sm leading-6 text-slate-700">{driver?'今のクラブとミスの傾向から、ヘッドやシャフトの候補を提案します。':'簡易診断ではヘッドスピードや重視する性能から候補を探します。詳しく比べたい場合は、プレースタイルを考慮するプロ診断も選べます。'}</p>
         {!signedIn && <p className="mb-3 flex gap-2 text-sm leading-6 text-slate-600"><CheckCircle2 size={17} className="mt-1 shrink-0 text-emerald-800"/>個別診断はログイン後に利用できます。</p>}
         <button onClick={()=>begin('register')} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#166342] text-sm font-bold text-white">
           {signedIn?title+'診断を始める':'無料登録して診断へ'}<ArrowRight size={17}/>

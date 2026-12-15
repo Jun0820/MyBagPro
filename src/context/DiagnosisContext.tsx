@@ -11,6 +11,7 @@ import { buildStoredSocialLinks, normalizeUserSocialLinks } from '../lib/userSoc
 import { trackEvent } from '../lib/analytics';
 import { loadOwnProfileDisplaySnapshot } from '../lib/golfIdProfileSource';
 
+type BallSubmission = {profile:UserProfile;ball:{name:string;brand:string;description:string}};
 interface DiagnosisContextType {
     user: UserAccount;
     setUser: (user: UserAccount) => void;
@@ -24,7 +25,7 @@ interface DiagnosisContextType {
     isAnalyzing: boolean;
     diagnosisError: string | null;
     resultData: DiagnosisResult | null;
-    runDiagnosis: () => Promise<boolean>;
+    runDiagnosis: (submission?:BallSubmission) => Promise<boolean>;
     resetDiagnosis: () => void;
     restoreDiagnosisResult: (historyItem: DiagnosisHistoryItem) => void;
 
@@ -1553,25 +1554,29 @@ export const DiagnosisProvider = ({ children }: { children: ReactNode }) => {
         return '診断中にエラーが発生しました。時間をおいて再度お試しください。';
     };
 
-    const runDiagnosis = async () => {
+    const runDiagnosis = async (submission?:BallSubmission) => {
+        const submitted = submission?.profile ?? profile;
         setIsAnalyzing(true);
         setDiagnosisError(null);
         // API Key logic matched from App.tsx
         // Temporary containment: do not embed a provider credential in browser assets.
         const apiKey = '';
-        const diagnosisCategory = profile.targetCategory || 'unknown';
-        const diagnosisMode = profile.diagnosisMode || 'unknown';
+        const diagnosisCategory = submitted.targetCategory || 'unknown';
+        const diagnosisMode = submission ? 'ball' : submitted.diagnosisMode || 'unknown';
 
         trackEvent('diagnosis_submit', {
             diagnosis_category: diagnosisCategory,
             diagnosis_mode: diagnosisMode,
-            head_speed: profile.headSpeed || 0,
+            head_speed: submitted.headSpeed || 0,
             is_logged_in: user.isLoggedIn,
-            has_measurement_data: profile.hasMeasurementData,
+            has_measurement_data: submitted.hasMeasurementData,
         });
 
         try {
-            const response = await generateFittingDiagnosis(profile, apiKey);
+            const response = submission ? {
+                result:{category:TargetCategory.BALL,type:'BALL',ballTrial:true,recommendedBall:submission.ball,usedFallback:true},
+                groundingMetadata:null,
+            } : await generateFittingDiagnosis(submitted, apiKey);
             setResultData(response);
             localStorage.setItem('mybagpro_result_data', JSON.stringify(response));
             trackEvent('diagnosis_success', {
@@ -1594,8 +1599,8 @@ export const DiagnosisProvider = ({ children }: { children: ReactNode }) => {
                 const newHistoryItem = {
                     id: Date.now().toString(),
                     date: new Date().toISOString(),
-                    category: profile.targetCategory || 'UNKNOWN',
-                    profile: { ...profile },
+                    category: submitted.targetCategory || 'UNKNOWN',
+                    profile: { ...submitted },
                     result: response.result
                 };
 
