@@ -25,3 +25,29 @@ assert.equal(queries.size,11);
 assert.equal(seven.size,5);
 console.log('G440 MAX 7W searches:',seven.size);
 console.log('Checked 11 distinct club searches and model fallback');
+
+import {driverVariant} from '../src/lib/clubSearch.mjs';
+import {driverGuides} from '../src/lib/driverGuides.mjs';
+import {build} from 'esbuild';
+const bundle=await build({entryPoints:['src/utils/affiliate.ts'],bundle:true,format:'esm',write:false,define:{'import.meta.env':'{}'}});
+const {getAffiliateUrl}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'));
+const matches=new Set();
+for (const {profile,bagItems} of profiles) for (const c of bagItems) {
+  const v=driverVariant({...c,model:c.model_name,specLabel:c.spec_label});
+  if(!v) continue;
+  matches.add(profile.slug+' '+v.model);
+  assert.equal(c.category,'Driver');
+  assert.ok(driverGuides.some(g=>g.model===v.model));
+  const amazon=new URL(getAffiliateUrl(v.brand,v.term,'AMAZON'));
+  assert.equal(amazon.hostname,'www.amazon.co.jp');
+  assert.equal(amazon.searchParams.get('tag'),'funrecipe02-22');
+  assert.equal(amazon.searchParams.get('k'),v.brand+' '+v.term);
+  assert.ok(v.term.endsWith(' ドライバー'));
+  assert.ok(decodeURIComponent(new URL(getAffiliateUrl(v.brand,v.term,'YAHOO')).searchParams.get('vc_url')).endsWith(v.brand+' '+v.term));
+  assert.ok(decodeURIComponent(new URL(getAffiliateUrl(v.brand,v.term,'RAKUTEN')).searchParams.get('pc')).endsWith(v.brand+' '+v.term));
+}
+for(const g of driverGuides.filter(g=>g.model)) for(const row of g.rows) assert.ok(matches.has(row.slug+' '+g.model),row.slug);
+for(const model of ['Qi4D MAX','G440 SFT','QUANTUM Triple Diamond S','QUANTUM MAX FAST','G440 MAX 7W']) assert.equal(driverVariant({model,category:'Driver'}),undefined);
+assert.equal(driverVariant({model:'G440 MAX',category:'Fairway Wood'}),undefined);
+assert.equal(driverVariant({model:'Qi4D',category:'Driver',brand:'PING'}),undefined);
+console.log('Driver matches and three shop URLs:', matches.size);

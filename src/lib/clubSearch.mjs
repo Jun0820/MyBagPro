@@ -23,3 +23,22 @@ export function clubSearch(slug,club,broad=false) {
     search_trial:g440Seven ? 'g440_7w_20261215' : trial ? 'number_20261214' : 'none',
   }};
 }
+
+// Only exact 1W variants with a dedicated comparison. Keep other branches separate.
+export function driverVariant(club) {
+  if (club?.category !== 'Driver' || (club.specLabel && club.specLabel !== '1W')) return;
+  const key=(club.model || '').normalize('NFKC').toUpperCase()
+    .replace(/\s+/g,'').replace(/\(\d+(?:\.\d+)?度\)$/,'').replace(/(DRIVER|ドライバー)$/,'')
+    .replace(/^テーラーメイド/,'').replace(/^QI4D(CORE|コア)$/,'QI4D')
+    .replace(/◆◆◆\(トリプルダイヤ(?:モンド)?\)|TRIPLEDIAMOND|トリプルダイヤモンド/,'◆◆◆');
+  const variants=[
+    ['PING','G440 MAX'],['PING','G440 LST'],['PING','G440 K'],
+    ['TaylorMade','Qi4D'],['TaylorMade','Qi4D LS'],
+    ['Callaway','QUANTUM ◆◆◆'],['Callaway','QUANTUM ◆◆◆ MAX']
+  ];
+  const match=variants.find(([brand,model])=>model.toUpperCase().replaceAll(' ','')===key &&
+    (!club.brand || brand.toUpperCase()===club.brand.toUpperCase()));
+  if (!match) return;
+  const [brand,model]=match;
+  return {brand,model,term:model.replace('◆◆◆','トリプルダイヤモンド')+' ドライバー'};
+}

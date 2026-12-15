@@ -441,7 +441,10 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
           </div>
         </div>
 
-        <div className="mx-auto mt-10 flex max-w-[1400px] flex-col gap-3 border-t border-white/10 pt-6 text-xs text-white/50 md:flex-row md:items-center md:justify-between">
+        <p className="mx-auto mt-8 max-w-[1400px] text-sm leading-6 text-white/90">
+          Amazonのアソシエイトとして、{brand.name}は適格販売により収入を得ています。
+        </p>
+        <div className="mx-auto mt-4 flex max-w-[1400px] flex-col gap-3 border-t border-white/10 pt-6 text-xs text-white/50 md:flex-row md:items-center md:justify-between">
           <a href="/terms#data-use" className="py-2 text-white/80 underline underline-offset-4">掲載データの利用条件（無断の大量取得・一括転載の禁止）</a>
           <div>© {brand.name} All Rights Reserved.</div>
           <div>Instagramプロフィール画像は選手本人公開アカウントを参照しています。</div>

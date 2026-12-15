@@ -1,5 +1,5 @@
-import { clubSearch } from '../lib/clubSearch.mjs';
-import { driverGuides, tournament, shaftGuides } from '../lib/driverGuides.mjs';
+import { clubSearch, driverVariant } from '../lib/clubSearch.mjs';
+import { driverGuides, loftLabel, tournament, shaftGuides } from '../lib/driverGuides.mjs';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ChevronDown, Globe, Instagram, PlayCircle, ShoppingBag, Twitter } from 'lucide-react';
 import { findPlayer, indexPlayer } from '../lib/playerSearch';
@@ -550,7 +550,8 @@ export const ProSettingDetailPage = () => {
 
   const visuals = getProfileVisuals(setting.slug, setting.instagramHandle);
   const shaftGuide = shaftGuides.find(g=>g.rows.some(r=>r.slug===setting.slug));
-  const comparison = driverGuides.find(g=>g.model && g.rows.some(r=>r.slug===setting.slug));
+  const primaryModel = driverVariant(driverClub)?.model;
+  const comparison = primaryModel && driverGuides.find(g=>g.model===primaryModel) || undefined;
   const observations = setting.sources.filter(source => source.notes && source.title.startsWith('用具別記録｜'));
   const profileFacts = [
     { label: '生年月日', value: setting.birthDate || EMPTY_LABEL },
@@ -783,7 +784,12 @@ export const ProSettingDetailPage = () => {
                 const clubKey = `${setting.slug}-${club.category}-${index}`;
                 const isExpanded = Boolean(expandedClubKeys[clubKey]);
                 const broad = Boolean(broadSearch[clubKey]);
+                const variant = driverVariant(club);
+                const guide = variant && driverGuides.find(g=>g.model===variant.model);
+                const examples = guide?.rows.filter((row,i,rows)=>rows.findIndex(r=>r.loft===row.loft)===i);
                 const search = clubSearch(setting.slug, club, broad);
+                const shopBrand = variant?.brand || club.brand || '';
+                const term = variant?.term || search.term;
                 const searchChoice = search.spec ? (
                   <div className="mt-2 text-xs leading-5 text-slate-600">
                     <div className="font-bold text-golf-700">検索語　{club.brand} {search.term}</div>
@@ -866,11 +872,28 @@ export const ProSettingDetailPage = () => {
                           ) : null}
 
 
-                          <p className="mt-3 text-xs leading-5 text-slate-600">広告・各店で型名を検索します。別の番手やヘッド単体も含まれるため、ロフト・左右・シャフトをご確認ください。</p>
+                          {guide && examples && (
+                            <div className="mt-3 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-950">
+                              <p className="font-bold">{guide.model} のロフト別使用例</p>
+                              <p className="mt-1 text-xs leading-5">2026年の比較対象{guide.rows.length}人から、ロフトごとに1人を表示</p>
+                              <ul className="my-2 divide-y divide-emerald-900/10">
+                                {examples.map(row=><li key={row.slug} className="flex flex-wrap justify-between gap-1 py-2">
+                                  <span>{row.name}</span><strong>{loftLabel(row)}</strong>
+                                </li>)}
+                              </ul>
+                              <a href={guide.path} className="inline-flex min-h-11 items-center font-bold underline underline-offset-4"
+                                onClick={()=>trackEvent('pro_driver_compare',{profile_slug:setting.slug,model_name:guide.model,source_page:'club_specs'})}>
+                                {guide.rows.length}人のロフトとシャフトを比較 →
+                              </a>
+                            </div>
+                          )}
+                          <p className="mt-3 text-sm font-bold text-slate-800">販売店で検索（広告）</p>
+                          {variant && <p className="mt-1 text-sm">{shopBrand} {term}</p>}
+                          <p className="mt-1 text-xs leading-5 text-slate-600">同じ仕様の在庫は未確認です。別の番手やヘッド単体も含まれるため、左右・ロフト・シャフト・硬さをご確認ください。</p>
                           {searchChoice}
                           <div className="mt-3 grid gap-2 sm:grid-cols-3">
                             <a
-                              href={getAffiliateUrl(club.brand || '', search.term, 'RAKUTEN')}
+                              href={getAffiliateUrl(shopBrand, term, 'RAKUTEN')}
                               target="_blank"
                               rel="sponsored noopener noreferrer"
                               onClick={() => {
@@ -891,7 +914,7 @@ export const ProSettingDetailPage = () => {
                               楽天市場で検索
                             </a>
                             <a
-                              href={getAffiliateUrl(club.brand || '', search.term, 'AMAZON')}
+                              href={getAffiliateUrl(shopBrand, term, 'AMAZON')}
                               target="_blank"
                               rel="sponsored noopener noreferrer"
                               onClick={() => {
@@ -912,7 +935,7 @@ export const ProSettingDetailPage = () => {
                               Amazonで検索
                             </a>
                             <a
-                              href={getAffiliateUrl(club.brand || '', search.term, 'YAHOO')}
+                              href={getAffiliateUrl(shopBrand, term, 'YAHOO')}
                               target="_blank"
                               rel="sponsored noopener noreferrer"
                               onClick={() => {
@@ -932,7 +955,7 @@ export const ProSettingDetailPage = () => {
                             >
                               Yahoo!ショッピングで検索
                             </a>
-                            {isDriver && driverDetail ? (
+                            {isDriver && club === driverClub && driverDetail ? (
                               <button
                                 onClick={() => {
                                   trackEvent('view_product_detail', {
