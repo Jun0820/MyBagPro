@@ -76,8 +76,21 @@ export function articleBody(a) {
   const date = a.published_at || a.publishedAt;
   const published = date && Number.isFinite(Date.parse(date)) ?
     '<p>公開日　'+new Date(date).toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo'})+'</p>' : '';
-  const paragraphs = a.body.split(/\r?\n/).map(raw=>{
-    const line = raw.trim();
+  const lines = a.body.split(/\r?\n/).map(line=>line.trim());
+  const cells = line=>line.replace(/^\||\|$/g,'').split('|').map(cell=>inline(cell.trim()));
+  let through=-1;
+  const paragraphs = lines.map((line,i)=>{
+    if (i<=through) return '';
+    if (line.startsWith('|') && /^\|?\s*:?-{3,}/.test(lines[i+1] || '')) {
+      const headers=cells(line);
+      through=i+1;
+      let rows='';
+      while(lines[through+1]?.startsWith('|')) {
+        const row=cells(lines[++through]);
+        rows+='<tr>'+headers.map((_,j)=>'<td>'+(row[j] || '')+'</td>').join('')+'</tr>';
+      }
+      return '<table><thead><tr>'+headers.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table>';
+    }
     if (!line || /^\[(IMAGE |\/?DIAGRAM\]|\/CALLOUT\])/.test(line)) return '';
     const header = line.match(/^\[CALLOUT title="([^"]+)"\]$/);
     if (header) return '<h3>'+esc(header[1])+'</h3>';

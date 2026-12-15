@@ -44,6 +44,12 @@ for (const {profile:p,bagItems} of profiles) {
   for (const c of bagItems) assert.ok(html.includes(esc(c.model_name)),p.slug);
 }
 for (const a of articles) {
+  if (/^\|.+\r?\n\|\s*:?-{3,}/m.test(a.body)) {
+    const html=read('articles/'+a.slug+'/index.html');
+    assert.match(html,/<table><thead><tr><th scope="col">/);
+    assert.match(html,/<tbody><tr><td>/);
+    assert.doesNotMatch(html,/<p>\|\s*:?-{3,}/);
+  }
   assert.ok(news.includes('href="'+site+'/articles/'+a.slug+'"'));
   assert.match(read('articles/'+a.slug+'/index.html'),/<article>.+<\/article>/);
 }
