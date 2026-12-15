@@ -5,7 +5,6 @@ import {
 } from '../types/golf';
 import type { Club, ClubSetting } from '../types/golf';
 import { generateFittingDiagnosis, type DiagnosisResult } from '../lib/gemini';
-import { convertProfileToCustomerData, sendToGoogleSheets } from '../lib/googleSheets';
 import { supabase } from '../lib/supabase';
 import { buildStoredSocialLinks, normalizeUserSocialLinks } from '../lib/userSocials';
 import { trackEvent } from '../lib/analytics';
@@ -1567,9 +1566,7 @@ export const DiagnosisProvider = ({ children }: { children: ReactNode }) => {
         trackEvent('diagnosis_submit', {
             diagnosis_category: diagnosisCategory,
             diagnosis_mode: diagnosisMode,
-            head_speed: submitted.headSpeed || 0,
             is_logged_in: user.isLoggedIn,
-            has_measurement_data: submitted.hasMeasurementData,
         });
 
         try {
@@ -1585,14 +1582,6 @@ export const DiagnosisProvider = ({ children }: { children: ReactNode }) => {
                 result_type: response?.result?.type || 'unknown',
                 is_logged_in: user.isLoggedIn,
             });
-
-            // Google Sheetsにデータを送信（管理者用）
-            const customerData = convertProfileToCustomerData(
-                profile,
-                user.email || 'guest@example.com',
-                true // 同意済みとみなす（診断実行をもって）
-            );
-            sendToGoogleSheets(customerData);
 
             // Save history if logged in
             if (user.isLoggedIn) {
@@ -1614,13 +1603,10 @@ export const DiagnosisProvider = ({ children }: { children: ReactNode }) => {
         } catch (error: any) {
             console.error("Diagnosis error:", error);
             const translatedError = translateDiagnosisError(error);
-            const rawMessage = String(error?.message || error || 'unknown_error');
             setDiagnosisError(translatedError);
             trackEvent('diagnosis_error', {
                 diagnosis_category: diagnosisCategory,
                 diagnosis_mode: diagnosisMode,
-                error_message: rawMessage.slice(0, 120),
-                translated_error: translatedError,
                 is_logged_in: user.isLoggedIn,
             });
             return false;
