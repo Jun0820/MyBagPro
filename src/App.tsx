@@ -1,4 +1,5 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
+import { MyBagNavigation } from './components/MyBagNavigation';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell,
@@ -107,39 +108,17 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
   const isAdminRoute = location.pathname.startsWith('/admin');
   const brand = getBrandConfig();
 
-  const navItems = useMemo(
-    () =>
-      brand.brand === 'golfid'
-        ? [
-            { label: 'Golf IDとは', href: '/' },
-            { label: '作成する', href: '/create' },
-            { label: 'みんなのGolf ID', href: '/explore' },
-          ]
-        : [
-            { label: 'プロのセッティング', href: '/pros' },
-            { label: 'クラブ診断', href: '/diagnosis' },
-            { label: '記事・コラム', href: '/articles' },
-          ],
-    [brand.brand]
-  );
-
-  const mobileItems = useMemo(
-    () =>
-      brand.brand === 'golfid'
-        ? [
-            { label: 'ホーム', href: '/', icon: HomeIcon, kind: 'route' as const },
-            { label: '作成', href: '/create', icon: User, kind: 'route' as const },
-            { label: '見る', href: '/explore', icon: Search, kind: 'route' as const },
-            { label: 'メニュー', href: '#menu', icon: Menu, kind: 'menu' as const },
-          ]
-        : [
-            { label: 'ホーム', href: '/', icon: HomeIcon, kind: 'route' as const },
-            { label: '診断', href: '/diagnosis', icon: Stethoscope, kind: 'route' as const },
-            { label: 'マイページ', href: '/mypage', icon: User, kind: 'route' as const },
-            { label: 'メニュー', href: '#menu', icon: Menu, kind: 'menu' as const },
-          ],
-    [brand.brand]
-  );
+  const navItems = [
+    {label:'Golf IDとは', href:'/'},
+    {label:'作成する', href:'/create'},
+    {label:'みんなのGolf ID', href:'/explore'},
+  ];
+  const mobileItems = [
+    {label:'ホーム', href:'/', icon:HomeIcon, kind:'route'},
+    {label:'作成', href:'/create', icon:User, kind:'route'},
+    {label:'見る', href:'/explore', icon:Search, kind:'route'},
+    {label:'メニュー', href:'#menu', icon:Menu, kind:'menu'},
+  ];
 
   const closeAuthFlow = useCallback(() => {
     setShowAuth(false);
@@ -221,7 +200,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     if (!searchOpen || searchArticles.length > 0 || searchProfiles.length > 0 || searchLoading) return;
     setSearchLoading(true);
-    Promise.all([fetchPublishedArticles({ limit: brand.key==='mybagpro' ? Infinity : 200 }), fetchPublishedSettingProfiles()])
+    Promise.all([fetchPublishedArticles({ limit: 200 }), fetchPublishedSettingProfiles()])
       .then(([articles, profiles]) => {
         setSearchArticles(articles);
         setSearchProfiles(profiles);
@@ -290,14 +269,11 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.94),rgba(244,247,241,0.96))]" />
       </div>
 
+      {brand.key==='mybagpro' ? <MyBagNavigation signedIn={user.isLoggedIn} account={handleAuthEntry}/> : <>
       <header className="sticky top-0 z-50 bg-white/92 shadow-[0_8px_30px_-28px_rgba(15,23,42,0.45)] backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-4 py-3.5 md:px-8 md:py-4">
           <button onClick={() => navigate('/')} className="flex shrink-0 items-center gap-3">
-            {brand.brand === 'golfid' ? (
-              <span className="text-xl font-black tracking-tight text-[#102318] md:text-2xl">{brand.name}</span>
-            ) : (
-              <img src="/branding/logo-wordmark-light.svg" alt={brand.name} className="h-10 w-auto md:h-12" />
-            )}
+            <span className="text-xl font-black tracking-tight text-[#102318] md:text-2xl">{brand.name}</span>
           </button>
 
           <nav className="hidden items-center gap-8 lg:flex">
@@ -337,25 +313,11 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
             </button>
             <button
               onClick={() => {
-                if (brand.brand === 'golfid') {
-                  navigate(user.isLoggedIn ? '/mypage/profile' : '/create');
-                  return;
-                }
-                if (user.isLoggedIn) {
-                  navigate('/diagnosis');
-                  return;
-                }
-                openAuthFlow('register', 'diagnosis');
+                navigate(user.isLoggedIn ? '/mypage/profile' : '/create');
               }}
               className="inline-flex h-11 items-center justify-center rounded-xl bg-[#1c6a3d] px-4 text-sm font-black text-white shadow-[0_18px_32px_-24px_rgba(22,101,52,0.95)] transition hover:bg-[#155d35] md:px-6"
             >
-              {brand.brand === 'golfid'
-                ? user.isLoggedIn
-                  ? 'Golf IDを編集'
-                  : 'Golf IDを作る'
-                : user.isLoggedIn
-                  ? 'クラブ診断をはじめる'
-                  : '無料登録して診断'}
+              {user.isLoggedIn ? 'Golf IDを編集' : 'Golf IDを作る'}
             </button>
           </div>
 
@@ -409,35 +371,22 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
             <button
               onClick={() => {
                 setMobileMenuOpen(false);
-                if (brand.brand === 'golfid') {
-                  navigate(user.isLoggedIn ? '/mypage/profile' : '/create');
-                  return;
-                }
-                if (user.isLoggedIn) {
-                  navigate('/diagnosis');
-                  return;
-                }
-                openAuthFlow('register', 'diagnosis');
+                navigate(user.isLoggedIn ? '/mypage/profile' : '/create');
               }}
               className="inline-flex min-h-10 items-center justify-center rounded-2xl bg-[#1c6a3d] px-4 text-sm font-black text-white"
             >
-              {brand.brand === 'golfid'
-                ? user.isLoggedIn
-                  ? 'Golf ID編集'
-                  : 'IDを作る'
-                : user.isLoggedIn
-                  ? '診断を始める'
-                  : '無料登録して診断'}
+              {user.isLoggedIn ? 'Golf ID編集' : 'IDを作る'}
             </button>
           </div>
         </div>
       )}
 
+      </>}
       <main className="relative z-10 mx-auto w-full max-w-[1400px] px-4 pb-28 pt-5 md:px-8 md:pt-8">
         {children}
       </main>
 
-      <footer className="relative z-10 bg-[#111315] px-4 py-12 text-white md:px-8">
+      <footer className={`relative z-10 bg-[#111315] px-4 py-12 text-white md:px-8 ${brand.key==='mybagpro'?'max-md:pb-[calc(6rem+env(safe-area-inset-bottom))]':''}`}>
         <div className="mx-auto grid max-w-[1400px] gap-10 lg:grid-cols-[1.2fr_0.8fr_0.8fr_0.9fr]">
           <div>
             <button onClick={() => navigate('/')} className="inline-flex">
@@ -467,7 +416,8 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
             <div className="text-sm font-black text-white">コンテンツ</div>
             <div className="mt-4 space-y-3 text-sm text-white/72">
               <button onClick={() => navigate('/articles')} className="block transition hover:text-[#c8a96a]">記事・コラム</button>
-              <button onClick={() => navigate('/articles')} className="block transition hover:text-[#c8a96a]">お悩み解決</button>
+              {brand.key==='mybagpro' ? <a href="/clubs/drivers" className="block transition hover:text-[#c8a96a]">ドライバー比較</a> :
+                <button onClick={() => navigate('/articles')} className="block transition hover:text-[#c8a96a]">お悩み解決</button>}
             </div>
           </div>
 
@@ -488,7 +438,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
         </div>
       </footer>
 
-      <nav className="fixed inset-x-4 bottom-4 z-50 grid grid-cols-4 rounded-[24px] bg-white/95 p-2 shadow-[0_24px_50px_-30px_rgba(15,15,16,0.45)] ring-1 ring-slate-200/80 backdrop-blur md:hidden">
+      {brand.key==='golfid' && <nav className="fixed inset-x-4 bottom-4 z-50 grid grid-cols-4 rounded-[24px] bg-white/95 p-2 shadow-[0_24px_50px_-30px_rgba(15,15,16,0.45)] ring-1 ring-slate-200/80 backdrop-blur md:hidden">
         {mobileItems.map((item) => {
           const Icon = item.icon;
           const active = item.kind === 'menu' ? mobileMenuOpen : isActive(item.href);
@@ -511,9 +461,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
             </button>
           );
         })}
-      </nav>
-
-
+      </nav>}
 
       {searchOpen && (
         <div className="fixed inset-0 z-[58] bg-black/40 p-3 backdrop-blur-sm md:p-6" onClick={() => setSearchOpen(false)}>

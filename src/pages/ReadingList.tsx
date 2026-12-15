@@ -10,9 +10,13 @@ const batch=20;
 let saved:{key:string;query:string;category:string;limit:number;top:number}|undefined;
 
 export function ReadingList(){
-  const {key}=useLocation();
+  const {key,state:route}=useLocation();
+  return <ReadingResults key={key} pageKey={key} initialQuery={typeof route?.siteQuery==='string'?route.siteQuery:''}/>;
+}
+
+function ReadingResults({pageKey:key,initialQuery}:{pageKey:string;initialQuery:string}){
   const state=saved?.key===key?saved:undefined;
-  const [query,setQuery]=useState(state?.query||'');
+  const [query,setQuery]=useState(state?.query??initialQuery);
   const [category,setCategory]=useState(state?.category||'all');
   const [limit,setLimit]=useState(state?.limit||batch);
   const [articles,setArticles]=useState<PublicArticle[]>();
