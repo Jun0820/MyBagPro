@@ -5,6 +5,7 @@ import { trackEvent } from '../lib/analytics';
 import { fetchPublishedSettingProfiles, type PublicSettingProfile } from '../lib/contentProfiles';
 import { profileCategories, type ProfileCategory } from '../lib/profileMetadata';
 import { getProfileVisuals } from '../lib/profileVisuals';
+import { normalizeSearchText } from '../lib/searchNormalizer';
 import { findPlayer, indexPlayer } from '../lib/playerSearch';
 
 const kanaGroups = [
@@ -89,9 +90,11 @@ export const ProsSettingsPage = () => {
   }, [searchParams]);
 
   const indexed = useMemo(() => profiles.map(indexPlayer), [profiles]);
-  const filteredProfiles = useMemo(() => {
+  const {filteredProfiles,mentions} = useMemo(() => {
+    const mentions: PublicSettingProfile[] = [];
     const query = searchText.trim();
-    return indexed
+    const phrase = normalizeSearchText(query);
+    const filteredProfiles = indexed
       .filter(({setting: profile}) => {
         if (activeCategory !== 'all' && profile.category !== activeCategory) {
           return false;
@@ -111,10 +114,17 @@ export const ProsSettingsPage = () => {
       })
       .flatMap(entry => {
         const result = findPlayer(entry,query);
+        if (!result && phrase.length >= 2) {
+          const p = entry.setting;
+          const notes = [p.tagline,p.summary,p.contractMaker,...p.strengths,
+            ...p.sources.flatMap(source=>[source.title,source.notes]),...p.clubs.map(c=>c.sourceNote)];
+          if (notes.some(note=>normalizeSearchText(note).includes(phrase))) mentions.push(p);
+        }
         return result ? [{setting:entry.setting,...result}] : [];
       })
       .sort((a,b) => a.rank - b.rank ||
         (a.setting.kanaName || a.setting.name).localeCompare(b.setting.kanaName || b.setting.name,'ja'));
+    return {filteredProfiles,mentions};
   }, [activeCategory, activeHeadSpeed, activeKana, indexed, searchText]);
 
   const makeParams = (next: { search?: string; category?: string; kana?: string; headSpeed?: string }) => {
@@ -256,6 +266,20 @@ export const ProsSettingsPage = () => {
           </div>
         )}
       </section>
+      {mentions.length > 0 && <details key={listQuery} className="rounded-xl border bg-white px-4">
+        <summary className="cursor-pointer py-3 text-sm font-bold text-emerald-900">
+          紹介文・資料だけに一致した選手（{mentions.length}件）
+        </summary>
+        <p className="mb-2 text-sm text-slate-600">番手表での一致はありません。使用の有無や時期は出典をご確認ください。</p>
+        {mentions.map(p=><Link key={p.slug} state={{listQuery}} to={'/pros/'+p.slug}
+          onClick={()=>{
+            applyFilters(filters);
+            trackEvent('view_setting_detail',{source_page:'pros_library_notes',profile_slug:p.slug,profile_name:p.name});
+          }}
+          className="flex min-h-11 items-center justify-between border-t text-sm font-bold">
+          {p.name}<ArrowRight size={16}/>
+        </Link>)}
+      </details>}
       <section className="rounded-lg bg-emerald-950 px-4 py-5 text-white shadow-sm ring-1 ring-emerald-900/40 md:px-6">
         <div className="grid gap-4 md:grid-cols-[1fr_auto] md:items-center">
           <div>
