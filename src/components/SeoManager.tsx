@@ -50,8 +50,8 @@ const getRouteSeoMap = (): Record<string, { title: string; description: string; 
       description: catalogDescription,
     },
     '/articles': {
-      title: '更新記事一覧',
-      description: 'クラブセッティングの更新内容や掲載変更を記事として公開しています。',
+      title: '記事・コラム｜プロの使用クラブとクラブ選び',
+      description: 'プロのクラブセッティングや購入前の比較、番手ごとの悩みを扱う記事を、選手名・モデル・番手で検索できます。',
       keywords: ['クラブセッティング 記事', '使用クラブ 最新', 'ゴルフクラブ ニュース'],
       image: '/article-visuals/green-flag.jpg',
     },

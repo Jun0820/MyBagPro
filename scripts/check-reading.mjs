@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {articles} from './search-pages.mjs';
+import {indexArticle,searchArticles,nextReads} from '../src/lib/reading.mjs';
+const index=articles.map(a=>indexArticle({...a,articleType:a.articleType||a.article_type,publishedAt:a.publishedAt||a.published_at}));
+const search=(q,type='all')=>searchArticles(index,q,type);
+assert.equal(search('').length,articles.length);
+assert.equal(search('Ｇ４４０　７Ｗ')[0].slug,'g440-7w-4h-spec-comparison-2026');
+assert.ok(search('中島啓太').some(a=>a.slug==='keita-nakajima-2026-setting-update'));
+assert.equal(search('存在しない検索語abcxyz').length,0);
+let n=0;
+for(const a of articles){
+  const next=nextReads(a,articles);
+  if(next.length)n++;
+  assert.ok(next.length<=3 && next.every(b=>b.slug!==a.slug));
+  assert.equal(new Set(next.map(b=>b.slug)).size,next.length);
+}
+console.log(articles.length,'articles',search('','column').length,'columns',n,'with related links');

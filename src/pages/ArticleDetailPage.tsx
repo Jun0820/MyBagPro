@@ -1,9 +1,10 @@
+import { nextReads } from '../lib/reading.mjs';
 import { Fragment } from 'react';
 import { articleProducts } from '../data/editorialArticles';
 import { AFFILIATE_SHOPS, getAffiliateUrl } from '../utils/affiliate';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, CalendarDays, FileText } from 'lucide-react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { getBrandConfigByKey } from '../config/brand';
 import { fetchPublishedArticleBySlug, fetchPublishedArticles, type PublicArticle } from '../lib/articles';
 import { trackEvent } from '../lib/analytics';
@@ -180,6 +181,7 @@ const parseRichArticleBody = (body: string): RichArticleBlock[] => {
 
 export const ArticleDetailPage = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { slug } = useParams<{ slug: string }>();
   const articleBrand = getBrandConfigByKey('mybagpro');
   const [article, setArticle] = useState<PublicArticle | null>(null);
@@ -197,14 +199,18 @@ export const ArticleDetailPage = () => {
         return;
       }
       setIsLoading(true);
-      const [data, related] = await Promise.all([
-        fetchPublishedArticleBySlug(slug),
-        fetchPublishedArticles({ limit: 3, excludeSlug: slug }),
-      ]);
+
+      setRelatedArticles([]);
+      setRelatedProfile(null);
+      setTournamentProfiles([]);
+      const data = await fetchPublishedArticleBySlug(slug);
       if (isMounted) {
         setArticle(data);
-        setRelatedArticles(related);
         setIsLoading(false);
+        if (data) {
+          const candidates=await fetchPublishedArticles({limit:Infinity,excludeSlug:slug});
+          if (isMounted) setRelatedArticles(nextReads(data,candidates));
+        }
       }
     };
     load();
@@ -214,7 +220,7 @@ export const ArticleDetailPage = () => {
   }, [slug]);
 
   useEffect(() => {
-    if (!article || !slug) return;
+    if (!article || !slug || article.slug!==slug) return;
     saveRecentlyViewed({
       id: `article:${slug}`,
       type: 'article',
@@ -225,7 +231,7 @@ export const ArticleDetailPage = () => {
   }, [article, slug]);
 
   useEffect(() => {
-    if (!slug) return;
+    if (!slug || (article && article.slug!==slug)) return;
 
     if (!article) {
       removeStructuredData('article-page');
@@ -302,7 +308,7 @@ export const ArticleDetailPage = () => {
         {
           '@type': 'ListItem',
           position: 2,
-          name: '更新記事',
+          name: '記事・コラム',
           item: toAbsoluteUrl('/articles'),
         },
         {
@@ -347,7 +353,7 @@ export const ArticleDetailPage = () => {
     };
   }, [article?.relatedProfileSlug, article?.slug]);
 
-  if (isLoading) {
+  if (isLoading || (article && article.slug!==slug)) {
     return <div className="bg-white p-7 text-center text-sm font-bold text-slate-500 ring-1 ring-slate-200/80">記事を読み込んでいます...</div>;
   }
 
@@ -361,81 +367,47 @@ export const ArticleDetailPage = () => {
     (block) => block.type !== 'image' || !isGenericArticleImage(block.url)
   );
 
-  return (
-    <div className="min-h-screen pb-16">
-      <button
-        onClick={() => navigate('/articles')}
-        className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-slate-500 transition-colors hover:text-trust-navy md:mb-5"
-      >
-        <ArrowLeft size={16} />
-        記事一覧へ戻る
-      </button>
 
-      <article className="bg-white px-4 py-5 shadow-sm ring-1 ring-slate-200/80 md:px-7 md:py-7">
-        <div className="inline-flex items-center gap-2 text-[11px] font-black tracking-[0.15em] text-slate-500">
-          <FileText size={14} />
-          {articleTypeLabel[article.articleType]}
-        </div>
-        <h1 className="mt-3 max-w-5xl text-[1.8rem] font-black tracking-tight text-trust-navy md:mt-4 md:text-5xl md:leading-tight">{article.title}</h1>
-        <div className="mt-3 flex flex-wrap items-center gap-3 text-sm font-bold text-slate-500 md:mt-4">
-          <span className="inline-flex items-center gap-2">
-            <CalendarDays size={16} />
-            {formatPublishedAt(article.publishedAt)}
-          </span>
+  const returnToList = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (location.state?.fromReadingList && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button===0) {
+      e.preventDefault();
+      navigate(-1);
+    }
+  };
+  const contents = richBlocks.flatMap((b,i)=>b.type==='heading'?[{id:'section-'+i,title:b.content}]:[]);
+  return (
+    <div className="mx-auto min-h-screen max-w-3xl pb-12 [overflow-wrap:anywhere]">
+      <Link to="/articles" onClick={returnToList} className="mb-2 inline-flex min-h-11 items-center gap-2 font-bold text-emerald-800">
+        <ArrowLeft size={16}/>記事一覧に戻る
+      </Link>
+      <article key={slug} className="rounded-2xl border border-slate-200 bg-white px-4 py-5 md:p-8">
+        <div className="flex flex-wrap items-center gap-3 text-xs font-bold text-slate-600">
+          <span className="inline-flex items-center gap-1 text-emerald-800"><FileText size={14}/>{articleTypeLabel[article.articleType]}</span>
+          <span className="inline-flex items-center gap-1"><CalendarDays size={14}/>{formatPublishedAt(article.publishedAt)}</span>
           {article.seasonYear && <span>{article.seasonYear}シーズン</span>}
         </div>
-        {article.excerpt && (
-          <p className="mt-4 border-l-4 border-golf-600 bg-slate-50/80 px-4 py-3 text-sm leading-6 text-slate-700 md:max-w-4xl md:leading-7">
-            {article.excerpt}
-          </p>
-        )}
-        {article.relatedProfileSlug && article.relatedProfileName && (
-          <div className="mt-3 rounded-lg bg-golf-50/55 px-4 py-3.5 ring-1 ring-golf-100 md:mt-4 md:px-5 md:py-4">
-            <div className="text-[11px] font-black tracking-[0.14em] text-golf-700">PROFILE LINK</div>
-            <h2 className="mt-2 text-lg font-black text-trust-navy md:text-xl">
-              {article.relatedProfileName}のクラブセッティングを見る
-            </h2>
-            <p className="mt-2 text-sm leading-6 text-slate-700 md:leading-7">
-              この記事の元になった掲載ページから、ドライバー、アイアン、パター、使用ボールまで一覧で確認できます。
-            </p>
-            <button
-              onClick={() => navigate(`/pros/${article.relatedProfileSlug}`)}
-              className="mt-3 inline-flex items-center gap-2 rounded-lg bg-trust-navy px-5 py-2.5 text-sm font-black text-white transition hover:bg-slate-800"
-            >
-              クラブセッティングを見る
-              <ArrowRight size={16} />
-            </button>
-          </div>
-        )}
-        <div className="mt-4 rounded-lg bg-emerald-950 px-4 py-4 text-white ring-1 ring-emerald-900/40 md:mt-5 md:px-5">
-          <div className="grid gap-3 md:grid-cols-[1fr_auto] md:items-center">
-            <div>
-              <div className="text-[11px] font-black uppercase tracking-[0.16em] text-emerald-200">Golf ID</div>
-              <h2 className="mt-1.5 text-lg font-black md:text-xl">{article.slug.startsWith('golf-id-') ? '共有する情報をGolf IDにまとめる' : 'クラブ選びの相談に、My Bagを共有する'}</h2>
-              <p className="mt-2 text-sm font-semibold leading-6 text-emerald-50">
-                スコア・My Bag・SNSリンクをまとめて、コーチやフィッターに共有できるGolf IDを作れます。
-              </p>
-            </div>
-            <a
-              href="https://golfid.jp/create"
-              onClick={() =>
-                trackEvent('mybagpro_to_golfid_click', {
-                  source_page: 'article_detail',
-                  article_slug: article.slug,
-                  destination: 'https://golfid.jp/create',
-                })
-              }
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-black text-emerald-950 transition hover:bg-emerald-50"
-            >
-              無料でGolf IDを作る
-              <ArrowRight size={16} />
-            </a>
-          </div>
-        </div>
+        <h1 className="my-3 text-[1.4rem] font-black leading-snug tracking-tight md:text-3xl md:leading-snug">{article.title}</h1>
+        {article.excerpt && <p className="border-l-[3px] border-emerald-700 pl-3 text-[15px] leading-7 text-slate-700">{article.excerpt}</p>}
+        {article.relatedProfileSlug && article.relatedProfileName &&
+          <Link className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-emerald-800 underline" to={'/pros/'+article.relatedProfileSlug}>{article.relatedProfileName}の掲載情報を見る <ArrowRight size={14}/></Link>}
+        {contents.length>=2 && <details className="mt-4 rounded-xl bg-emerald-50 px-4">
+          <summary className="cursor-pointer py-3 text-sm font-bold text-emerald-900">目次（{contents.length}項目）</summary>
+          <ol className="divide-y divide-emerald-900/10 border-t border-emerald-900/10">
+            {contents.map(({title,id},i)=><li key={id}><a href={'#'+id} onClick={e=>{
+              if(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+              const target=document.getElementById(id);
+              if(!target) return;
+              e.preventDefault();
+              target.focus({preventScroll:true});
+              target.scrollIntoView({block:'start'});
+            }} className="flex min-h-11 gap-2 py-3 text-sm font-bold text-emerald-900 underline underline-offset-4"><span>{i+1}.</span>{title}</a></li>)}
+          </ol>
+        </details>}
         <div className="mt-5 max-w-4xl space-y-4 md:mt-6">
           {richBlocks.map((block, blockIndex) => {
             if (block.type === 'table') {
               return <div key={`table-${blockIndex}`} className="max-w-full overflow-x-auto rounded-lg border border-slate-200" tabIndex={0} role="region" aria-label="記事の比較表（横にスクロールできます）">
+                <p className="bg-slate-50 px-3 py-2 text-xs text-slate-600 sm:hidden">表は左右にスクロールできます</p>
                 <table className="w-full min-w-[480px] text-left text-sm leading-7">
                   <thead className="bg-golf-50"><tr>{block.headers.map((cell, i) => <th key={i} scope="col" className="px-4 py-3 font-bold text-trust-navy">{renderArticleText(cell)}</th>)}</tr></thead>
                   <tbody>{block.rows.map((row, i) => <tr key={i} className="border-t border-slate-200">{block.headers.map((_, j) => <td key={j} className="px-4 py-3 text-slate-700">{renderArticleText(row[j] || '')}</td>)}</tr>)}</tbody>
@@ -444,8 +416,8 @@ export const ArticleDetailPage = () => {
             }
             if (block.type === 'heading') {
               return (
-                <section key={`${block.type}-${blockIndex}`} className="pt-2">
-                  <h2 className="text-xl font-black tracking-tight text-trust-navy md:text-[1.75rem]">
+                <section key={`${block.type}-${blockIndex}`} tabIndex={-1} id={'section-'+blockIndex} className="scroll-mt-24 pt-2">
+                  <h2 className="text-xl font-black tracking-tight text-trust-navy md:text-2xl">
                     {block.content}
                   </h2>
                 </section>
@@ -456,7 +428,7 @@ export const ArticleDetailPage = () => {
               return (
                 <p
                   key={`${block.type}-${blockIndex}`}
-                  className="whitespace-pre-wrap text-sm leading-7 text-slate-700 md:text-[15px] md:leading-8"
+                  className="whitespace-pre-wrap text-base leading-8 text-slate-800"
                 >
                   {renderArticleText(block.content)}
                 </p>
@@ -619,38 +591,20 @@ export const ArticleDetailPage = () => {
         )}
       </article>
 
-      {relatedArticles.length > 0 && (
-        <section className="mt-4 rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200 md:mt-5 md:p-5">
-          <div className="text-xs font-black text-slate-400">次に読みたい記事</div>
-          <h2 className="mt-2 text-xl font-black text-trust-navy md:text-2xl">セッティングの見方を深める</h2>
-          <div className="mt-4 grid gap-3 md:mt-4.5 md:gap-3.5 md:grid-cols-3">
-            {relatedArticles.map((relatedArticle) => (
-              <button
-                key={relatedArticle.slug}
-                onClick={() => {
-                  trackEvent('select_article', {
-                    source_page: 'article_detail',
-                    article_slug: relatedArticle.slug,
-                    article_title: relatedArticle.title,
-                  });
-                  navigate(`/articles/${relatedArticle.slug}`);
-                }}
-                className="rounded-lg bg-slate-50/80 p-3.5 text-left ring-1 ring-slate-100 transition-all hover:-translate-y-0.5 hover:bg-white hover:ring-slate-200 md:p-4"
-              >
-                <div className="text-[11px] font-black tracking-[0.12em] text-slate-500">
-                  {articleTypeLabel[relatedArticle.articleType]}
-                </div>
-                <h3 className="mt-2 text-base font-black text-trust-navy md:text-lg">{relatedArticle.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600 md:leading-7">{relatedArticle.excerpt}</p>
-                <div className="mt-4 inline-flex items-center gap-2 text-sm font-black text-golf-700">
-                  続きを読む
-                  <ArrowRight size={14} />
-                </div>
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
+
+      {relatedArticles.length>0 && <nav aria-label="関連記事" className="mt-6">
+        <h2 className="text-xl font-bold">あわせて読みたい記事</h2>
+        <div className="mt-3 divide-y rounded-xl border bg-white">
+          {relatedArticles.map(item=><Link key={item.slug} to={'/articles/'+item.slug}
+            onClick={()=>trackEvent('select_article',{source_page:'article_detail',article_slug:item.slug,article_title:item.title})}
+            className="flex items-center justify-between gap-3 p-4 font-bold hover:underline">{item.title}<ArrowRight className="shrink-0 text-emerald-800" size={16}/></Link>)}
+        </div>
+      </nav>}
+      <div className="mt-6 flex flex-wrap justify-between gap-2">
+        <Link to="/articles" onClick={returnToList} className="inline-flex min-h-11 items-center text-sm font-bold text-emerald-800">記事一覧へ →</Link>
+        <a href="https://golfid.jp/create" className="inline-flex min-h-11 items-center text-sm font-bold text-emerald-800"
+          onClick={()=>trackEvent('mybagpro_to_golfid_click',{source_page:'article_detail',article_slug:article.slug,destination:'https://golfid.jp/create'})}>自分のクラブをGolf IDで共有する →</a>
+      </div>
     </div>
   );
 };

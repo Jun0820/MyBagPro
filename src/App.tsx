@@ -221,7 +221,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     if (!searchOpen || searchArticles.length > 0 || searchProfiles.length > 0 || searchLoading) return;
     setSearchLoading(true);
-    Promise.all([fetchPublishedArticles({ limit: 200 }), fetchPublishedSettingProfiles()])
+    Promise.all([fetchPublishedArticles({ limit: brand.key==='mybagpro' ? Infinity : 200 }), fetchPublishedSettingProfiles()])
       .then(([articles, profiles]) => {
         setSearchArticles(articles);
         setSearchProfiles(profiles);

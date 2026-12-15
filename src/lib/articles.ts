@@ -103,7 +103,7 @@ export const fetchPublishedArticles = async (
       .select('slug, title, excerpt, body, article_type, published_at, season_year, related_profile_id')
       .eq('published', true)
       .order('published_at', { ascending: false })
-      .limit(limit);
+      .limit(Number.isFinite(limit)?limit:1000);
 
     if (excludeSlug) {
       query = query.neq('slug', excludeSlug);

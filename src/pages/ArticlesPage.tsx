@@ -1,3 +1,4 @@
+import {ReadingList} from './ReadingList';
 import { useEffect, useState } from 'react';
 import { ArrowRight, CalendarDays, Newspaper, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -40,7 +41,9 @@ const getArticleImage = (article: PublicArticle) => {
   return { url: match[1], alt: match[2] };
 };
 
-export const ArticlesPage = () => {
+export const ArticlesPage = () => getBrandConfig().key==='mybagpro' ? <ReadingList/> : <GolfArticles/>;
+
+const GolfArticles = () => {
   const isGolfId = getBrandConfig().key === 'golfid';
   const [articles, setArticles] = useState<PublicArticle[]>([]);
   const [isLoading, setIsLoading] = useState(true);
