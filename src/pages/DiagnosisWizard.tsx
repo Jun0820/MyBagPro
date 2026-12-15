@@ -1,3 +1,5 @@
+import { DiagnosisEntry } from '../components/DiagnosisEntry';
+import { getBrandConfig } from '../config/brand';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useDiagnosis } from '../context/DiagnosisContext';
 import { TargetCategory, DiagnosisMode, Gender, SkillLevel, MissType, SwingTempo } from '../types/golf';
@@ -558,6 +560,7 @@ export const DiagnosisWizard = () => {
     }, [step, profile.targetCategory, manualBackNavigation]);
 
 
+    if (step === 1 && !category && getBrandConfig().key==='mybagpro') return <DiagnosisEntry signedIn/>;
     // Step 1: Target Selection (Default if no category param)
     if (step === 1) return (
         <div className="w-full max-w-6xl mx-auto animate-fadeIn">
@@ -570,16 +573,16 @@ export const DiagnosisWizard = () => {
                             AI CLUB DIAGNOSIS
                         </div>
                         <h1 className="mt-4 text-[2rem] font-black leading-[1.05] tracking-tight text-trust-navy md:mt-5 md:text-6xl">
-                            まずは10秒で、
+                            今の悩みから、
                             <br />
                             自分に合う方向を知る。
                         </h1>
                         <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 md:mt-4 md:text-base md:leading-7">
-                            いまのミス傾向と振り方から、候補を一気に絞ります。ログインなしで始められて、あとで保存もできます。
+                            今のクラブとミスの傾向から、試打する候補を絞ります。
                         </p>
 
                         <div className="mt-4 flex flex-wrap gap-2">
-                            {['ログイン不要', '入力は途中で保持', '結果はあとで保存可能'].map((chip) => (
+                            {['ヘッドだけ', 'シャフトだけ', '両方を見直す'].map((chip) => (
                                 <div key={chip} className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-black text-slate-600">
                                     {chip}
                                 </div>
@@ -600,7 +603,7 @@ export const DiagnosisWizard = () => {
                                 ))}
                             </div>
                             <div className="rounded-2xl border border-slate-200 bg-slate-950 px-4 py-3 text-sm font-bold text-white">
-                                3問前後で候補を整理
+                                診断の範囲を選べます
                             </div>
                         </div>
 
@@ -614,7 +617,7 @@ export const DiagnosisWizard = () => {
                                 }}
                                 className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-trust-navy px-6 py-4 text-sm font-black text-white transition-transform hover:-translate-y-0.5 sm:w-auto"
                             >
-                                10秒でドライバー診断を始める
+                                ドライバー診断を始める
                                 <ArrowRight size={16} />
                             </button>
                             <button

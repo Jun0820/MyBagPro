@@ -28,8 +28,8 @@ export function MyBagProHome() {
     navigate(slug?'/pros/'+slug:q?'/pros?search='+encodeURIComponent(q):'/pros');
   }
   function diagnosis() {
-    trackEvent('start_ai_diagnosis',{source_page:'home_hero',destination:user.isLoggedIn?'diagnosis':'create_mypage_then_diagnosis'});
-    navigate(user.isLoggedIn?'/diagnosis':'/mypage/view?auth=register&next=diagnosis');
+    trackEvent('start_ai_diagnosis',{source_page:'home_hero',destination:user.isLoggedIn?'diagnosis':'diagnosis_intro'});
+    navigate('/diagnosis');
   }
   return <div className="mx-auto max-w-6xl text-[#112e23]">
     <section className="relative isolate overflow-hidden rounded-2xl bg-[#103728] px-4 py-5 text-white md:rounded-3xl md:p-10">

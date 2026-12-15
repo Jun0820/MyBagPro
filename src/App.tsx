@@ -1,3 +1,5 @@
+import { diagnosisDestination, hasDiagnosisPreview } from './lib/diagnosisEntry';
+import { DiagnosisEntry } from './components/DiagnosisEntry';
 import { MyBagNavigation } from './components/MyBagNavigation';
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
@@ -107,6 +109,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
   const authReturnTo = new URLSearchParams(location.search).get('returnTo');
   const isAdminRoute = location.pathname.startsWith('/admin');
   const brand = getBrandConfig();
+  const preview = brand.key==='mybagpro' && hasDiagnosisPreview(location.pathname);
 
   const navItems = [
     {label:'Golf IDとは', href:'/'},
@@ -128,8 +131,10 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
         next_destination: 'diagnosis',
         source_path: location.pathname,
       });
-      navigate('/', { replace: true });
-      return;
+      if (!preview) {
+        navigate('/', { replace: true });
+        return;
+      }
     }
     const params = new URLSearchParams(location.search);
     params.delete('auth');
@@ -142,7 +147,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
       },
       { replace: true }
     );
-  }, [authMode, authNext, location.pathname, location.search, navigate, setShowAuth, user.isLoggedIn]);
+  }, [preview, authMode, authNext, location.pathname, location.search, navigate, setShowAuth, user.isLoggedIn]);
 
   const openAuthFlow = (mode: 'login' | 'register', next: 'diagnosis' | 'mypage' = 'mypage') => {
     trackEvent(mode === 'register' ? 'open_register' : 'open_login', {
@@ -168,7 +173,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
       navigate('/mypage');
       return;
     }
-    openAuthFlow('login', 'mypage');
+    openAuthFlow('login', preview ? 'diagnosis' : 'mypage');
   };
 
   const navigateWithMobileClose = (href: string) => {
@@ -187,6 +192,11 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     if (authMode && user.isLoggedIn) {
+      if (preview && authNext==='diagnosis') {
+        setShowAuth(false);
+        navigate(diagnosisDestination(authReturnTo),{replace:true});
+        return;
+      }
       closeAuthFlow();
       return;
     }
@@ -195,7 +205,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
       return;
     }
     setShowAuth(false);
-  }, [authMode, closeAuthFlow, user.isLoggedIn, setShowAuth]);
+  }, [authMode, authNext, authReturnTo, preview, navigate, closeAuthFlow, user.isLoggedIn, setShowAuth]);
 
   useEffect(() => {
     if (!searchOpen || searchArticles.length > 0 || searchProfiles.length > 0 || searchLoading) return;
@@ -551,6 +561,11 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
             onLogin={(u, p) => {
               setUser(u);
               if (p) setProfile(p);
+              if (preview && authNext==='diagnosis') {
+                setShowAuth(false);
+                navigate(diagnosisDestination(authReturnTo), {replace:true});
+                return;
+              }
               closeAuthFlow();
               const draftProfile = p || profile;
               const clubCount = draftProfile?.myBag?.clubs?.length || 0;
@@ -601,8 +616,9 @@ const RequireDiagnosisAuth = ({ children }: { children: React.ReactNode }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const preview = getBrandConfig().key==='mybagpro' && hasDiagnosisPreview(location.pathname);
   useEffect(() => {
-    if (user.isLoggedIn) return;
+    if (user.isLoggedIn || preview) return;
 
     const params = new URLSearchParams(location.search);
     if (params.get('auth') !== 'register') {
@@ -623,8 +639,9 @@ const RequireDiagnosisAuth = ({ children }: { children: React.ReactNode }) => {
       source_path: location.pathname,
       next_destination: 'diagnosis',
     });
-  }, [location, navigate, setShowAuth, user.isLoggedIn]);
+  }, [location, navigate, preview, setShowAuth, user.isLoggedIn]);
 
+  if (!user.isLoggedIn && preview) return <DiagnosisEntry key={location.pathname}/>;
   if (!user.isLoggedIn) {
     return (
       <div className="mx-auto flex min-h-[58vh] max-w-2xl items-center justify-center">

@@ -29,6 +29,7 @@ export const AccountAuth: React.FC<AccountAuthProps> = ({
     entryTracked = false,
 }) => {
     const creatingGolfId = nextDestination === 'create';
+    const diagnosing = nextDestination === 'diagnosis';
     const [isRegister, setIsRegister] = useState(initialMode === 'register');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -291,13 +292,13 @@ export const AccountAuth: React.FC<AccountAuthProps> = ({
             <button 
                 onClick={onClose}
                 aria-label="閉じる"
-                className="absolute right-4 top-4 rounded-full p-2 text-slate-400 transition-colors hover:bg-slate-50 md:right-6 md:top-6"
+                className="absolute right-1 top-1 flex h-11 w-11 items-center justify-center rounded-full p-2 text-slate-600 hover:bg-slate-50"
             >
                 <Plus size={20} className="rotate-45" />
             </button>
 
             <div className="mb-6 text-center md:mb-7">
-                <div className="mb-4 inline-flex gap-1 rounded-2xl bg-slate-100 p-1 md:mb-5">
+                <div className="mb-4 mt-5 inline-flex gap-1 rounded-2xl bg-slate-100 p-1 md:mb-5 [&>button]:min-h-11">
                     <button 
                         onClick={() => {
                             setIsRegister(false);
@@ -310,7 +311,7 @@ export const AccountAuth: React.FC<AccountAuthProps> = ({
                             !isRegister ? "bg-white text-trust-navy shadow-sm" : "text-slate-400 hover:text-slate-600"
                         )}
                     >
-                        {creatingGolfId ? 'ログイン' : 'LOGIN'}
+                        {creatingGolfId || diagnosing ? 'ログイン' : 'LOGIN'}
                     </button>
                     <button 
                         onClick={() => {
@@ -324,7 +325,7 @@ export const AccountAuth: React.FC<AccountAuthProps> = ({
                             isRegister ? "bg-white text-trust-navy shadow-sm" : "text-slate-400 hover:text-slate-600"
                         )}
                     >
-                        {creatingGolfId ? '新規登録' : 'JOIN'}
+                        {creatingGolfId || diagnosing ? '新規登録' : 'JOIN'}
                     </button>
                 </div>
                 <h2 className="mb-2 text-[1.8rem] font-black tracking-tight text-trust-navy md:text-[2.25rem]">
@@ -333,13 +334,15 @@ export const AccountAuth: React.FC<AccountAuthProps> = ({
                 <p className="text-sm font-bold leading-6 text-slate-500">
                     {creatingGolfId
                         ? (isRegister ? '無料登録後に、表示名とID名を設定します。公開する項目は自分で選べます。' : 'ログイン後にプロフィールを編集できます。')
+                        : diagnosing
+                        ? (isRegister ? 'メール確認が必要な場合は、届いたリンクを開いて診断に進んでください。' : '登録したメールアドレスでログインしてください。')
                         : isRegister
                         ? '入力は3つだけ。診断結果を保存できる状態で始められます。'
                         : '保存したマイクラブと診断結果をここから再開できます。'}
                 </p>
             </div>
 
-            {isRegister && !creatingGolfId && (
+            {isRegister && !creatingGolfId && !diagnosing && (
                 <div className="mb-5 rounded-[1.5rem] bg-slate-50 px-4 py-4 md:mb-6 md:px-5">
                     <div className="flex items-start gap-2 text-sm font-bold leading-6 text-slate-600">
                         <CheckCircle2 size={16} className="mt-1 shrink-0 text-[#176534]" />
@@ -348,7 +351,7 @@ export const AccountAuth: React.FC<AccountAuthProps> = ({
                 </div>
             )}
 
-            {!creatingGolfId && hasDraftToCarry && (
+            {!creatingGolfId && !diagnosing && hasDraftToCarry && (
                 <div className="mb-5 rounded-[1.5rem] bg-golf-50/55 p-4 md:mb-6 md:p-5">
                     <div className="flex items-start justify-between gap-3">
                         <div>
@@ -369,11 +372,11 @@ export const AccountAuth: React.FC<AccountAuthProps> = ({
             <div className="space-y-4 md:space-y-5">
                 {isRegister && (
                     <div className="animate-fadeInDown">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1 mb-1.5 block">{creatingGolfId ? 'お名前' : 'Full Name'}</label>
+                        <label className="text-xs font-bold text-slate-600 ml-1 mb-1.5 block">{creatingGolfId || diagnosing ? 'お名前' : 'Full Name'}</label>
                         <div className="relative group">
                             <User className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 group-focus-within:text-golf-500 transition-colors" size={18} />
                             <input
-                                type="text"
+                                type="text" aria-label="お名前" autoComplete="name"
                                 value={name}
                                 onChange={e => { setName(e.target.value); setError(''); setNotice(''); }}
                                 placeholder="山田 太郎"
@@ -383,11 +386,11 @@ export const AccountAuth: React.FC<AccountAuthProps> = ({
                     </div>
                 )}
                 <div className="animate-fadeInDown" style={{ animationDelay: '0.1s' }}>
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1 mb-1.5 block">{creatingGolfId ? 'メールアドレス' : 'Email Address'}</label>
+                    <label className="text-xs font-bold text-slate-600 ml-1 mb-1.5 block">{creatingGolfId || diagnosing ? 'メールアドレス' : 'Email Address'}</label>
                     <div className="relative group">
                         <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 group-focus-within:text-golf-500 transition-colors" size={18} />
                         <input
-                            type="email"
+                            type="email" aria-label="メールアドレス" autoComplete="email"
                             value={email}
                             onChange={e => { setEmail(e.target.value); setError(''); setNotice(''); setCanResendConfirmation(false); }}
                             placeholder="golf@example.com"
@@ -396,11 +399,11 @@ export const AccountAuth: React.FC<AccountAuthProps> = ({
                     </div>
                 </div>
                 <div className="animate-fadeInDown" style={{ animationDelay: '0.2s' }}>
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1 mb-1.5 block">{creatingGolfId ? 'パスワード' : 'Password'}</label>
+                    <label className="text-xs font-bold text-slate-600 ml-1 mb-1.5 block">{creatingGolfId || diagnosing ? 'パスワード' : 'Password'}</label>
                     <div className="relative group">
                         <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 group-focus-within:text-golf-500 transition-colors" size={18} />
                         <input
-                            type="password"
+                            type="password" aria-label="パスワード" autoComplete={isRegister?'new-password':'current-password'}
                             value={password}
                             onChange={e => { setPassword(e.target.value); setError(''); }}
                             placeholder="6文字以上"
@@ -451,9 +454,9 @@ export const AccountAuth: React.FC<AccountAuthProps> = ({
                 )}
             </button>
 
-            <div className="mt-5 text-center text-xs font-bold leading-6 text-slate-500 md:mt-6">
+            {!diagnosing && <div className="mt-5 text-center text-xs font-bold leading-6 text-slate-500 md:mt-6">
                 {creatingGolfId ? '「保存して公開」を押すまで、新しいGolf IDは公開されません。' : '登録後にプロフィール詳細やベストスコアを追加できます。まずは診断に必要な最小情報だけで大丈夫です。'}
-            </div>
+            </div>}
         </div>
     );
 };
