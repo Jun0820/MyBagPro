@@ -53,6 +53,9 @@ async function seoFixture(path, fetchContent) {
   const document={title:''};
   const location={pathname:path,key:'navigation-1'};
   const context={exports:{}, document, window:{setTimeout: fn=>{timers.set(++timerId,fn);return timerId;},clearTimeout:id=>timers.delete(id)}, require:id=>({
+    '../lib/driverCatalog.mjs':{catalogDescription:'Drivers'},
+    '../lib/driverGuides.mjs':{driverGuides:[]},
+    '../data/qi4d-buy.json':{default:{path:'/clubs/drivers/qi4d-buy'}},
     react:{useEffect:fn=>effects.push(fn)},
     'react-router-dom':{useLocation:()=>location},
     '../config/brand':{getBrandConfig:()=>({name:'MyBagPro',mainCopy:'Home',description:'Description'})},

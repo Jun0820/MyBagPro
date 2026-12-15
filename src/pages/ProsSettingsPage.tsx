@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Search } from 'lucide-react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { trackEvent } from '../lib/analytics';
 import { fetchPublishedSettingProfiles, type PublicSettingProfile } from '../lib/contentProfiles';
 import { profileCategories, type ProfileCategory } from '../lib/profileMetadata';
 import { getProfileVisuals } from '../lib/profileVisuals';
-import { matchesSearchText } from '../lib/searchNormalizer';
+import { findPlayer, indexPlayer } from '../lib/playerSearch';
 
 const kanaGroups = [
   { id: 'all', label: 'すべて' },
@@ -33,8 +33,6 @@ const headSpeedGroups = [
   { id: 'gte55', label: '55m/s以上', min: 55 },
 ] as const;
 
-const searchSuggestions = ['ピン', 'PING', '7W', 'ユーティリティ', 'Pro V1x', 'ドライバー'];
-
 const toHiragana = (value: string) =>
   value.replace(/[\u30a1-\u30f6]/g, (char) => String.fromCharCode(char.charCodeAt(0) - 0x60));
 
@@ -57,7 +55,7 @@ const getKanaGroup = (name: string) => {
 };
 
 export const ProsSettingsPage = () => {
-  const navigate = useNavigate();
+
   const [searchParams, setSearchParams] = useSearchParams();
   const [profiles, setProfiles] = useState<PublicSettingProfile[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -90,10 +88,11 @@ export const ProsSettingsPage = () => {
     setSearchText(searchParams.get('search') || '');
   }, [searchParams]);
 
+  const indexed = useMemo(() => profiles.map(indexPlayer), [profiles]);
   const filteredProfiles = useMemo(() => {
     const query = searchText.trim();
-    return profiles
-      .filter((profile) => {
+    return indexed
+      .filter(({setting: profile}) => {
         if (activeCategory !== 'all' && profile.category !== activeCategory) {
           return false;
         }
@@ -108,58 +107,37 @@ export const ProsSettingsPage = () => {
           if ('min' in group && group.min !== undefined && speed < group.min) return false;
           if ('max' in group && group.max !== undefined && speed >= group.max) return false;
         }
-        if (!query) return true;
-
-        return matchesSearchText(
-          [
-            profile.name,
-            profile.kanaName,
-            profile.categoryLabel,
-            profile.contractDisplay,
-            profile.contractMaker,
-            profile.ball,
-            profile.tagline,
-            profile.summary,
-            profile.headSpeed,
-            profile.seasonYear,
-            profile.latestSourcePolicy,
-            profile.verifiedAt,
-            ...profile.strengths,
-            ...profile.sources.flatMap((source) => [source.title, source.notes, source.checkedAt]),
-            ...profile.clubs.flatMap((club) => [
-              club.category,
-              club.brand,
-              club.model,
-              club.loft,
-              club.specLabel,
-              club.shaftBrand,
-              club.shaftModel,
-              club.shaftWeight,
-              club.shaftFlex,
-              club.carryDistance,
-              club.totalDistance,
-              club.sourceNote,
-            ]),
-          ],
-          query
-        );
+        return true;
       })
-      .sort((a, b) => (a.kanaName || a.name).localeCompare(b.kanaName || b.name, 'ja'));
-  }, [activeCategory, activeHeadSpeed, activeKana, profiles, searchText]);
+      .flatMap(entry => {
+        const result = findPlayer(entry,query);
+        return result ? [{setting:entry.setting,...result}] : [];
+      })
+      .sort((a,b) => a.rank - b.rank ||
+        (a.setting.kanaName || a.setting.name).localeCompare(b.setting.kanaName || b.setting.name,'ja'));
+  }, [activeCategory, activeHeadSpeed, activeKana, indexed, searchText]);
 
-  const applyFilters = (next: { search?: string; category?: string; kana?: string; headSpeed?: string }) => {
-    setSearchParams(
+  const makeParams = (next: { search?: string; category?: string; kana?: string; headSpeed?: string }) => {
+    const params = new URLSearchParams(
       {
         ...(next.search ? { search: next.search } : {}),
         ...(next.category && next.category !== 'all' ? { category: next.category } : {}),
         ...(next.kana && next.kana !== 'all' ? { kana: next.kana } : {}),
         ...(next.headSpeed && next.headSpeed !== 'all' ? { headSpeed: next.headSpeed } : {}),
-      },
-      { replace: true }
+      }
     );
+    return params;
   };
 
 
+  const applyFilters = (next: Parameters<typeof makeParams>[0]) => setSearchParams(makeParams(next),{replace:true});
+  const filters = {category:activeCategory,kana:activeKana,headSpeed:activeHeadSpeed,search:searchText.trim()};
+  const listQuery = makeParams(filters).toString();
+  const options = [
+    {key:'category',label:'カテゴリ',items:profileCategories},
+    {key:'kana',label:'フリガナ',items:kanaGroups},
+    {key:'headSpeed',label:'ヘッドスピード',items:headSpeedGroups},
+  ] as const;
   const hasFilters=[activeCategory,activeKana,activeHeadSpeed].some(v=>v!=='all');
   const reset=()=>{setSearchText('');applyFilters({});};
   return (
@@ -176,7 +154,7 @@ export const ProsSettingsPage = () => {
           <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border bg-white px-3 focus-within:ring-2 focus-within:ring-emerald-700">
             <Search size={18} className="shrink-0 text-slate-500"/>
             <input type="search" value={searchText} onChange={e=>setSearchText(e.target.value)}
-              aria-label="選手名・メーカー・番手・クラブ名で検索" placeholder="選手名・メーカー・番手"
+              aria-label="選手名・メーカー・番手・クラブ名・ボールで検索" placeholder="選手名・型名・番手・ボール"
               className="h-12 min-w-0 flex-1 text-base outline-none placeholder:text-sm"/>
           </label>
           <button className="rounded-xl bg-emerald-800 px-4 font-bold text-white">検索</button>
@@ -191,87 +169,26 @@ export const ProsSettingsPage = () => {
           </div>
         </div>
         <div hidden={!expanded} id="player-filters" className="rounded-xl border bg-white p-4">
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {searchSuggestions.map((suggestion) => (
-                <button
-                  key={suggestion}
-                  onClick={() => {
-                    setSearchText(suggestion);
-                    applyFilters({ search: suggestion, category: activeCategory, kana: activeKana, headSpeed: activeHeadSpeed });
-                  }}
-                  className="min-h-11 rounded-full bg-white px-2.5 py-1 text-[11px] font-black text-slate-600 ring-1 ring-slate-100 transition hover:bg-golf-50 hover:text-golf-700"
-                >
-                  {suggestion}
-                </button>
-              ))}
-            </div>
-            <div className="mt-3.5 space-y-2.5">
-              <div>
-                <div className="mb-1.5 text-[11px] font-black tracking-[0.14em] text-slate-600">カテゴリ</div>
-                <div className="-mx-1 flex gap-2 flex-wrap px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                  {profileCategories.map((category) => (
-                    <button
-                      key={category.id}
-                      onClick={() =>
-                        applyFilters({ search: searchText.trim(), category: category.id, kana: activeKana, headSpeed: activeHeadSpeed })
-                      }
-                      className={`min-h-11 shrink-0 rounded-lg px-3.5 py-1.5 text-sm font-black transition ${
-                        activeCategory === category.id
-                          ? 'bg-trust-navy text-white'
-                          : 'bg-white text-slate-600 ring-1 ring-slate-100 hover:bg-slate-50'
-                      }`}
-                    >
-                      {category.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <div className="mb-1.5 text-[11px] font-black tracking-[0.14em] text-slate-600">フリガナ</div>
-                <div className="-mx-1 flex gap-2 flex-wrap px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                  {kanaGroups.map((group) => (
-                    <button
-                      key={group.id}
-                      onClick={() =>
-                        applyFilters({ search: searchText.trim(), category: activeCategory, kana: group.id, headSpeed: activeHeadSpeed })
-                      }
-                      className={`min-h-11 shrink-0 rounded-lg px-3.5 py-1.5 text-sm font-black transition ${
-                        activeKana === group.id
-                          ? 'bg-golf-700 text-white'
-                          : 'bg-white text-slate-600 ring-1 ring-slate-100 hover:bg-slate-50'
-                      }`}
-                    >
-                      {group.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <div className="mb-1.5 text-[11px] font-black tracking-[0.14em] text-slate-600">ヘッドスピード</div>
-                <div className="-mx-1 flex gap-2 flex-wrap px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                  {headSpeedGroups.map((group) => (
-                    <button
-                      key={group.id}
-                      onClick={() =>
-                        applyFilters({ search: searchText.trim(), category: activeCategory, kana: activeKana, headSpeed: group.id })
-                      }
-                      className={`min-h-11 shrink-0 rounded-lg px-3.5 py-1.5 text-sm font-black transition ${
-                        activeHeadSpeed === group.id
-                          ? 'bg-emerald-600 text-white'
-                          : 'bg-white text-slate-600 ring-1 ring-slate-100 hover:bg-slate-50'
-                      }`}
-                    >
-                      {group.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-
+          <div className="grid gap-3 sm:grid-cols-3">
+            {options.map(({key,label,items}) => (
+              <label key={key} className="flex items-center justify-between gap-2 text-sm font-bold sm:block">
+                {label}
+                <select className="min-h-11 w-1/2 rounded-lg border bg-white px-2 text-base font-normal sm:mt-1 sm:w-full"
+                  value={filters[key]} onChange={e=>applyFilters({...filters,[key]:e.target.value})}>
+                  {items.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}
+                </select>
+              </label>
+            ))}
+          </div>
           <button onClick={()=>setExpanded(false)} className="mt-3 min-h-11 w-full rounded-lg bg-emerald-800 font-bold text-white">{filteredProfiles.length}件の結果を見る</button>
         </div>
+        {!expanded && hasFilters && <div className="flex flex-wrap gap-2">
+          {options.map(({key,label,items}) => filters[key] !== 'all' &&
+            <button key={key} className="min-h-11 rounded-lg bg-emerald-50 px-3 text-sm font-bold text-emerald-900"
+              onClick={()=>applyFilters({...filters,[key]:'all'})}>
+              {label}　{items.find(item=>item.id===filters[key])?.label} ×
+            </button>)}
+        </div>}
       </section>
       <section className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
         {isLoading && (
@@ -290,14 +207,13 @@ export const ProsSettingsPage = () => {
           </div>
         )}
 
-        {filteredProfiles.map((setting) => {
+        {filteredProfiles.map(({setting,match,ballMatch}) => {
           const visuals = getProfileVisuals(setting.slug, setting.instagramHandle, { preferInstagramPortrait: true });
 
-          const match = searchText.trim() && setting.clubs.find(c=>matchesSearchText([c.model,c.brand,c.category,c.specLabel,c.shaftModel,c.loft,c.shaftBrand,c.shaftFlex],searchText));
           const club = match || setting.clubs.find(c=>c.category==='Driver') || setting.clubs[0];
 
           return (
-            <button
+            <Link to={'/pros/'+setting.slug} state={{listQuery}}
               key={setting.slug}
               onClick={() => {
                 trackEvent('view_setting_detail', {
@@ -309,9 +225,9 @@ export const ProsSettingsPage = () => {
                 if (searchText.trim()!==(searchParams.get('search') || '')) {
                   applyFilters({search:searchText.trim(),category:activeCategory,kana:activeKana,headSpeed:activeHeadSpeed});
                 }
-                navigate(`/pros/${setting.slug}`);
+
               }}
-              className="rounded-[1.125rem] bg-white p-2.5 text-left shadow-sm ring-1 ring-slate-200/80 transition-all hover:-translate-y-0.5 hover:ring-golf-300 hover:shadow-md md:rounded-[1.25rem] md:p-3"
+              className="flex flex-col justify-center rounded-[1.125rem] bg-white p-2.5 text-left shadow-sm ring-1 ring-slate-200/80 transition-all hover:-translate-y-0.5 hover:ring-golf-300 hover:shadow-md md:rounded-[1.25rem] md:p-3"
             >
               <div className="flex items-center gap-2.5">
 
@@ -320,19 +236,23 @@ export const ProsSettingsPage = () => {
                 <div className="min-w-0 [overflow-wrap:anywhere]">
                   <span className="font-bold">{setting.name}</span>
                   <span className="ml-2 inline-block text-xs text-slate-600">{setting.seasonYear && setting.clubs.length ? setting.seasonYear+'年' : '番手表確認中'}</span>
-                  {club && <p className="mt-1 text-sm text-slate-700"><b className="mr-2 text-emerald-800">{club.specLabel || club.category}</b>{club.model}</p>}
-                  {match && match.shaftModel && <p className="text-xs text-slate-600">{match.shaftModel} {match.shaftFlex}</p>}
-                  {searchText && !match && <p className="mt-1 text-xs text-slate-500">選手名・紹介文・資料などに一致</p>}
+                  {ballMatch ? <p className="mt-1 text-sm"><b className="mr-2 text-emerald-800">ボール</b>{setting.ball}</p> : club && <p className="mt-1 text-sm text-slate-700"><b className="mr-2 text-emerald-800">{club.specLabel || (club.category==='Driver'?'1W':club.category==='Putter'?'PT':club.category)}</b> {club.model}</p>}
+                  {match && (match.shaftModel || match.loft) && <p className="mt-1 text-xs leading-5 text-slate-600">
+                    {[match.loft,match.shaftModel,match.shaftWeight,match.shaftFlex].filter(Boolean).join(' ')}
+                  </p>}
+
                 </div>
                 <ArrowRight size={16} className="ml-auto shrink-0 text-slate-400" />
               </div>
-            </button>
+            </Link>
           );
         })}
 
         {!isLoading && filteredProfiles.length === 0 && profiles.length > 0 && (
           <div className="rounded-lg border border-slate-200 bg-white p-8 text-center text-sm font-bold text-slate-500">
-            条件に合うプロフィールが見つかりませんでした。
+            条件に合う選手が見つかりませんでした。
+            <p className="mt-2 font-normal">型名と番手は同じクラブの記録から探します。型名だけでもお試しください。</p>
+            <button onClick={reset} className="mt-2 min-h-11 text-emerald-800 underline">全選手を表示</button>
           </div>
         )}
       </section>

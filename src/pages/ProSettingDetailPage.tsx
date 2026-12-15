@@ -2,7 +2,8 @@ import { clubSearch } from '../lib/clubSearch.mjs';
 import { driverGuides, tournament, shaftGuides } from '../lib/driverGuides.mjs';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ChevronDown, Globe, Instagram, PlayCircle, ShoppingBag, Twitter } from 'lucide-react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { findPlayer, indexPlayer } from '../lib/playerSearch';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { getDriverDetailBySlug } from '../data/featuredSettings';
 import { trackEvent } from '../lib/analytics';
 import { fetchPublishedArticles, type PublicArticle } from '../lib/articles';
@@ -300,6 +301,10 @@ const pickRecommendedArticles = (articles: PublicArticle[], profileName: string)
 
 export const ProSettingDetailPage = () => {
   const navigate = useNavigate();
+  const {state} = useLocation();
+  const listQuery = typeof state?.listQuery === 'string' ? state.listQuery : '';
+  const listPath = listQuery ? '/pros?' + listQuery : '/pros';
+  const [showShafts,setShowShafts] = useState(false);
   const { slug } = useParams<{ slug: string }>();
   const [setting, setSetting] = useState<PublicSettingProfile | null>(null);
   const [relatedArticles, setRelatedArticles] = useState<PublicArticle[]>([]);
@@ -519,7 +524,7 @@ export const ProSettingDetailPage = () => {
       <div className="min-h-[60vh] rounded-[1.5rem] bg-white p-7 text-center shadow-sm ring-1 ring-slate-200/80 md:rounded-[2rem] md:p-8">
         <h1 className="text-3xl font-black text-trust-navy">セッティングが見つかりません。</h1>
         <button
-          onClick={() => navigate('/pros')}
+          onClick={() => navigate(listPath)}
           className="mt-6 inline-flex items-center gap-2 rounded-full bg-trust-navy px-5 py-3 text-sm font-black text-white"
         >
           一覧へ戻る
@@ -578,6 +583,8 @@ export const ProSettingDetailPage = () => {
     }));
   };
 
+  const result = listQuery ? findPlayer(indexPlayer(setting), new URLSearchParams(listQuery).get('search') || '') : null;
+  const matched = result?.match;
   const hasCarry = setting.clubs.some(c=>c.carryDistance!=null);
   const hasTotal = setting.clubs.some(c=>c.totalDistance!=null);
   const mode = !hasCarry ? 'total' : !hasTotal ? 'carry' : distanceMode;
@@ -586,7 +593,7 @@ export const ProSettingDetailPage = () => {
   return (
     <div className="mx-auto min-h-screen max-w-6xl pb-12 [overflow-wrap:anywhere]">
       <nav className="mb-2 flex items-center justify-between text-sm font-bold text-emerald-800">
-        <a href="/pros" className="flex min-h-11 items-center gap-1"><ArrowLeft size={16}/>選手一覧</a>
+        <Link to={listPath} replace={Boolean(listQuery)} className="flex min-h-11 items-center gap-1"><ArrowLeft size={16}/>{listQuery?'検索結果に戻る':'選手一覧'}</Link>
         {setting.sources.length>0 && <a href="#sources" className="flex min-h-11 items-center">出典を見る ↓</a>}
       </nav>
       <header className="flex items-center gap-3 sm:gap-5">
@@ -600,7 +607,7 @@ export const ProSettingDetailPage = () => {
         </div>
       </header>
       {!setting.clubs.length && <p className="my-4 text-sm leading-6">{setting.summary}</p>}
-      <details key={setting.slug} className="my-2 border-b border-slate-200">
+      <details open={result?.ballMatch} key={setting.slug} className="my-2 border-b border-slate-200">
         <summary className="cursor-pointer py-3 text-sm font-bold text-emerald-800">プロフィール・使用ボール・スコア</summary>
         <div className="mb-3 rounded-xl bg-white p-4">
           <p className="text-sm text-slate-600">{setting.kanaName}　{setting.type} {setting.age ? setting.age+'歳' : ''}</p>
@@ -686,7 +693,7 @@ export const ProSettingDetailPage = () => {
               {setting.categoryLabel}
             </button>
             <button
-              onClick={() => navigate('/pros')}
+              onClick={() => navigate(listPath)}
               className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-black text-emerald-900 transition hover:bg-emerald-100 md:text-sm"
             >
               一覧で探す
@@ -749,9 +756,24 @@ export const ProSettingDetailPage = () => {
             </aside>
           )}
 
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 text-sm font-bold text-emerald-800">
+            {matched && <button className="min-h-11 underline underline-offset-4" onClick={()=>{
+              const row = document.getElementById('matched-club');
+              row?.focus({preventScroll:true});
+              row?.scrollIntoView({block:'center'});
+            }}>検索した{formatClubLabel(matched.category,matched.specLabel)}へ ↓</button>}
+            {setting.clubs.some(c=>c.shaftModel || c.shaftBrand) &&
+              <button className="min-h-11 rounded-lg border border-emerald-200 bg-white px-3 aria-pressed:bg-emerald-800 aria-pressed:text-white md:hidden"
+                aria-pressed={showShafts} onClick={()=>setShowShafts(!showShafts)}>
+                {showShafts?'シャフトを隠す':'シャフトを一覧表示'}
+              </button>}
+            <a href={(comparison || shaftGuide)?.path || '/clubs/drivers'} className="inline-flex min-h-11 items-center">
+              {comparison ? comparison.model+'を比較' : shaftGuide ? 'シャフトを比較' : 'ドライバー比較'} →
+            </a>
+          </div>
           <p className="my-2 text-xs leading-5 text-slate-600">{useEstimates && '飛距離は本人の目安で、キャリーと総距離の区別はありません。'} 番手を開くと仕様・購入先（広告）を確認できます。</p>
           <div className="overflow-hidden rounded-xl border border-slate-200">
-            <div className="grid grid-cols-[3.3rem_minmax(0,1fr)_4.5rem_1rem] items-center gap-2 bg-slate-100 px-3 py-2 text-xs font-bold text-slate-600 md:grid-cols-[5rem_2fr_1.7fr_5rem_6rem_1rem] md:px-5">
+            <div className="grid grid-cols-[3.3rem_minmax(0,1fr)_4.5rem_1rem] items-center gap-2 bg-slate-100 px-3 py-2 text-xs font-bold text-slate-600 md:grid-cols-[5rem_2fr_1.7fr_5rem_6rem_1rem] md:px-5 max-[360px]:grid-cols-[2.5rem_minmax(0,1fr)_3.6rem_1rem] max-[360px]:gap-1.5">
               <span>番手</span><span>モデル</span><span className="hidden md:block">シャフト・硬さ</span><span className="hidden md:block">ロフト</span><span className="text-right">{hasDistance ? distanceTitle : '仕様'}</span>
             </div>
             <div className="divide-y divide-slate-200 bg-white">
@@ -794,14 +816,18 @@ export const ProSettingDetailPage = () => {
                             club_category: club.category,
                           });
                         }}
+                        id={club===matched?'matched-club':undefined}
                         aria-expanded={isExpanded}
 
-                        className="grid w-full grid-cols-[3.3rem_minmax(0,1fr)_4.5rem_1rem] items-center gap-2 px-3 py-3 text-left hover:bg-emerald-50 aria-expanded:bg-emerald-50 md:grid-cols-[5rem_2fr_1.7fr_5rem_6rem_1rem] md:px-5 max-[360px]:grid-cols-[2.5rem_minmax(0,1fr)_3.6rem_1rem] max-[360px]:gap-1.5"
+                        className="grid w-full [&:is(#matched-club)]:bg-emerald-50 grid-cols-[3.3rem_minmax(0,1fr)_4.5rem_1rem] items-center gap-2 px-3 py-3 text-left hover:bg-emerald-50 aria-expanded:bg-emerald-50 md:grid-cols-[5rem_2fr_1.7fr_5rem_6rem_1rem] md:px-5 max-[360px]:grid-cols-[2.5rem_minmax(0,1fr)_3.6rem_1rem] max-[360px]:gap-1.5"
                       >
                         <span className="text-sm font-black text-emerald-800">{formatClubLabel(club.category,club.specLabel)}</span>
                         <span className="min-w-0 text-sm font-bold leading-5 md:text-base">
                           {club.brand && !club.model.toLowerCase().startsWith(club.brand.toLowerCase()) && <span className="block text-xs font-medium text-slate-600">{club.brand}</span>}
                           {club.model}
+                          {showShafts && <span className="mt-1 block text-xs font-medium leading-5 text-slate-700 md:hidden">
+                            {[shaftLabel,club.shaftWeight,club.shaftFlex].filter(Boolean).join(' ')}
+                          </span>}
                         </span>
                         <span className="hidden text-sm text-slate-700 md:block">{[shaftLabel,club.shaftWeight,club.shaftFlex].filter(Boolean).join(' ') || EMPTY_LABEL}</span>
                         <span className="hidden text-sm md:block">{club.loft || EMPTY_LABEL}</span>
@@ -840,9 +866,9 @@ export const ProSettingDetailPage = () => {
                           ) : null}
 
 
-                          <p className="mt-3 text-xs leading-5 text-slate-600">広告・販売店の検索結果には別の番手やヘッド単体も含まれます。ロフト・左右・シャフトもご確認ください。</p>
+                          <p className="mt-3 text-xs leading-5 text-slate-600">広告・各店で型名を検索します。別の番手やヘッド単体も含まれるため、ロフト・左右・シャフトをご確認ください。</p>
                           {searchChoice}
-                          <div className="mt-3 flex flex-wrap gap-2">
+                          <div className="mt-3 grid gap-2 sm:grid-cols-3">
                             <a
                               href={getAffiliateUrl(club.brand || '', search.term, 'RAKUTEN')}
                               target="_blank"
@@ -860,9 +886,9 @@ export const ProSettingDetailPage = () => {
                                   club_category: club.category,
                                 });
                               }}
-                              className="inline-flex min-h-11 min-w-[7rem] flex-1 items-center justify-center rounded-full bg-[#bf0000] px-4 py-2.5 text-xs font-black text-white"
+                              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#bf0000] px-4 py-2.5 text-xs font-black text-white"
                             >
-                              楽天で検索
+                              楽天市場で検索
                             </a>
                             <a
                               href={getAffiliateUrl(club.brand || '', search.term, 'AMAZON')}
@@ -881,7 +907,7 @@ export const ProSettingDetailPage = () => {
                                   club_category: club.category,
                                 });
                               }}
-                              className="inline-flex min-h-11 min-w-[7rem] flex-1 items-center justify-center rounded-full bg-slate-800 px-4 py-2.5 text-xs font-black text-white"
+                              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-slate-800 px-4 py-2.5 text-xs font-black text-white"
                             >
                               Amazonで検索
                             </a>
@@ -902,9 +928,9 @@ export const ProSettingDetailPage = () => {
                                   club_category: club.category,
                                 });
                               }}
-                              className="inline-flex min-h-11 min-w-[7rem] flex-1 items-center justify-center rounded-full bg-orange-600 px-4 py-2.5 text-xs font-black text-white"
+                              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-orange-700 px-2 py-2.5 text-xs font-black text-white"
                             >
-                              Yahoo!で検索
+                              Yahoo!ショッピングで検索
                             </a>
                             {isDriver && driverDetail ? (
                               <button

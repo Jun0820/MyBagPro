@@ -92,3 +92,12 @@ export const matchesSearchText = (values: SearchValue[], query: SearchValue) => 
   const index = buildSearchIndex(values);
   return variants.some((variant) => index.includes(variant));
 };
+
+// Match aliases only for a whole term. A single "u" in Tour is not a utility.
+export function playerTermVariants(term: string) {
+  const key = normalizeSearchText(term);
+  const hybrid = key.match(/^([2-9])(?:h|ut?|番ゆてぃりてぃ|番はいぶりっど)$/);
+  if (hybrid) return ['h','u','ut'].map(suffix=>hybrid[1]+suffix);
+  const group = normalizedAliasGroups.find(items => items.includes(key));
+  return group?.filter(item => item.length > 1 || item === key) ?? [key];
+}
