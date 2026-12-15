@@ -25,3 +25,11 @@ for(const [from,to] of [
   ['golf-ball-how-to-choose-driver-iron-wedge-2026','pro-v1-v1x-2025-ball-comparison'],
   ['wedge-how-many-amateur-setting-2026','x-forged-wedge-52-58-2026']
 ]) assert.equal(nextReads(articles.find(a=>a.slug===from),articles)[0]?.slug,to);
+for(const [q,slug,source] of [
+  ['G440 MAX 4W','g440-max-3w-4w-5w','erina-hara-2026-setting-update'],
+  ['ゼットスター XV','srixon-z-star-xv-diamond-2025','kohei-okada-2026-setting-update'],
+  ['Z-STAR DIAMOND','srixon-z-star-xv-diamond-2025','kokone-yoshimoto-2026-setting-update']
+]){
+  assert.equal(search(q)[0]?.slug,slug);
+  assert.equal(nextReads(articles.find(a=>a.slug===source),articles)[0]?.slug,slug);
+}

@@ -1,4 +1,4 @@
-const aliases = [['プロv1','prov1'],['プロv1x','prov1x'],['xフォージド','xforged'],['ピン','ping'],['テーラーメイド','taylormade'],['キャロウェイ','callaway'],['スリクソン','srixon'],['タイトリスト','titleist'],['ドライバー','driver','1w'],['ウェッジ','ウエッジ','wedge'],['ユーティリティ','ユーティリティー','ハイブリッド','ut'],['フェアウェイウッド','fw'],['パター','putter']];
+const aliases = [['zstar','zスター','ゼットスター'],['diamond','ダイヤモンド'],['プロv1','prov1'],['プロv1x','prov1x'],['xフォージド','xforged'],['ピン','ping'],['テーラーメイド','taylormade'],['キャロウェイ','callaway'],['スリクソン','srixon'],['タイトリスト','titleist'],['ドライバー','driver','1w'],['ウェッジ','ウエッジ','wedge'],['ユーティリティ','ユーティリティー','ハイブリッド','ut'],['フェアウェイウッド','fw'],['パター','putter']];
 const normalize = text => text.normalize('NFKC').toLowerCase().replace(/(\d)度/g,'$1°').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s・‐−-]/g,'');
 const terms = aliases.map(group=>group.map(normalize));
 export function indexArticle(a) {
@@ -26,6 +26,11 @@ function topics(a) {
 }
 const profile = a=>a.relatedProfileSlug || a.related_profile_slug;
 const comparisonFor = new Map([
+  ['erina-hara-2026-setting-update','g440-max-3w-4w-5w'],
+  ['yusaku-hosono-2026-setting-update','g440-max-3w-4w-5w'],
+  ['g440-7w-4h-spec-comparison-2026','g440-max-3w-4w-5w'],
+  ['kohei-okada-2026-setting-update','srixon-z-star-xv-diamond-2025'],
+  ['kokone-yoshimoto-2026-setting-update','srixon-z-star-xv-diamond-2025'],
   ['golf-ball-how-to-choose-driver-iron-wedge-2026','pro-v1-v1x-2025-ball-comparison'],
   ['ball-diagnosis-purpose','pro-v1-v1x-2025-ball-comparison'],
   ['wedge-how-many-amateur-setting-2026','x-forged-wedge-52-58-2026'],

@@ -551,6 +551,12 @@ export const ProSettingDetailPage = () => {
 
   const visuals = getProfileVisuals(setting.slug, setting.instagramHandle);
   const shaftGuide = shaftGuides.find(g=>g.rows.some(r=>r.slug===setting.slug));
+  const comparisonLink = (slug:string, label:string) => (
+    <Link to={'/articles/'+slug} className="my-2 flex min-h-12 items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-white px-3 py-2 text-sm font-bold leading-6 text-emerald-900"
+      onClick={()=>trackEvent('article_journey_click',{source_page:'pro_setting_detail',profile_slug:setting.slug,article_slug:slug,journey_id:'equipment_compare',destination:'/articles/'+slug})}>
+      {label}<ArrowRight size={16} className="shrink-0"/>
+    </Link>
+  );
   const primaryModel = driverVariant(driverClub)?.model;
   const comparison = primaryModel && driverGuides.find(g=>g.model===primaryModel) || undefined;
   const observations = setting.sources.filter(source => source.notes && source.title.startsWith('用具別記録｜'));
@@ -614,6 +620,7 @@ export const ProSettingDetailPage = () => {
           <summary className="min-h-12 cursor-pointer py-3 text-sm font-bold text-emerald-900">
             {setting.seasonYear && observations.length ? setting.seasonYear+'年の使用ボール' : '使用ボール'}　{setting.ball}
           </summary>
+          {/Z[- ]?STAR\b/i.test(setting.ball) && comparisonLink('srixon-z-star-xv-diamond-2025','Z-STAR・XV・ダイヤモンドを比較（2025年モデル）')}
           <EquipmentShops slug={setting.slug} name={setting.name} ball={setting.ball}/>
         </details>
       )}
@@ -820,6 +827,9 @@ export const ProSettingDetailPage = () => {
                           ) : null}
 
 
+                          {club.category==='Fairway Wood' && /^G440 MAX(?: Fairway Wood| フェアウェイウッド|（17度）)?$/i.test(club.model)
+                            && /^(3|4|5|7)W$/.test(club.specLabel||'')
+                            && comparisonLink('g440-max-3w-4w-5w','G440 MAXの3W・4W・5W・7Wを長さとロフトで比較')}
                           {guide && examples && (
                             <div className="mt-3 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-950">
                               <p className="font-bold">{guide.model} のロフト別使用例</p>
