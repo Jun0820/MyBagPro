@@ -328,7 +328,7 @@ export const AccountAuth: React.FC<AccountAuthProps> = ({
                         {creatingGolfId || diagnosing ? '新規登録' : 'JOIN'}
                     </button>
                 </div>
-                <h2 className="mb-2 text-[1.8rem] font-black tracking-tight text-trust-navy md:text-[2.25rem]">
+                <h2 className="mb-2 text-[clamp(1.25rem,6.4vw,1.75rem)] font-black tracking-tight text-trust-navy">
                     {creatingGolfId ? (isRegister ? 'Golf IDを作る' : 'Golf IDにログイン') : isRegister ? '無料登録して診断へ' : 'ログインして診断へ'}
                 </h2>
                 <p className="text-sm font-bold leading-6 text-slate-500">
