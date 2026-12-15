@@ -1,4 +1,4 @@
-const aliases = [['zstar','zスター','ゼットスター'],['diamond','ダイヤモンド'],['プロv1','prov1'],['プロv1x','prov1x'],['xフォージド','xforged'],['ピン','ping'],['テーラーメイド','taylormade'],['キャロウェイ','callaway'],['スリクソン','srixon'],['タイトリスト','titleist'],['ドライバー','driver','1w'],['ウェッジ','ウエッジ','wedge'],['ユーティリティ','ユーティリティー','ハイブリッド','ut'],['フェアウェイウッド','fw'],['パター','putter']];
+const aliases = [['クアンタム','quantum'],['4u','4h','4ut'],['zstar','zスター','ゼットスター'],['diamond','ダイヤモンド'],['プロv1','prov1'],['プロv1x','prov1x'],['xフォージド','xforged'],['ピン','ping'],['テーラーメイド','taylormade'],['キャロウェイ','callaway'],['スリクソン','srixon'],['タイトリスト','titleist'],['ドライバー','driver','1w'],['ウェッジ','ウエッジ','wedge'],['ユーティリティ','ユーティリティー','ハイブリッド','ut'],['フェアウェイウッド','fw'],['パター','putter']];
 const normalize = text => text.normalize('NFKC').toLowerCase().replace(/(\d)度/g,'$1°').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s・‐−-]/g,'');
 const terms = aliases.map(group=>group.map(normalize));
 export function indexArticle(a) {
@@ -26,6 +26,10 @@ function topics(a) {
 }
 const profile = a=>a.relatedProfileSlug || a.related_profile_slug;
 const comparisonFor = new Map([
+  ['momoka-miura-latest-public-setting','quantum-max-fast-5w-4u'],
+  ['saiki-fujita-2026-setting-update','g440-lst-max-5w'],
+  ['ai-suzuki-2026-setting-update','g440-lst-max-5w'],
+  ['g440-max-3w-4w-5w','g440-lst-max-5w'],
   ['erina-hara-2026-setting-update','g440-max-3w-4w-5w'],
   ['yusaku-hosono-2026-setting-update','g440-max-3w-4w-5w'],
   ['g440-7w-4h-spec-comparison-2026','g440-max-3w-4w-5w'],

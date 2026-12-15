@@ -1,5 +1,5 @@
 import { EquipmentShops } from '../components/EquipmentShops';
-import { clubSearch, driverVariant } from '../lib/clubSearch.mjs';
+import { clubSearch, driverVariant, equipmentArticle } from '../lib/clubSearch.mjs';
 import { driverGuides, loftLabel, tournament, shaftGuides } from '../lib/driverGuides.mjs';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ChevronDown, Globe, Instagram, PlayCircle, ShoppingBag, Twitter } from 'lucide-react';
@@ -739,6 +739,7 @@ export const ProSettingDetailPage = () => {
                 const clubKey = `${setting.slug}-${club.category}-${index}`;
                 const isExpanded = Boolean(expandedClubKeys[clubKey]);
                 const broad = Boolean(broadSearch[clubKey]);
+                const equipmentSlug = equipmentArticle(club);
                 const variant = driverVariant(club);
                 const guide = variant && driverGuides.find(g=>g.model===variant.model);
                 const examples = guide?.rows.filter((row,i,rows)=>rows.findIndex(r=>r.loft===row.loft)===i);
@@ -827,6 +828,9 @@ export const ProSettingDetailPage = () => {
                           ) : null}
 
 
+                          {equipmentSlug && comparisonLink(equipmentSlug,equipmentSlug==='g440-lst-max-5w'
+                            ? 'G440の5WはLSTとMAXでどう違う？'
+                            : 'QUANTUM MAX FASTの5Wと4Uを比較')}
                           {club.category==='Fairway Wood' && /^G440 MAX(?: Fairway Wood| フェアウェイウッド|（17度）)?$/i.test(club.model)
                             && /^(3|4|5|7)W$/.test(club.specLabel||'')
                             && comparisonLink('g440-max-3w-4w-5w','G440 MAXの3W・4W・5W・7Wを長さとロフトで比較')}

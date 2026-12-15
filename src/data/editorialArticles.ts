@@ -5,6 +5,14 @@ import editorialSource from '../../docs/editorial-articles-2026-12-06.json?raw';
 export const editorialArticles: PublicArticle[] = JSON.parse(editorialSource).articles;
 
 export const articleProducts: Record<string, { brand: string; model: string; spec: string }[]> = {
+  'quantum-max-fast-5w-4u': [
+    {brand:'Callaway',model:'QUANTUM MAX FAST フェアウェイウッド 5W メンズ',spec:'国内メンズ標準は19°、43インチ。W#5の表示を確認。'},
+    {brand:'Callaway',model:'QUANTUM MAX FAST ユーティリティ 4H メンズ',spec:'国内メンズ標準は22°、39.875インチ。4Uと4Hはここでは同じ番手。'},
+  ],
+  'g440-lst-max-5w': [
+    {brand:'PING',model:'G440 LST フェアウェイウッド 5W',spec:'19°・標準42.5インチ。LSTの5番を確認。'},
+    {brand:'PING',model:'G440 MAX フェアウェイウッド 5W',spec:'19°・標準42.5インチ。MAXとSFTの違いに注意。'},
+  ],
   'g440-max-3w-4w-5w': [
     {brand:'PING', model:'G440 MAX フェアウェイウッド 3W', spec:'15°・標準43インチ。ティーからの使い勝手も確認。'},
     {brand:'PING', model:'G440 MAX フェアウェイウッド 4W', spec:'17°・標準43インチ。3Wと同じ長さ。'},

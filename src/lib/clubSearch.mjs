@@ -41,3 +41,13 @@ export function driverVariant(club) {
   const [brand,model]=match;
   return {brand,model,term:model.replace('◆◆◆','トリプルダイヤモンド')+' ドライバー'};
 }
+
+// Require the category and number as well as the exact retail variant.
+export function equipmentArticle({brand,category,model,specLabel}) {
+  if (/^Callaway$/i.test(brand) && (
+    (category==='Fairway Wood' && specLabel==='5W' && /^QUANTUM MAX FAST Fairway Wood$/i.test(model)) ||
+    (category==='Utility' && specLabel==='4U' && /^QUANTUM MAX FAST (Hybrid|Utility)$/i.test(model))
+  )) return 'quantum-max-fast-5w-4u';
+  if (/^PING$/i.test(brand) && category==='Fairway Wood' && specLabel==='5W' &&
+      /^G440 (LST|MAX)( Fairway Wood)?$/i.test(model)) return 'g440-lst-max-5w';
+}

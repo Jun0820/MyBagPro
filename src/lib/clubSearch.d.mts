@@ -3,3 +3,4 @@ export function clubSearch(slug:string, club:PublicBagClub, broad?:boolean):{
   term:string;spec:string;params:Record<string,string>;
 };
 export function driverVariant(club?:PublicBagClub): {brand:string;model:string;term:string}|undefined;
+export function equipmentArticle(club:PublicBagClub): 'quantum-max-fast-5w-4u'|'g440-lst-max-5w'|undefined;

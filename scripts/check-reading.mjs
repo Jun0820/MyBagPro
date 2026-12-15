@@ -33,3 +33,25 @@ for(const [q,slug,source] of [
   assert.equal(search(q)[0]?.slug,slug);
   assert.equal(nextReads(articles.find(a=>a.slug===source),articles)[0]?.slug,slug);
 }
+
+import {equipmentArticle} from '../src/lib/clubSearch.mjs';
+import {profiles} from './search-pages.mjs';
+for(const [q,slug,from] of [
+  ['クアンタム MAX FAST 4H','quantum-max-fast-5w-4u','momoka-miura-latest-public-setting'],
+  ['G440 LST MAX 5W','g440-lst-max-5w','saiki-fujita-2026-setting-update']
+]){
+  assert.equal(search(q)[0]?.slug,slug);
+  assert.equal(nextReads(articles.find(a=>a.slug===from),articles)[0]?.slug,slug);
+}
+const matches=[];
+for (const {profile,bagItems} of profiles) for(const c of bagItems){
+  const club={brand:c.brand,model:c.model_name,specLabel:c.spec_label,category:c.category};
+  const slug=equipmentArticle(club);
+  if(!slug) continue;
+  assert.ok(articles.some(a=>a.slug===slug));
+  matches.push([profile.slug,c.spec_label,slug].join('/'));
+  for(const change of [{specLabel:'3W'},{category:'Driver'},{model:'G440 SFT'},{model:'QUANTUM MAX Hybrid'}])
+    assert.equal(equipmentArticle({...club,...change}),undefined);
+}
+for(const expected of ['momoka-miura/4U/quantum-max-fast-5w-4u','momoka-miura/5W/quantum-max-fast-5w-4u','saiki-fujita/5W/g440-lst-max-5w','ai-suzuki/5W/g440-lst-max-5w']) assert.ok(matches.includes(expected));
+console.log('Matched player equipment',matches.length);
