@@ -1,5 +1,13 @@
 
-const AMAZON_ASSOCIATE_TAG = import.meta.env.VITE_AMAZON_ASSOCIATE_TAG?.trim() || 'funrecipe02-22';
+const defaultAmazonTag = import.meta.env.VITE_AMAZON_ASSOCIATE_TAG?.trim() || 'funrecipe02-22';
+// Shared bundle: use the actual host, including both www and apex domains.
+const getAmazonTag = () => {
+    const host = typeof window === 'undefined' ? '' : window.location.hostname.toLowerCase();
+    if (/^(www\.)?mybagpro\.jp$/.test(host)) return 'mybagprojp-22';
+    if (/^(www\.)?golfid\.jp$/.test(host)) return 'golfidjp-22';
+    return defaultAmazonTag;
+};
+
 const configuredRakutenId = import.meta.env.VITE_RAKUTEN_AFFILIATE_ID?.trim();
 // The production environment still contains the superseded public tracking ID.
 const RAKUTEN_AFFILIATE_ID = !configuredRakutenId || configuredRakutenId === '1f433d4e.d742b51d.1f433d4f.c13174af'
@@ -38,7 +46,7 @@ export const getAffiliateUrl = (brand: string, modelName: string, shop: Affiliat
 
     switch (shopId) {
         case 'AMAZON':
-            return `https://www.amazon.co.jp/s?k=${query}&tag=${AMAZON_ASSOCIATE_TAG}`;
+            return `https://www.amazon.co.jp/s?k=${query}&tag=${getAmazonTag()}`;
         case 'RAKUTEN':
             return rakutenAffiliateUrl(`https://search.rakuten.co.jp/search/mall/${query}`);
         case 'RAKUTEN_GOLF_PARTNER':

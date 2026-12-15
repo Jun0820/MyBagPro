@@ -51,3 +51,23 @@ for(const model of ['Qi4D MAX','G440 SFT','QUANTUM Triple Diamond S','QUANTUM MA
 assert.equal(driverVariant({model:'G440 MAX',category:'Fairway Wood'}),undefined);
 assert.equal(driverVariant({model:'Qi4D',category:'Driver',brand:'PING'}),undefined);
 console.log('Driver matches and three shop URLs:', matches.size);
+
+// Verify shared client bundle routing, without making requests to shops.
+for (const [hostname,tag,sid] of [
+  ['www.mybagpro.jp','mybagprojp-22','3789994'],
+  ['mybagpro.jp','mybagprojp-22','3789994'],
+  ['www.golfid.jp','golfidjp-22','3789995'],
+  ['golfid.jp','golfidjp-22','3789995'],
+  ['mybagpro.jp.invalid','funrecipe02-22','3789994'],
+]) {
+  globalThis.window={location:{hostname}};
+  try {
+    for(const term of ['Qi4D LS ドライバー','TP5x ゴルフボール','MG4 ウェッジ 52']){
+      const url=new URL(getAffiliateUrl('TaylorMade',term,'AMAZON'));
+      assert.deepEqual(url.searchParams.getAll('tag'),[tag],hostname);
+      assert.equal(url.searchParams.get('k'),'TaylorMade '+term);
+      assert.equal(new URL(getAffiliateUrl('TaylorMade',term,'YAHOO')).searchParams.get('sid'),sid);
+    }
+  } finally {delete globalThis.window}
+}
+console.log('PASS host-specific Amazon tags and Yahoo IDs');
