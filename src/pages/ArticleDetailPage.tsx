@@ -406,6 +406,17 @@ export const ArticleDetailPage = () => {
         <div className="mt-5 max-w-4xl space-y-4 md:mt-6">
           {richBlocks.map((block, blockIndex) => {
             if (block.type === 'table') {
+              if (block.headers.length===3 && [block.headers,...block.rows].every(row=>row.length===3 && row.every(cell=>cell.length<=12 && !cell.includes('[')))) {
+                return <table key={blockIndex} className="w-full table-fixed overflow-hidden rounded-xl text-center text-sm leading-6 ring-1 ring-slate-200">
+                  <thead className="bg-emerald-900 text-white"><tr>{block.headers.map((text,i)=>
+                    <th key={i} scope="col" className="px-1 py-3 font-bold">{text}</th>)}</tr></thead>
+                  <tbody>{block.rows.map(([label,...cells],i)=>
+                    <tr key={i} className="border-t border-slate-200 even:bg-slate-50">
+                      <th scope="row" className="px-1 py-3 font-medium text-slate-600">{label}</th>
+                      {cells.map((text,j)=><td key={j} className="px-1 py-3 font-bold text-slate-900">{text}</td>)}
+                    </tr>)}</tbody>
+                </table>;
+              }
               return <div key={`table-${blockIndex}`} className="max-w-full overflow-x-auto rounded-lg border border-slate-200" tabIndex={0} role="region" aria-label="記事の比較表（横にスクロールできます）">
                 <p className="bg-slate-50 px-3 py-2 text-xs text-slate-600 sm:hidden">表は左右にスクロールできます</p>
                 <table className="w-full min-w-[480px] text-left text-sm leading-7">
@@ -515,16 +526,16 @@ export const ArticleDetailPage = () => {
           })}
         </div>
         {articleProducts[article.slug] && (
-          <section className="mt-8 border-t border-slate-200 pt-6" aria-label="記事で紹介したクラブの購入先">
-            <h2 className="text-xl font-black text-trust-navy">比較したクラブの価格・在庫を見る</h2>
-            <p className="mt-2 text-sm leading-7 text-slate-600">広告：アフィリエイトリンクを含みます。各ショップの検索結果で、番手・シャフト・左右・新品中古・送料を揃えて比較してください。</p>
+          <section className="mt-8 border-t border-slate-200 pt-6" aria-label="記事で比較した商品の検索先">
+            <h2 className="text-xl font-black text-trust-navy">比較したモデルを販売店で探す</h2>
+            <p className="mt-2 text-sm leading-7 text-slate-600">広告を含みます。各店の検索結果が開きます。同じ仕様の在庫は未確認です。年式・新品中古・送料をそろえて比べてください。</p>
             <div className="mt-4 grid gap-4 md:grid-cols-2">
               {articleProducts[article.slug].map((product) => <div key={product.model} className="min-w-0 rounded-lg bg-slate-50 p-4">
                 <h3 className="font-black text-trust-navy">{product.brand} {product.model}</h3>
                 <p className="mt-2 text-sm text-slate-600">{product.spec}</p>
                 <div className="mt-4 grid gap-2">
-                  {AFFILIATE_SHOPS.filter((shop) => ['RAKUTEN', 'YAHOO', 'AMAZON'].includes(shop.id)).map((shop) => <a key={shop.id} href={getAffiliateUrl(product.brand, product.model, shop.id)} target="_blank" rel="sponsored noopener noreferrer" className="flex min-h-12 items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-golf-700" onClick={() => trackEvent('click_affiliate_shop', { source_page: 'article_product_comparison', article_slug: article.slug, product_name: `${product.brand} ${product.model}`, shop_id: shop.id, shop_name: shop.name })}>
-                    {shop.name}で価格・在庫を確認 <ArrowRight size={16} className="shrink-0" />
+                  {AFFILIATE_SHOPS.filter((shop) => ['RAKUTEN', 'YAHOO', 'AMAZON'].includes(shop.id)).map((shop) => <a key={shop.id} href={getAffiliateUrl(product.brand, product.model, shop.id)} target="_blank" rel="sponsored noopener noreferrer" className="flex min-h-12 items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-golf-700" onClick={() => trackEvent('click_affiliate_shop', { source_page: 'article_product_comparison', destination_type: 'shop_search', article_slug: article.slug, product_name: `${product.brand} ${product.model}`, shop_id: shop.id, shop_name: shop.name })}>
+                    {shop.name}で検索 <ArrowRight size={16} className="shrink-0" />
                   </a>)}
                 </div>
               </div>)}

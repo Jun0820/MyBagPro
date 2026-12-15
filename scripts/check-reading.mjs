@@ -15,3 +15,13 @@ for(const a of articles){
   assert.equal(new Set(next.map(b=>b.slug)).size,next.length);
 }
 console.log(articles.length,'articles',search('','column').length,'columns',n,'with related links');
+for (const [q,slug] of [
+  ['プロＶ１ｘ ボール','pro-v1-v1x-2025-ball-comparison'],
+  ['Pro V1x 2025','pro-v1-v1x-2025-ball-comparison'],
+  ['Ｘフォージド ５２度','x-forged-wedge-52-58-2026'],
+  ['X FORGED 58°','x-forged-wedge-52-58-2026'],
+]) assert.equal(search(q)[0]?.slug,slug,q);
+for(const [from,to] of [
+  ['golf-ball-how-to-choose-driver-iron-wedge-2026','pro-v1-v1x-2025-ball-comparison'],
+  ['wedge-how-many-amateur-setting-2026','x-forged-wedge-52-58-2026']
+]) assert.equal(nextReads(articles.find(a=>a.slug===from),articles)[0]?.slug,to);

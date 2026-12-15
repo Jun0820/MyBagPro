@@ -1,5 +1,5 @@
-const aliases = [['ピン','ping'],['テーラーメイド','taylormade'],['キャロウェイ','callaway'],['スリクソン','srixon'],['タイトリスト','titleist'],['ドライバー','driver','1w'],['ウェッジ','ウエッジ','wedge'],['ユーティリティ','ユーティリティー','ハイブリッド','ut'],['フェアウェイウッド','fw'],['パター','putter']];
-const normalize = text => text.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s・‐−-]/g,'');
+const aliases = [['プロv1','prov1'],['プロv1x','prov1x'],['xフォージド','xforged'],['ピン','ping'],['テーラーメイド','taylormade'],['キャロウェイ','callaway'],['スリクソン','srixon'],['タイトリスト','titleist'],['ドライバー','driver','1w'],['ウェッジ','ウエッジ','wedge'],['ユーティリティ','ユーティリティー','ハイブリッド','ut'],['フェアウェイウッド','fw'],['パター','putter']];
+const normalize = text => text.normalize('NFKC').toLowerCase().replace(/(\d)度/g,'$1°').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s・‐−-]/g,'');
 const terms = aliases.map(group=>group.map(normalize));
 export function indexArticle(a) {
   const title=normalize(a.title);
@@ -25,9 +25,16 @@ function topics(a) {
   return new Set(text.match(/g4[34]0|qi(?:4d|35|10)|quantum|elyte|zxi|ventus|diamana|speeder|[1-9](?:w|ut|u|h|i)(?![a-z])|[3-9]番アイアン|ドライバー|アイアン|パター|ウェッジ|ウエッジ|シャフト|ユーティリティ|ハイブリッド|ボール|ロフト|飛距離|スライス|バンカー|アプローチ|パッティング|ゴルフid|golf id/g)||[]);
 }
 const profile = a=>a.relatedProfileSlug || a.related_profile_slug;
+const comparisonFor = new Map([
+  ['golf-ball-how-to-choose-driver-iron-wedge-2026','pro-v1-v1x-2025-ball-comparison'],
+  ['ball-diagnosis-purpose','pro-v1-v1x-2025-ball-comparison'],
+  ['wedge-how-many-amateur-setting-2026','x-forged-wedge-52-58-2026'],
+  ['wedge-loft-gapping-basics','x-forged-wedge-52-58-2026'],
+]);
 export function nextReads(article,articles) {
   const current=topics(article);
   return articles.filter(a=>a.slug!==article.slug).map(a=>{
+    if(comparisonFor.get(article.slug)===a.slug) return {a,score:100};
     let score=profile(a) && profile(a)===profile(article)?20:0;
     for(const term of topics(a)) if(current.has(term)) score+=/\d|^[a-z]/.test(term)?6:2;
     return {a,score};
