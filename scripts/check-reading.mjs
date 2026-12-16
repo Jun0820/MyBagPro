@@ -66,3 +66,14 @@ for (const [query,slug,player] of [
 }
 for(const model of ['ZXi LS Prototype Driver','ZXi RKT LS','ZXi TR','ZXi MAX','G440 K HL','G440 LST'])
   assert.equal(equipmentArticle({category:'Driver',brand:model.startsWith('G')?'PING':'Srixon',model}),undefined);
+
+import covers from '../src/data/articleCovers.json' with {type:'json'};
+import fs from 'node:fs';
+const seenCovers=new Set();
+for(const [slug,cover] of Object.entries(covers)){
+  assert.ok(articles.some(a=>a.slug===slug));
+  assert.ok(cover.credit && cover.alt && cover.source && !seenCovers.has(cover.url));
+  seenCovers.add(cover.url);
+  const thumb=cover.url.replace('/article-visuals/', '/article-visuals/thumbs/');
+  assert.ok(fs.statSync('public'+thumb).size < fs.statSync('public'+cover.url).size);
+}

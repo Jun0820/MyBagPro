@@ -62,8 +62,8 @@ function ReadingResults({pageKey:key,initialQuery}:{pageKey:string;initialQuery:
         return <Link key={a.slug} to={'/articles/'+a.slug} state={{fromReadingList:true}}
         onClick={()=>{remember();trackEvent('article_list_click',{article_slug:a.slug,article_type:a.articleType,source_page:'articles'});}}
         className="group flex items-center justify-between gap-3 px-4 py-4 hover:bg-emerald-50 focus-visible:outline-offset-[-3px] md:px-6">
-        {cover && <img src={cover.url} alt="" loading="lazy" width={1200} height={748}
-          className="hidden shrink-0 rounded-lg object-cover min-[360px]:block min-[360px]:size-20 sm:h-24 sm:w-36" />}
+        {cover && <img src={cover.url.replace('/article-visuals/', '/article-visuals/thumbs/')} alt="" loading="lazy" width={320} height={200}
+          className="hidden shrink-0 rounded-lg bg-emerald-50 object-cover min-[360px]:block min-[360px]:size-20 sm:h-24 sm:w-36" />}
         <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
           <div className="mb-1 flex items-center gap-3 text-xs text-slate-500">
             <span className="font-bold text-emerald-800">{labels[a.articleType]}</span>
