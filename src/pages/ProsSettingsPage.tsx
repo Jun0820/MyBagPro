@@ -1,3 +1,5 @@
+import {EquipmentRankings} from "../components/EquipmentRankings";
+import { clubLabel, shaftLabel, ballLabel } from '../lib/equipmentDisplay.mjs';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Search } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -200,6 +202,7 @@ export const ProsSettingsPage = () => {
             </button>)}
         </div>}
       </section>
+      {!isLoading && profiles.length>0 && <EquipmentRankings profiles={profiles}/>}
       <section className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
         {isLoading && (
           <div className="rounded-lg bg-white p-6 text-sm font-bold text-slate-500 shadow-sm ring-1 ring-slate-200">
@@ -221,6 +224,7 @@ export const ProsSettingsPage = () => {
           const visuals = getProfileVisuals(setting.slug, setting.instagramHandle, { preferInstagramPortrait: true });
 
           const club = match || setting.clubs.find(c=>c.category==='Driver') || setting.clubs[0];
+          const label=club && clubLabel(club);
 
           return (
             <Link to={'/pros/'+setting.slug} state={{listQuery}}
@@ -246,9 +250,9 @@ export const ProsSettingsPage = () => {
                 <div className="min-w-0 [overflow-wrap:anywhere]">
                   <span className="font-bold">{setting.name}</span>
                   <span className="ml-2 inline-block text-xs text-slate-600">{setting.seasonYear && setting.clubs.length ? setting.seasonYear+'年' : '番手表確認中'}</span>
-                  {ballMatch ? <p className="mt-1 text-sm"><b className="mr-2 text-emerald-800">ボール</b>{setting.ball}</p> : club && <p className="mt-1 text-sm text-slate-700"><b className="mr-2 text-emerald-800">{club.specLabel || (club.category==='Driver'?'1W':club.category==='Putter'?'PT':club.category)}</b> {club.model}</p>}
+                  {ballMatch ? <p className="mt-1 text-sm"><b className="mr-2 text-emerald-800">ボール</b>{ballLabel(setting.ball)}</p> : club && label && <p className="mt-1 text-sm text-slate-700"><b className="mr-2 text-emerald-800">{club.specLabel || (club.category==='Driver'?'1W':club.category==='Putter'?'PT':club.category)}</b>{label.brand && <span className="mr-1.5 inline-block text-xs font-medium text-slate-600">{label.brand}</span>}<strong className="text-slate-900">{label.model}</strong></p>}
                   {match && (match.shaftModel || match.loft) && <p className="mt-1 text-xs leading-5 text-slate-600">
-                    {[match.loft,match.shaftModel,match.shaftWeight,match.shaftFlex].filter(Boolean).join(' ')}
+                    {[label?.loft,shaftLabel(match).model,shaftLabel(match).flex].filter(Boolean).join(' ／ ')}
                   </p>}
 
                 </div>

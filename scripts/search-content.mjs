@@ -1,3 +1,4 @@
+import { clubLabel, shaftLabel, ballLabel } from '../src/lib/equipmentDisplay.mjs';
 import covers from '../src/data/articleCovers.json' with {type:'json'};
 import { site, golf, profiles, articles } from './search-pages.mjs';
 
@@ -49,12 +50,13 @@ export function playerBody({profile:p,bagItems, sources=[]}) {
   if (observations.length) html += '<h2>用具別の記録</h2>'+list(observations.map(s=>source(s)+'<br>'+esc(s.notes)));
   if (bagItems.length) {
     const rows = [...bagItems].sort((a,b)=>a.slot_order-b.slot_order).map(c=>{
-      const name = [c.brand,c.model_name,c.loft_label].filter(Boolean).join(' ');
-      const shaft = [c.shaft_brand,c.shaft_model,c.shaft_flex].filter(Boolean).join(' ');
+      const display=clubLabel(c),spec=shaftLabel(c);
+      const name = [display.full,display.loft].filter(Boolean).join(' ');
+      const shaft = [spec.model,spec.flex].filter(Boolean).join(' ／ ');
       return `<tr><th scope="row">${esc(c.spec_label || c.category)}</th><td>${esc(name)}</td><td>${esc(shaft || '—')}</td></tr>`;
     });
-    html += `<table><caption>${esc(period)}クラブセッティング</caption><thead><tr><th>番手</th><th>モデル・ロフト</th><th>シャフト</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
-    if (p.ball_name) html += '<p>'+esc(period+'ボール　'+p.ball_name)+'</p>';
+    html += `<table><caption>${esc(period)}クラブセッティング</caption><thead><tr><th>番手</th><th>モデル・ロフト</th><th>シャフトモデル ／ フレックス</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+    if (p.ball_name) html += '<p>'+esc(period+'ボール　'+ballLabel(p.ball_name))+'</p>';
   }
   const other = refs.filter(s=>!observations.includes(s));
   if (other.length) html += '<h2>出典</h2>'+list(other.map(source));

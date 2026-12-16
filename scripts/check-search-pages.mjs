@@ -1,3 +1,4 @@
+import { clubLabel, guideShaft } from '../src/lib/equipmentDisplay.mjs';
 import buy from '../src/data/qi4d-buy.json' with {type:'json'};
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -41,7 +42,7 @@ for (const {profile:p,bagItems} of profiles) {
   const html = read('pros/'+p.slug+'/index.html');
   assert.equal((html.match(/<th scope="row">/g)||[]).length,bagItems.length,p.slug);
   assert.ok(html.includes(esc(p.summary)),p.slug);
-  for (const c of bagItems) assert.ok(html.includes(esc(c.model_name)),p.slug);
+  for (const c of bagItems) assert.ok(html.includes(esc(clubLabel(c).full)),p.slug);
 }
 for (const a of articles) {
   if (/^\|.+\r?\n\|\s*:?-{3,}/m.test(a.body)) {
@@ -82,7 +83,7 @@ for (const guide of driverGuides) {
   assert.ok(html.includes(guide.title));
   assert.equal(html.match(/<th scope="row">/g).length,guide.rows.length);
   for (const r of guide.rows) {
-    assert.ok(html.includes(esc(loftLabel(r))) && html.includes(esc(r.shaft)));
+    assert.ok(html.includes(esc(loftLabel(r))) && html.includes(esc(guideShaft(r.shaft))));
     if (r.rawModel && guide!==tournament && !shaftGuides.includes(guide)) {
       const normalized = r.rawModel.replace(/ Driver$|ドライバー$/,'').replace(/Triple Diamond|◆◆◆[(]トリプルダイヤモンド[)]/,'◆◆◆').replace('◆◆◆MAX','◆◆◆ MAX').trim();
       assert.equal(normalized,r.model);

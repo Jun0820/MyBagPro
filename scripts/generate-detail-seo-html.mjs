@@ -1,3 +1,4 @@
+import { catalogFields, clubLabel, guideShaft } from '../src/lib/equipmentDisplay.mjs';
 import { nextReads } from '../src/lib/reading.mjs';
 import covers from '../src/data/articleCovers.json' with {type:'json'};
 import picks from '../src/data/homePicks.json' with {type:'json'};
@@ -138,7 +139,7 @@ const homeLinks = [
     if (pkg?.profile.display_name!==name || String(pkg.profile.season_year)!==year ||
       !pkg.bagItems.some(c=>c.category==='Driver' && c.model_name===model && c.loft_label===loft))
       throw Error('Review home player: '+slug);
-    return ['/pros/'+slug,name+' '+year+'年 1W '+model+' '+loft];
+    return ['/pros/'+slug,name+' '+year+'年 1W '+clubLabel({category:'Driver',model}).full+' '+loft];
   }),
   ...driverGuides.filter(g=>g.slug.match(/^(g440|qi4d|quantum)-2026$/)).map(g=>[g.path,g.family+' '+g.rows.length+'人のロフト・シャフト']),
   ...picks.stories.map(([slug,title,,image])=>{
@@ -170,15 +171,13 @@ landing(siteUrl,'/sitemap','サイトマップ','MyBagPro の主要ページ一�
 const records = profiles.flatMap(({profile:p,bagItems,sources})=>bagItems
   .filter(c=>c.category==='Driver' && c.model_name && sources.some(s=>s.source_url) && p.season_year)
   .map(c=>({year:String(p.season_year), slug:p.slug, name:p.display_name,
-    brand:c.brand || "",title:c.model_name,flex:flexKey(c.shaft_flex),
-    model:[c.brand,c.model_name].filter(Boolean).join(' '), loft:loftKey(c.loft_label), kind:driverKind(c.model_name,c.spec_label),
-    shaft:[c.shaft_brand,c.shaft_model,c.shaft_flex].filter(Boolean).join(' ')})))
+    ...catalogFields(c),kind:driverKind(c.model_name,c.spec_label)})))
   .sort((a,b)=>b.year-a.year || a.model.localeCompare(b.model,'ja'));
 fs.writeFileSync(path.join(distDir,'driver-records.json'),JSON.stringify(records));
 landing(siteUrl,'/clubs/drivers','プロの使用ドライバー一覧',
   catalogDescription,
   '<details><summary>比較ガイド</summary>'+guideNav+'</details><p>年は番手表の対象年で、現在の使用状況とは異なる場合があります。</p><ul>'+records.map(r=>
-    `<li><a href="/pros/${r.slug}">${escapeHtml(r.name)}（${escapeHtml(r.year)}年）</a> ${escapeHtml(r.model)}${r.kind==="ミニ"?"（ミニドライバー）":""}<br>ロフト　${escapeHtml(r.loft || '記載なし')}　シャフト　${escapeHtml(r.shaft || '記載なし')}</li>`
+    `<li><a href="/pros/${r.slug}">${escapeHtml(r.name)}（${escapeHtml(r.year)}年）</a> ${escapeHtml(r.model)}${r.kind==="ミニ"?"（ミニドライバー）":""}<br>ロフト　${escapeHtml(r.loft || '記載なし')}　シャフト　${escapeHtml(r.shaft || '記載なし')}　フレックス　${escapeHtml(r.flex)}</li>`
   ).join('')+'</ul><p>'+escapeHtml(catalogNote)+'</p>');
 console.log('Driver records:',records.length);
 
@@ -189,7 +188,7 @@ landing(siteUrl,buy.path,buy.title,buy.description,
   '<p>総額の計算にはJavaScriptが必要です。</p><a href="/clubs/drivers/qi4d">Qi4Dの使用選手と仕様</a>');
 for (const guide of driverGuides) {
   const rows = guide.rows.map(r=>
-    `<tr><th scope="row"><a href="/pros/${r.slug}">${escapeHtml(r.name)}</a></th><td>${escapeHtml(r.model)} ${escapeHtml(loftLabel(r))}</td><td>${escapeHtml(r.shaft)}</td><td>2026年 ${escapeHtml(r.when)} <a href="${escapeHtml(r.url)}">${escapeHtml(r.source)}</a></td></tr>`
+    `<tr><th scope="row"><a href="/pros/${r.slug}">${escapeHtml(r.name)}</a></th><td>${escapeHtml(clubLabel({category:'Driver',model:r.model}).full)} ${escapeHtml(loftLabel(r))}</td><td>${escapeHtml(guideShaft(r.shaft))}</td><td>2026年 ${escapeHtml(r.when)} <a href="${escapeHtml(r.url)}">${escapeHtml(r.source)}</a></td></tr>`
   ).join('');
   landing(siteUrl,guide.path,guide.title,guide.description,
     '<p>'+escapeHtml(guide.note)+'</p><table><caption>選手別のロフトとシャフト</caption><thead><tr><th>選手</th><th>モデル・ロフト</th><th>シャフト</th><th>取材・出典</th></tr></thead><tbody>'+

@@ -1,3 +1,4 @@
+import { catalogFields } from '../lib/equipmentDisplay.mjs';
 import { Search, SlidersHorizontal, ChevronRight, X, BookOpen } from 'lucide-react';
 import buy from '../data/qi4d-buy.json';
 import { driverGuides, driverSeries, tournament, shaftGuides } from '../lib/driverGuides.mjs';
@@ -5,10 +6,10 @@ import { useEffect, useState, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { fetchPublishedSettingProfiles, type PublicSettingProfile } from '../lib/contentProfiles';
 
-import { driverKind, loftKey, flexKey, catalogNote, matchesDriver, type DriverFilters } from '../lib/driverCatalog.mjs';
+import { driverKind, catalogNote, matchesDriver, type DriverFilters } from '../lib/driverCatalog.mjs';
 
 const empty = { query:'',year:'',kind:'',loft:'',flex:'' };
-const options = { year:'対象年', kind:'種類', loft:'ロフト', flex:'硬さ' };
+const options = { year:'対象年', kind:'種類', loft:'ロフト', flex:'フレックス' };
 const keys = Object.keys(options) as (keyof typeof options)[];
 // Keep only the last catalog visit in memory. Free text stays out of URLs and analytics.
 let previous: { key:string; filters:DriverFilters; guides:boolean; top:number } | undefined;
@@ -39,9 +40,7 @@ const profileRows = (profiles:PublicSettingProfile[]) => profiles.flatMap(p => p
     .filter(c => c.category === 'Driver' && c.model && p.sources.length && p.seasonYear)
     .map(c => ({
       name: p.name, slug: p.slug, year: String(p.seasonYear),
-      brand:c.brand, title:c.model, model: [c.brand,c.model].filter(Boolean).join(' '), loft: loftKey(c.loft),
-      kind: driverKind(c.model,c.specLabel), flex: flexKey(c.shaftFlex),
-      shaft: [c.shaftBrand,c.shaftModel,c.shaftFlex].filter(Boolean).join(' '),
+      ...catalogFields(c),kind: driverKind(c.model,c.specLabel),
     }))).sort((a,b)=>b.year.localeCompare(a.year) || a.model.localeCompare(b.model,'ja'));
 
 type DriverRow = ReturnType<typeof profileRows>[number];
@@ -166,7 +165,7 @@ export const DriversCatalogPage = () => {
         {rows.length>0 && !results.length && <p className="rounded-xl border bg-white p-6 text-sm">該当する記録がありません。検索語を短くするか、絞り込み条件を外してください。</p>}
         {!!results.length && <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
           <div className="hidden grid-cols-[22%_34%_14%_1fr_18px] bg-slate-100 px-5 py-3 text-sm font-bold text-slate-600 md:grid">
-            <span>選手・対象年</span><span>ドライバー</span><span>ロフト</span><span>シャフト・硬さ</span>
+            <span>選手・対象年</span><span>ドライバー</span><span>ロフト</span><span>シャフト・フレックス</span>
           </div>
           <ul className="divide-y divide-slate-200">
             {results.map((r,i)=><li key={r.slug+'-'+i}>
@@ -184,7 +183,7 @@ export const DriversCatalogPage = () => {
                   <span className="sr-only">ロフト </span>{r.loft==='記載なし'?<span className="text-xs font-normal text-slate-500"><span className="md:hidden" aria-hidden="true">ロフト </span>記載なし</span>:r.loft}
                 </div>
                 <p className="col-span-2 mt-1 text-[13px] leading-5 text-slate-600 md:col-span-1 md:mt-0 md:pr-3 md:text-sm">
-                  <span className="md:sr-only">シャフト　</span>{r.shaft || '記載なし'}
+                  <span className="md:sr-only">シャフト　</span>{r.shaft || '記載なし'}<span className="block text-xs">フレックス　{r.flex}</span>
                 </p>
                 <ChevronRight className="col-start-3 row-span-3 row-start-1 text-slate-400 group-hover:text-emerald-800 md:col-auto md:row-auto" size={16}/>
               </Link>

@@ -1,3 +1,4 @@
+import { clubLabel, shaftLabel, ballLabel } from '../lib/equipmentDisplay.mjs';
 import {DriverPhotos} from '../components/DriverPhotos';
 import {ShopDisclosure} from '../components/ShopDisclosure';
 import { EquipmentShops } from '../components/EquipmentShops';
@@ -418,7 +419,7 @@ export const ProSettingDetailPage = () => {
         itemListElement: setting.clubs.map((club, index) => ({
           '@type': 'ListItem',
           position: index + 1,
-          name: `${formatClubLabel(club.category, club.specLabel)} ${club.model}`,
+          name: `${formatClubLabel(club.category, club.specLabel)} ${clubLabel(club).full}`,
         })),
       },
     });
@@ -477,7 +478,7 @@ export const ProSettingDetailPage = () => {
           name: `${setting.name}はどのボールとドライバーを使っていますか？`,
           acceptedAnswer: {
             '@type': 'Answer',
-            text: `${setting.name}の使用ボールは${setting.ball}、掲載ドライバーは${driverClub ? driverClub.model : EMPTY_LABEL}です。`,
+            text: `${setting.name}の使用ボールは${setting.ball}、掲載ドライバーは${driverClub ? clubLabel(driverClub).full : EMPTY_LABEL}です。`,
           },
         },
       ],
@@ -620,7 +621,7 @@ export const ProSettingDetailPage = () => {
         <details key={'ball-'+setting.slug} open={result?.ballMatch} className="my-2 rounded-xl border border-emerald-200 bg-emerald-50/50 px-3 pb-0 open:pb-3"
           onToggle={event=>{if(event.currentTarget.open && !result?.ballMatch) trackEvent('open_ball_details',{profile_slug:setting.slug,model_name:setting.ball});}}>
           <summary className="min-h-12 cursor-pointer py-3 text-sm font-bold text-emerald-900">
-            {setting.seasonYear && observations.length ? setting.seasonYear+'年の使用ボール' : '使用ボール'}　{setting.ball}
+            {setting.seasonYear && observations.length ? setting.seasonYear+'年の使用ボール' : '使用ボール'}　{ballLabel(setting.ball)}
           </summary>
           {/Z[- ]?STAR\b/i.test(setting.ball) && comparisonLink('srixon-z-star-xv-diamond-2025','Z-STAR・XV・ダイヤモンドを比較（2025年モデル）')}
           <EquipmentShops slug={setting.slug} name={setting.name} ball={setting.ball}/>
@@ -726,18 +727,18 @@ export const ProSettingDetailPage = () => {
                 {showShafts?'シャフトを隠す':'シャフトを一覧表示'}
               </button>}
             <a href={(comparison || shaftGuide)?.path || '/clubs/drivers'} className="inline-flex min-h-11 items-center">
-              {comparison ? comparison.model+'を比較' : shaftGuide ? 'シャフトを比較' : 'ドライバー比較'} →
+              {comparison ? (comparison.model==='Qi4D'?'Qi4D Core':comparison.model)+'を比較' : shaftGuide ? 'シャフトを比較' : 'ドライバー比較'} →
             </a>
           </div>
           <p className="my-2 text-xs leading-5 text-slate-600">{useEstimates && '飛距離は本人の目安で、キャリーと総距離の区別はありません。'} 番手を開くと仕様と購入先を確認できます。</p>
           <div className="overflow-hidden rounded-xl border border-slate-200">
             <div className="grid grid-cols-[3.3rem_minmax(0,1fr)_4.5rem_1rem] items-center gap-2 bg-slate-100 px-3 py-2 text-xs font-bold text-slate-600 md:grid-cols-[5rem_2fr_1.7fr_5rem_6rem_1rem] md:px-5 max-[360px]:grid-cols-[2.5rem_minmax(0,1fr)_3.6rem_1rem] max-[360px]:gap-1.5">
-              <span>番手</span><span>モデル</span><span className="hidden md:block">シャフト・硬さ</span><span className="hidden md:block">ロフト</span><span className="text-right">{hasDistance ? distanceTitle : '仕様'}</span>
+              <span>番手</span><span>モデル</span><span className="hidden md:block">シャフトモデル ／ フレックス</span><span className="hidden md:block">ロフト</span><span className="text-right">{hasDistance ? distanceTitle : '仕様'}</span>
             </div>
             <div className="divide-y divide-slate-200 bg-white">
               {setting.clubs.map((club, index) => {
                 const isDriver = club.category === 'Driver';
-                const shaftLabel = [club.shaftBrand, club.shaftModel].filter(Boolean).join(' ');
+                const shaft=shaftLabel(club), label=clubLabel(club);
                 const clubKey = `${setting.slug}-${club.category}-${index}`;
                 const isExpanded = Boolean(expandedClubKeys[clubKey]);
                 const broad = Boolean(broadSearch[clubKey]);
@@ -787,14 +788,14 @@ export const ProSettingDetailPage = () => {
                       >
                         <span className="text-sm font-black text-emerald-800">{formatClubLabel(club.category,club.specLabel)}</span>
                         <span className="min-w-0 text-sm font-bold leading-5 md:text-base">
-                          {club.brand && !club.model.toLowerCase().startsWith(club.brand.toLowerCase()) && <span className="block text-xs font-medium text-slate-600">{club.brand}</span>}
-                          {club.model}
+                          {label.brand && <span className="block text-xs font-medium text-slate-600">{label.brand}</span>}
+                          {label.model}
                           {showShafts && <span className="mt-1 block text-xs font-medium leading-5 text-slate-700 md:hidden">
-                            {[shaftLabel,club.shaftWeight,club.shaftFlex].filter(Boolean).join(' ')}
+                            {[shaft.model,shaft.flex].filter(Boolean).join(' ／ ')}
                           </span>}
                         </span>
-                        <span className="hidden text-sm text-slate-700 md:block">{[shaftLabel,club.shaftWeight,club.shaftFlex].filter(Boolean).join(' ') || EMPTY_LABEL}</span>
-                        <span className="hidden text-sm md:block">{club.loft || EMPTY_LABEL}</span>
+                        <span className="hidden text-sm text-slate-700 md:block">{[shaft.model,shaft.flex].filter(Boolean).join(' ／ ') || EMPTY_LABEL}</span>
+                        <span className="hidden text-sm md:block">{label.loft || EMPTY_LABEL}</span>
                         <span className="text-right text-sm font-bold tabular-nums text-emerald-800">{hasDistance ?
 (useEstimates ? (club.sourceNote?.match(/^本人の飛距離目安 ([0-9〜]+yd)/)?.[1] || EMPTY_LABEL) : formatDistanceForMode(mode, club.category, club.carryDistance, club.totalDistance))
                           : isExpanded ? '閉じる' : '開く'}</span>
@@ -808,24 +809,26 @@ export const ProSettingDetailPage = () => {
                         <div className="border-t border-slate-100 px-3 pb-3 pt-3">
                           <div className="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-2 text-sm">
                             <div>
-                              <div className="text-xs font-black tracking-[0.14em] text-slate-600">シャフト</div>
-                              <div className="mt-0.5 font-bold leading-5 text-slate-600">{shaftLabel || EMPTY_LABEL}</div>
+                              <div className="text-xs font-black tracking-[0.14em] text-slate-600">シャフトモデル</div>
+                              {club.shaftBrand && shaft.model!==club.shaftBrand && <div className="text-xs text-slate-600">{club.shaftBrand}</div>}
+                              <div className="mt-0.5 font-bold leading-5 text-slate-600">{shaft.model || EMPTY_LABEL}</div>
                             </div>
                             <div>
-                              <div className="text-xs font-black tracking-[0.14em] text-slate-600">重量</div>
-                              <div className="mt-0.5 font-bold leading-5 text-slate-600">{club.shaftWeight || EMPTY_LABEL}</div>
+                              <div className="text-xs font-black tracking-[0.14em] text-slate-600">フレックス</div>
+                              <div className="mt-0.5 font-bold leading-5 text-slate-600">{shaft.flex || EMPTY_LABEL}</div>
                             </div>
                             <div>
-                              <div className="text-xs font-black tracking-[0.14em] text-slate-600">ロフト / 硬さ</div>
+                              <div className="text-xs font-black tracking-[0.14em] text-slate-600">ロフト</div>
                               <div className="mt-0.5 font-bold leading-5 text-slate-600">
-                                {[club.loft || EMPTY_LABEL, club.shaftFlex || EMPTY_LABEL].join(' / ')}
+                                {label.loft || EMPTY_LABEL}
                               </div>
                             </div>
                           </div>
 
+                          {(label.variant || label.detail) && <p className="mt-2 text-sm">資料の表記　{label.model}{label.variant && ' '+label.variant}{label.detail && '（'+label.detail+'）'}</p>}
                           {club.sourceNote ? (
                             <div className="mt-2 rounded-md bg-slate-50 px-3 py-2 text-xs font-bold leading-5 text-slate-500">
-                              {setting.slug === 'kohei-okada' && club.specLabel === '4I' ? '過去の資料に基づく4番の参考値です。2026年4月9日の公式一覧に4番はありません。' : club.sourceNote}
+                              {setting.slug === 'kohei-okada' && club.specLabel === '4I' ? '過去の資料に基づく4番の参考値です。2026年4月9日の公式一覧に4番はありません。' : club.sourceNote.replace(/\d+(?:\.\d+)?g(?:台| class)\s*/gi,'')}
                             </div>
                           ) : null}
 
@@ -841,7 +844,7 @@ export const ProSettingDetailPage = () => {
                             && comparisonLink('g440-max-3w-4w-5w','G440 MAXの3W・4W・5W・7Wを長さとロフトで比較')}
                           {guide && examples && (
                             <div className="mt-3 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-950">
-                              <p className="font-bold">{guide.model} のロフト別使用例</p>
+                              <p className="font-bold">{guide.model==='Qi4D'?'Qi4D Core':guide.model} のロフト別使用例</p>
                               <p className="mt-1 text-xs leading-5">2026年の比較対象{guide.rows.length}人から、ロフトごとに1人を表示</p>
                               <ul className="my-2 divide-y divide-emerald-900/10">
                                 {examples.map(row=><li key={row.slug} className="flex flex-wrap justify-between gap-1 py-2">
@@ -859,7 +862,7 @@ export const ProSettingDetailPage = () => {
                           ) : <>
                           <p className="mt-3 text-sm font-bold text-slate-800">販売店で検索<ShopDisclosure/></p>
                           {variant && <p className="mt-1 text-sm">{shopBrand} {term}</p>}
-                          <p className="mt-1 text-xs leading-5 text-slate-600">同じ仕様の在庫は未確認です。別の番手やヘッド単体も含まれるため、左右・ロフト・シャフト・硬さをご確認ください。</p>
+                          <p className="mt-1 text-xs leading-5 text-slate-600">同じ仕様の在庫は未確認です。別の番手やヘッド単体も含まれるため、左右・ロフト・シャフトモデル・フレックスをご確認ください。</p>
                           {equipmentSlug==='g440-max-vs-k-driver' && variant &&
                             <DriverPhotos key={variant.model} profile={setting.slug} model={variant.model}/>}
                           {searchChoice}
@@ -1009,10 +1012,10 @@ export const ProSettingDetailPage = () => {
         同じ大会の女子プロ14人とシャフトを比較する（2026年ダイキン） →
       </a>}
       {shaftGuide && <a href={shaftGuide.path} className="block rounded-2xl bg-emerald-50 p-4 font-bold text-golf-700 underline">
-        {shaftGuide.label}を使う{shaftGuide.rows.length}人の重量と硬さを比較する →
+        {shaftGuide.label}を使う{shaftGuide.rows.length}人のモデルとフレックスを比較する →
       </a>}
       {comparison && <a href={comparison.path} className="block rounded-2xl bg-emerald-50 p-4 font-bold text-golf-700 underline">
-        {comparison.model}の使用プロ{comparison.rows.length}人を比較する（2026年） →
+        {comparison.model==='Qi4D'?'Qi4D Core':comparison.model}の使用プロ{comparison.rows.length}人を比較する（2026年） →
       </a>}
       </nav>
       {(primaryYoutubeEmbed || channelLinks.length>0) && <>

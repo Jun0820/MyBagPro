@@ -1,3 +1,4 @@
+import { clubLabel } from '../lib/equipmentDisplay.mjs';
 import { ArrowRight, ChevronRight, Search, ChartNoAxesColumn, UsersRound } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -87,7 +88,7 @@ export function MyBagProHome() {
             {image && <img src={typeof image==='string'?image:image.src} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover md:h-16 md:w-16" onError={e=>{e.currentTarget.hidden=true;}}/>}
             <span className="min-w-0 flex-1"><span className="font-bold md:text-lg">{name}</span>
               <span className="ml-2 inline-block text-xs text-slate-500">{year}年</span>
-              <span className="mt-1 block text-[13px] leading-5 text-slate-600 md:text-sm"><b className="mr-2 text-emerald-800">1W</b>{model}　{loft}</span>
+              <span className="mt-1 block text-[13px] leading-5 text-slate-600 md:text-sm"><b className="mr-2 text-emerald-800">1W</b>{clubLabel({category:'Driver',model}).full}　{loft}</span>
             </span>
             <ChevronRight size={16} className="shrink-0 text-slate-500"/>
           </Link>;

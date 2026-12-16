@@ -1,3 +1,4 @@
+import {clubLabel,guideShaft} from '../lib/equipmentDisplay.mjs';
 import buy from '../data/qi4d-buy.json';
 import { DriverBuyGuide } from './DriverBuyGuide';
 import { useState } from 'react';
@@ -44,18 +45,18 @@ export const DriverDetailPage = () => {
 };
 
 function Guide({slug}:{slug?:string}) {
-  const [band,setBand] = useState('');
+  const [shaftModel,setShaftModel] = useState('');
   const [flexChoice,setFlex] = useState('');
   const [[loft,flex],setFilter] = useState(['','']);
   const page = driverGuides.find(g=>g.slug===slug);
   if (!page) return <section><h1>このモデルの比較資料は準備中です</h1><Link className="underline" to="/clubs/drivers">ドライバー一覧へ</Link></section>;
   const byShaft = shaftGuides.includes(page);
   const shown = page===tournament ? filterDaikin(loft,flex) : page.rows.filter(r=>
-    (!band || r.band===band) && (!flexChoice || r.flex===flexChoice));
+    (!shaftModel || r.shaftName===shaftModel) && (!flexChoice || r.flex===flexChoice));
   const selectSpecs = (b:string,f:string) => {
-    setBand(b);
+    setShaftModel(b);
     setFlex(f);
-    trackEvent('driver_guide_filter',{guide_slug:page.slug,weight_band:b || 'all',flex:f || 'all'});
+    trackEvent('driver_guide_filter',{guide_slug:page.slug,shaft_model:b || 'all',flex:f || 'all'});
   };
   return (
     <article className="mx-auto max-w-4xl pb-20 text-slate-800">
@@ -78,11 +79,11 @@ function Guide({slug}:{slug?:string}) {
       {byShaft && <section className="mt-5 rounded-2xl bg-slate-100 p-4">
         <h2 className="font-bold">シャフトの仕様で絞り込む</h2>
         <div className="mt-3 grid grid-cols-2 gap-3">
-          <label className="text-sm">重量帯<select className="mt-1 block min-h-12 w-full rounded-xl bg-white px-2 text-base" value={band} onChange={e=>selectSpecs(e.target.value,flexChoice)}>
+          <label className="text-sm">モデル<select className="mt-1 block min-h-12 w-full rounded-xl bg-white px-2 text-base" value={shaftModel} onChange={e=>selectSpecs(e.target.value,flexChoice)}>
             <option value="">すべて</option>
-            {[...new Set(page.rows.map(r=>r.band))].map(b=><option key={b} value={b}>{b}</option>)}
+            {[...new Set(page.rows.map(r=>r.shaftName))].map(b=><option key={b} value={b}>{b}</option>)}
           </select></label>
-          <label className="text-sm">硬さ<select className="mt-1 block min-h-12 w-full rounded-xl bg-white px-2 text-base" value={flexChoice} onChange={e=>selectSpecs(band,e.target.value)}>
+          <label className="text-sm">フレックス<select className="mt-1 block min-h-12 w-full rounded-xl bg-white px-2 text-base" value={flexChoice} onChange={e=>selectSpecs(shaftModel,e.target.value)}>
             <option value="">すべて</option>
             {['R','S','X','TX'].filter(f=>page.rows.some(r=>r.flex===f)).map(f=><option key={f}>{f}</option>)}
           </select></label>
@@ -93,12 +94,12 @@ function Guide({slug}:{slug?:string}) {
         </div>
       </section>}
       <h2 className="mt-7 text-xl font-black">選手別のロフトとシャフト</h2>
-      <p className="mb-4 mt-1 text-sm leading-6">各選手の番手表から、ほかのクラブと購入先も確認できます。記録は取材時点のものです。</p>
+      <p className="mb-4 mt-1 text-sm leading-6">シャフトはモデル ／ フレックスの順で表示します。記録は取材時点のものです。</p>
       <ul className="grid gap-3 md:grid-cols-2">
         {shown.map(r=><li key={r.slug} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5">
           <h3 className="text-lg font-black">{r.name}</h3>
-          <p className="my-2 text-xl font-black text-golf-700">{byShaft ? r.shaft : r.model+'　'+loftLabel(r)}</p>
-          <p className="text-sm">{byShaft ? r.model+'　'+loftLabel(r) : 'シャフト　'+r.shaft}</p>
+          <p className="my-2 text-xl font-black text-golf-700">{byShaft ? guideShaft(r.shaft) : clubLabel({category:'Driver',model:r.model}).full+'　'+loftLabel(r)}</p>
+          <p className="text-sm">{byShaft ? clubLabel({category:'Driver',model:r.model}).full+'　'+loftLabel(r) : 'シャフト　'+guideShaft(r.shaft)}</p>
           <p className="mb-4 mt-2 text-sm text-slate-600">2026年 {r.when}</p>
           <div className="mt-auto flex flex-wrap justify-between gap-2 border-t border-slate-100 pt-2 text-sm font-bold underline">
             <Link className="py-3" to={'/pros/'+r.slug} onClick={()=>trackEvent('driver_guide_profile',{guide_slug:page.slug,profile_slug:r.slug,model_name:r.model})}>番手表と購入先を見る →</Link>
@@ -109,7 +110,7 @@ function Guide({slug}:{slug?:string}) {
       <h2 className="mb-2 mt-7 font-bold">集計方法と対象範囲</h2>
       <p className="text-sm leading-7 text-slate-600">{page.method}</p>
       <nav className="mt-5 flex flex-wrap gap-4" aria-label="他のシリーズ">
-        {!byShaft && shaftGuides.map(g=><Link key={g.slug} to={g.path} className="py-3 font-bold text-golf-700 underline">{g.label}の重量と硬さ →</Link>)}
+        {!byShaft && shaftGuides.map(g=><Link key={g.slug} to={g.path} className="py-3 font-bold text-golf-700 underline">{g.label}のモデルとフレックス →</Link>)}
         {page!==tournament && <Link to={tournament.path} className="py-3 font-bold text-golf-700 underline">女子プロ14人のシャフト比較へ →</Link>}
         {driverSeries.filter(g=>g.family!==page.family).map(g=>
           <Link key={g.slug} to={g.path} className="py-3 font-bold text-golf-700 underline">{g.family}の比較へ →</Link>)}

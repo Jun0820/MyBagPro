@@ -1,3 +1,4 @@
+import { clubLabel, shaftLabel, ballLabel } from '../lib/equipmentDisplay.mjs';
 import type { PublicBagClub, PublicSettingProfile } from './contentProfiles';
 import { normalizeSearchText, playerTermVariants } from './searchNormalizer';
 
@@ -5,7 +6,8 @@ const fields = (...values: Parameters<typeof normalizeSearchText>[0][]) =>
   values.map(normalizeSearchText).filter(Boolean);
 
 function clubFields(c: PublicBagClub) {
-  return fields(c.category, c.brand, c.model, c.specLabel, c.loft,
+  const label=clubLabel(c);
+  return fields(label.full,label.model,label.brand,shaftLabel(c).model,shaftLabel(c).flex,c.category, c.brand, c.model, c.specLabel, c.loft,
     ...c.model.normalize('NFKC').split(/[^a-zA-Z0-9]+/).filter(word => word.length === 1),
     c.shaftBrand, c.shaftModel, c.shaftWeight, c.shaftFlex,
     [c.brand,c.model].join(' '), [c.shaftBrand,c.shaftModel].join(' '));
@@ -16,7 +18,7 @@ export function indexPlayer(setting: PublicSettingProfile) {
   const facts = [...names,...fields(setting.categoryLabel, setting.seasonYear, setting.headSpeed)];
   const clubs = setting.clubs.map(clubFields);
   const ball = setting.ball && !/^[-ー—未]/.test(setting.ball)
-    ? fields('Ball', setting.ball, setting.ball.replace(/[（(].*?[）)]/g,'')) : [];
+    ? fields('Ball',ballLabel(setting.ball), setting.ball, setting.ball.replace(/[（(].*?[）)]/g,'')) : [];
   return {setting,names,facts,clubs,ball};
 }
 
