@@ -5,6 +5,14 @@ import editorialSource from '../../docs/editorial-articles-2026-12-06.json?raw';
 export const editorialArticles: PublicArticle[] = JSON.parse(editorialSource).articles;
 
 export const articleProducts: Record<string, { brand: string; model: string; spec: string }[]> = {
+  'g440-max-vs-k-driver': [
+    {brand:'PING',model:'G440 MAX ドライバー',spec:'MAXの1W。フェアウェイウッドと区別し、長さとロフトを確認。'},
+    {brand:'PING',model:'G440 K ドライバー',spec:'通常のKが対象。軽量のK HLとヘッド単体を除いて比較。'},
+  ],
+  'srixon-zxi-vs-ls-driver-2024': [
+    {brand:'スリクソン',model:'ZXi ドライバー 2024',spec:'LS・TR・MAX・RKTの付かないモデル。左右のウエイトを確認。'},
+    {brand:'スリクソン',model:'ZXi LS ドライバー 2024',spec:'RKT LSとは別モデル。前後のウエイトとシャフトの長さを確認。'},
+  ],
   'quantum-max-fast-5w-4u': [
     {brand:'Callaway',model:'QUANTUM MAX FAST フェアウェイウッド 5W メンズ',spec:'国内メンズ標準は19°、43インチ。W#5の表示を確認。'},
     {brand:'Callaway',model:'QUANTUM MAX FAST ユーティリティ 4H メンズ',spec:'国内メンズ標準は22°、39.875インチ。4Uと4Hはここでは同じ番手。'},

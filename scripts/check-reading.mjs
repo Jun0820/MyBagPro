@@ -50,8 +50,19 @@ for (const {profile,bagItems} of profiles) for(const c of bagItems){
   if(!slug) continue;
   assert.ok(articles.some(a=>a.slug===slug));
   matches.push([profile.slug,c.spec_label,slug].join('/'));
-  for(const change of [{specLabel:'3W'},{category:'Driver'},{model:'G440 SFT'},{model:'QUANTUM MAX Hybrid'}])
+  for(const change of [{specLabel:'3W'},{category:club.category==='Driver'?'Fairway Wood':'Driver'},{model:'G440 SFT'},{model:'QUANTUM MAX Hybrid'}])
     assert.equal(equipmentArticle({...club,...change}),undefined);
 }
 for(const expected of ['momoka-miura/4U/quantum-max-fast-5w-4u','momoka-miura/5W/quantum-max-fast-5w-4u','saiki-fujita/5W/g440-lst-max-5w','ai-suzuki/5W/g440-lst-max-5w']) assert.ok(matches.includes(expected));
 console.log('Matched player equipment',matches.length);
+for (const [query,slug,player] of [
+  ['G440 K ドライバー','g440-max-vs-k-driver','erina-hara'],
+  ['ZXi LS ドライバー','srixon-zxi-vs-ls-driver-2024','kohei-okada'],
+]) {
+  assert.equal(search(query)[0]?.slug,slug);
+  const group=matches.filter(s=>s.endsWith('/'+slug));
+  assert.ok(group.some(s=>s.startsWith(player+'/')));
+  console.log(slug,group.length);
+}
+for(const model of ['ZXi LS Prototype Driver','ZXi RKT LS','ZXi TR','ZXi MAX','G440 K HL','G440 LST'])
+  assert.equal(equipmentArticle({category:'Driver',brand:model.startsWith('G')?'PING':'Srixon',model}),undefined);

@@ -44,6 +44,10 @@ export function driverVariant(club) {
 
 // Require the category and number as well as the exact retail variant.
 export function equipmentArticle({brand,category,model,specLabel}) {
+  if (category==='Driver' && (!specLabel || specLabel==='1W')) {
+    if (/^PING$/i.test(brand) && /^G440 (MAX|K)( Driver)?$/i.test(model)) return 'g440-max-vs-k-driver';
+    if (/^Srixon$/i.test(brand) && /^(スリクソン )?ZXi( LS)?( Driver| ドライバー)?$/i.test(model)) return 'srixon-zxi-vs-ls-driver-2024';
+  }
   if (/^Callaway$/i.test(brand) && (
     (category==='Fairway Wood' && specLabel==='5W' && /^QUANTUM MAX FAST Fairway Wood$/i.test(model)) ||
     (category==='Utility' && specLabel==='4U' && /^QUANTUM MAX FAST (Hybrid|Utility)$/i.test(model))

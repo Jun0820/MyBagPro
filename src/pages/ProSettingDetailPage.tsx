@@ -828,9 +828,12 @@ export const ProSettingDetailPage = () => {
                           ) : null}
 
 
-                          {equipmentSlug && comparisonLink(equipmentSlug,equipmentSlug==='g440-lst-max-5w'
-                            ? 'G440の5WはLSTとMAXでどう違う？'
-                            : 'QUANTUM MAX FASTの5Wと4Uを比較')}
+                          {equipmentSlug && comparisonLink(equipmentSlug, {
+                            'g440-lst-max-5w': 'G440の5WはLSTとMAXでどう違う？',
+                            'quantum-max-fast-5w-4u': 'QUANTUM MAX FASTの5Wと4Uを比較',
+                            'g440-max-vs-k-driver': 'G440 MAXとKのドライバーを打点別に比較',
+                            'srixon-zxi-vs-ls-driver-2024': 'ZXiとZXi LSのドライバーを比較｜中古の確認点',
+                          }[equipmentSlug])}
                           {club.category==='Fairway Wood' && /^G440 MAX(?: Fairway Wood| フェアウェイウッド|（17度）)?$/i.test(club.model)
                             && /^(3|4|5|7)W$/.test(club.specLabel||'')
                             && comparisonLink('g440-max-3w-4w-5w','G440 MAXの3W・4W・5W・7Wを長さとロフトで比較')}
