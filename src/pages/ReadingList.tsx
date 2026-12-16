@@ -3,6 +3,7 @@ import {Link,useLocation} from 'react-router-dom';
 import {ChevronRight,Search} from 'lucide-react';
 import {fetchPublishedArticles,type PublicArticle} from '../lib/articles';
 import {indexArticle,searchArticles} from '../lib/reading.mjs';
+import {articleCover} from '../lib/articleVisuals';
 import {trackEvent} from '../lib/analytics';
 
 const labels={all:'すべて',column:'読みもの',update:'更新情報',news:'お知らせ'};
@@ -56,10 +57,14 @@ function ReadingResults({pageKey:key,initialQuery}:{pageKey:string;initialQuery:
     </div>
     {articles && !!articles.length && !results.length && <p className="rounded-xl border bg-white p-5">該当する記事がありません。検索語を短くするか、条件をクリアしてください。</p>}
     <div className="divide-y overflow-hidden rounded-2xl border bg-white">
-      {results.slice(0,limit).map(a=><Link key={a.slug} to={'/articles/'+a.slug} state={{fromReadingList:true}}
+      {results.slice(0,limit).map(a=>{
+        const cover=articleCover(a.slug);
+        return <Link key={a.slug} to={'/articles/'+a.slug} state={{fromReadingList:true}}
         onClick={()=>{remember();trackEvent('article_list_click',{article_slug:a.slug,article_type:a.articleType,source_page:'articles'});}}
         className="group flex items-center justify-between gap-3 px-4 py-4 hover:bg-emerald-50 focus-visible:outline-offset-[-3px] md:px-6">
-        <div className="min-w-0 [overflow-wrap:anywhere]">
+        {cover && <img src={cover.url} alt="" loading="lazy" width={1200} height={748}
+          className="hidden shrink-0 rounded-lg object-cover min-[360px]:block min-[360px]:size-20 sm:h-24 sm:w-36" />}
+        <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
           <div className="mb-1 flex items-center gap-3 text-xs text-slate-500">
             <span className="font-bold text-emerald-800">{labels[a.articleType]}</span>
             {a.publishedAt && <time dateTime={a.publishedAt}>{new Date(a.publishedAt).toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo'})}</time>}
@@ -67,7 +72,7 @@ function ReadingResults({pageKey:key,initialQuery}:{pageKey:string;initialQuery:
           <h2 className="font-bold leading-6 group-hover:text-emerald-900 md:text-lg">{a.title}</h2>
           {a.excerpt && <p className="mt-1 hidden text-sm leading-6 text-slate-600 md:line-clamp-2">{a.excerpt}</p>}
         </div><ChevronRight className="shrink-0 text-slate-400" size={17}/>
-      </Link>)}
+      </Link>})}
     </div>
     {more>0 && <button className="mt-4 min-h-12 w-full rounded-xl border border-emerald-800 bg-white font-bold text-emerald-800" onClick={()=>setLimit(limit+batch)}>さらに{Math.min(batch,more)}件を表示</button>}
     <nav aria-label="関連ガイド" className="mt-6 flex flex-wrap gap-x-5 text-sm font-bold text-emerald-800">

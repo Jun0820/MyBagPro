@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
+ <defs>
+  <linearGradient id="metal" x2=".4" y2="1"><stop stop-color="#43546a"/><stop offset="1" stop-color="#142434"/></linearGradient>
+  <g id="head">
+   <path d="M-121 6Q-141 190 -4 204Q120 192 116 6Q0 -13 -121 6" fill="url(#metal)"/>
+   <path d="M-116 15Q0 -2 112 15" stroke="#ccd7e0" stroke-width="6" fill="none"/>
+   <circle cx="100" cy="28" r="15" fill="#a0afbb"/><circle cx="100" cy="28" r="9" fill="#152536"/>
+  </g>
+ </defs>
+ <rect width="640" height="420" fill="#eef5f4"/>
+ <g fill="#123641" font-family="sans-serif" font-weight="bold" text-anchor="middle" font-size="29">
+  <text x="166" y="47">ZXi</text><text x="474" y="47">ZXi LS</text>
+  <g font-size="23" fill="#496373"><text x="166" y="88">フェース側</text><text x="474" y="88">フェース側</text></g>
+  <use href="#head" x="166" y="112"/><use href="#head" x="474" y="112"/>
+  <path d="M99 203H233M474 165V265" stroke="#c5d9e4" stroke-width="3" stroke-dasharray="7 5"/>
+  <g fill="#ffce85"><circle cx="233" cy="203" r="39"/><circle cx="474" cy="165" r="39"/></g>
+  <g fill="#9be6d6"><circle cx="99" cy="203" r="30"/><circle cx="474" cy="265" r="30"/></g>
+  <g font-size="26"><text x="233" y="211">10g</text><text x="474" y="173">10g</text><text x="99" y="211">4g</text><text x="474" y="273">4g</text></g>
+  <text x="166" y="377">トウ ↔ ヒール</text><text x="474" y="377">前 ↕ 後</text>
+ </g>
+</svg>

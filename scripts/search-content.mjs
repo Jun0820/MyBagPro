@@ -1,3 +1,4 @@
+import covers from '../src/data/articleCovers.json' with {type:'json'};
 import { site, golf, profiles, articles } from './search-pages.mjs';
 
 export const esc = value => String(value ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;')
@@ -100,5 +101,7 @@ export function articleBody(a) {
   });
   const path = '/pros/'+a.related_profile_slug;
   const related = routes.has(path) && !a.body.includes(path) ? '<p>'+link(path,routes.get(path))+'</p>' : '';
-  return published+'<article>'+paragraphs.join('')+'</article>'+related+link('/articles','記事一覧へ');
+  const cover=covers[a.slug];
+  const photo=cover ? '<figure><img width="1200" height="748" style="max-width:100%;height:auto" src="'+esc(cover.url)+'" alt="'+esc(cover.alt)+'"><figcaption>'+esc(cover.caption)+' '+esc(cover.credit)+'</figcaption></figure>' : '';
+  return published+'<article>'+photo+paragraphs.join('')+'</article>'+related+link('/articles','記事一覧へ');
 }

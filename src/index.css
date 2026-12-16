@@ -95,3 +95,11 @@
         linear-gradient(90deg, #1b1b1b 10px, transparent 10px);
     background-size: 20px 20px;
 }
+/* Keep a heading closer to its own copy than to the previous section. */
+.reading-body > * + * { margin-top: 1.5rem; }
+.reading-body > * + section[id] { margin-top: clamp(2.75rem, 6vw, 3.75rem); }
+.reading-body > section[id] + * { margin-top: 1rem; }
+.reading-body > table + p { margin-top: 1rem; }
+.reading-body > p { line-break: strict; }
+.reading-body > section h2 { text-wrap: pretty; }
+.reading-body > figure { margin-block: 2rem; }

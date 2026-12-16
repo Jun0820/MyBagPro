@@ -1,4 +1,5 @@
 import { nextReads } from '../src/lib/reading.mjs';
+import covers from '../src/data/articleCovers.json' with {type:'json'};
 import picks from '../src/data/homePicks.json' with {type:'json'};
 import { catalogDescription, catalogNote, driverKind, loftKey, flexKey } from '../src/lib/driverCatalog.mjs';
 import buy from '../src/data/qi4d-buy.json' with {type:'json'};
@@ -111,11 +112,11 @@ const generateArticleHtml = () => {
       'プロ・インフルエンサー・一般ゴルファーのクラブセッティングを比較し、My Bagからクラブ構成や課題を診断できます。'
     );
     const canonical = `${siteUrl}/articles/${article.slug}`;
-    const html = applySeo(shell, { title, description, canonical, image: `${siteUrl}/article-visuals/green-flag.jpg`, type: 'article' });
+    const html = applySeo(shell, { title, description, canonical, image: siteUrl+(covers[article.slug]?.url || '/article-visuals/green-flag.jpg'), type: 'article' });
     const more=nextReads(article,articles);
     const links=more.length?'<nav aria-label="関連記事"><h2>あわせて読みたい記事</h2>'+more.map(a=>'<p><a href="/articles/'+a.slug+'">'+escapeHtml(a.title)+'</a></p>').join('')+'</nav>':'';
     writeHtml(`/articles/${article.slug}`, snapshot(html,title,articleBody(article)+links,siteUrl,{
-      '@type':'Article', headline:title, url:canonical, description,
+      '@type':'Article', image:covers[article.slug] ? siteUrl+covers[article.slug].url : undefined, headline:title, url:canonical, description,
       datePublished:article.published_at || article.publishedAt || undefined,
       publisher:{'@type':'Organization',name:'MyBagPro'},
     }));

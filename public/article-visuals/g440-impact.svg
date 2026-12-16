@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330">
+ <defs>
+  <linearGradient id="metal" x2=".3" y2="1"><stop stop-color="#43546a"/><stop offset="1" stop-color="#142434"/></linearGradient>
+  <pattern id="lines" width="8" height="14" patternUnits="userSpaceOnUse"><path d="M0 0H8" stroke="#ffffff" opacity=".46" stroke-width="2"/></pattern>
+  <path id="face" d="M69 141Q92 64 312 62T549 138Q576 224 451 231H193Q43 229 69 141Z"/>
+ </defs>
+ <rect width="640" height="330" fill="#eef5f4"/>
+ <path d="M498 174L594 6" stroke="#364b5a" stroke-width="26"/>
+ <use href="#face" fill="url(#metal)" stroke="#8899a6" stroke-width="6"/>
+ <use href="#face" fill="url(#lines)"/>
+ <g fill="#ffd394" stroke="#fff" stroke-width="3"><circle cx="167" cy="151" r="19"/><circle cx="310" cy="151" r="19" fill="#47dcb0"/><circle cx="453" cy="151" r="19"/></g>
+ <path d="M167 180v76M310 180v76M453 180v76" stroke="#639c98" stroke-width="3" stroke-dasharray="6 5"/>
+ <g fill="#123641" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="28"><text x="167" y="295">トウ</text><text x="310" y="295">中央</text><text x="453" y="295">ヒール</text></g>
+</svg>

@@ -8,7 +8,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { getBrandConfigByKey } from '../config/brand';
 import { fetchPublishedArticleBySlug, fetchPublishedArticles, type PublicArticle } from '../lib/articles';
 import { trackEvent } from '../lib/analytics';
-import { defaultArticleVisual, getArticleVisual, isGenericArticleImage } from '../lib/articleVisuals';
+import { articleCover, getArticleVisual, isGenericArticleImage } from '../lib/articleVisuals';
 import { fetchPublishedSettingProfileBySlug, type PublicSettingProfile } from '../lib/contentProfiles';
 import { saveRecentlyViewed } from '../lib/recentlyViewed';
 import { applySeo, getSeoPath, removeStructuredData, setStructuredData, toAbsoluteUrl } from '../lib/seo';
@@ -374,6 +374,7 @@ export const ArticleDetailPage = () => {
       navigate(-1);
     }
   };
+  const cover = articleCover(article.slug);
   const contents = richBlocks.flatMap((b,i)=>b.type==='heading'?[{id:'section-'+i,title:b.content}]:[]);
   return (
     <div className="mx-auto min-h-screen max-w-3xl pb-12 [overflow-wrap:anywhere]">
@@ -387,6 +388,12 @@ export const ArticleDetailPage = () => {
           {article.seasonYear && <span>{article.seasonYear}シーズン</span>}
         </div>
         <h1 className="my-3 text-[1.4rem] font-black leading-snug tracking-tight md:text-3xl md:leading-snug">{article.title}</h1>
+        {cover && <figure className="my-5">
+          <img src={cover.url} alt={cover.alt} width={1200} height={748} fetchPriority="high" className="w-full rounded-xl"/>
+          <figcaption className="mt-2 text-sm leading-6 text-slate-600">{cover.caption}
+            <a href={cover.source} className="block w-fit text-xs leading-6 text-slate-500 underline underline-offset-2">{cover.credit}</a>
+          </figcaption>
+        </figure>}
         {article.excerpt && <p className="border-l-[3px] border-emerald-700 pl-3 text-[15px] leading-7 text-slate-700">{article.excerpt}</p>}
         {article.relatedProfileSlug && article.relatedProfileName &&
           <Link className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-emerald-800 underline" to={'/pros/'+article.relatedProfileSlug}>{article.relatedProfileName}の掲載情報を見る <ArrowRight size={14}/></Link>}
@@ -403,7 +410,7 @@ export const ArticleDetailPage = () => {
             }} className="flex min-h-11 gap-2 py-3 text-sm font-bold text-emerald-900 underline underline-offset-4"><span>{i+1}.</span>{title}</a></li>)}
           </ol>
         </details>}
-        <div className="mt-5 max-w-4xl space-y-4 md:mt-6">
+        <div className="reading-body mt-8 md:mt-10">
           {richBlocks.map((block, blockIndex) => {
             if (block.type === 'table') {
               if (block.headers.length===3 && [block.headers,...block.rows].every(row=>row.length===3 && row.every(cell=>cell.length<=12 && !cell.includes('[')))) {
@@ -427,8 +434,8 @@ export const ArticleDetailPage = () => {
             }
             if (block.type === 'heading') {
               return (
-                <section key={`${block.type}-${blockIndex}`} tabIndex={-1} id={'section-'+blockIndex} className="scroll-mt-24 pt-2">
-                  <h2 className="text-xl font-black tracking-tight text-trust-navy md:text-2xl">
+                <section key={`${block.type}-${blockIndex}`} tabIndex={-1} id={'section-'+blockIndex} className="scroll-mt-24">
+                  <h2 className="text-xl font-black leading-relaxed tracking-tight text-trust-navy md:text-2xl md:leading-normal">
                     {block.content}
                   </h2>
                 </section>
@@ -502,7 +509,7 @@ export const ArticleDetailPage = () => {
             return (
               <figure
                 key={`${block.type}-${blockIndex}`}
-                className="overflow-hidden bg-white ring-1 ring-slate-200"
+                className="overflow-hidden rounded-xl bg-white ring-1 ring-slate-200"
               >
                 <img
                   src={block.url}
@@ -511,9 +518,7 @@ export const ArticleDetailPage = () => {
                   loading="lazy"
                   decoding="async"
                   onError={(event) => {
-                    const target = event.currentTarget;
-                    if (target.src.endsWith(defaultArticleVisual.url)) return;
-                    target.src = defaultArticleVisual.url;
+                    event.currentTarget.closest('figure')?.setAttribute('hidden', '');
                   }}
                 />
                 {block.caption && (

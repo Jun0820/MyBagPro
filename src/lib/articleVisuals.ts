@@ -1,6 +1,11 @@
 import { getBrandConfig } from '../config/brand';
 import type { PublicArticle } from './articles';
 
+import covers from '../data/articleCovers.json';
+
+export const articleCover = (slug: string) =>
+  Object.hasOwn(covers, slug) ? covers[slug as keyof typeof covers] : undefined;
+
 export interface ArticleVisual {
   url: string;
   alt: string;
@@ -87,6 +92,8 @@ const normalizeImagePath = (url: string) => {
 export const isGenericArticleImage = (url: string) => genericArticleImages.has(normalizeImagePath(url));
 
 export const getArticleVisual = (article: PublicArticle): ArticleVisual => {
+  const cover = articleCover(article.slug);
+  if (cover) return cover;
   const selectedImage = article.body.match(/\[IMAGE\s+url="([^"]+)"\s+alt="([^"]+)"(?:\s+caption="([^"]+)")?\]/);
   if (selectedImage && !isGenericArticleImage(selectedImage[1])) {
     return { url: selectedImage[1], alt: selectedImage[2], caption: selectedImage[3] || '' };
