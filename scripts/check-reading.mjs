@@ -77,3 +77,9 @@ for(const [slug,cover] of Object.entries(covers)){
   const thumb=cover.url.replace('/article-visuals/', '/article-visuals/thumbs/');
   assert.ok(fs.statSync('public'+thumb).size < fs.statSync('public'+cover.url).size);
 }
+
+// Image-only HTML must match the snippets issued by Rakuten, including the shop and product.
+for(const [model,checksum] of [['max',1154860036],['k',1990300168]]){
+  const html=fs.readFileSync('src/data/rakuten/g440-'+model+'.html','utf8').trim();
+  assert.equal(Array.from(html).reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,0),checksum);
+}

@@ -1,3 +1,4 @@
+import {DriverPhotos} from '../components/DriverPhotos';
 import {ShopDisclosure} from '../components/ShopDisclosure';
 import { nextReads } from '../lib/reading.mjs';
 import { Fragment } from 'react';
@@ -376,6 +377,8 @@ export const ArticleDetailPage = () => {
     }
   };
   const cover = articleCover(article.slug);
+  const photoAfter = article.slug==='g440-max-vs-k-driver'
+    ? richBlocks.findIndex(b=>b.type==='paragraph') : -1;
   const contents = richBlocks.flatMap((b,i)=>b.type==='heading'?[{id:'section-'+i,title:b.content}]:[]);
   return (
     <div className="mx-auto min-h-screen max-w-3xl pb-12 [overflow-wrap:anywhere]">
@@ -445,12 +448,12 @@ export const ArticleDetailPage = () => {
 
             if (block.type === 'paragraph') {
               return (
-                <p
-                  key={`${block.type}-${blockIndex}`}
-                  className="whitespace-pre-wrap text-base leading-8 text-slate-800"
-                >
-                  {renderArticleText(block.content)}
-                </p>
+                <Fragment key={blockIndex}>
+                  <p className="whitespace-pre-wrap text-base leading-8 text-slate-800">
+                    {renderArticleText(block.content)}
+                  </p>
+                  {blockIndex===photoAfter && <DriverPhotos/>}
+                </Fragment>
               );
             }
 

@@ -1,3 +1,4 @@
+import {DriverPhotos} from '../components/DriverPhotos';
 import {ShopDisclosure} from '../components/ShopDisclosure';
 import { EquipmentShops } from '../components/EquipmentShops';
 import { clubSearch, driverVariant, equipmentArticle } from '../lib/clubSearch.mjs';
@@ -859,6 +860,8 @@ export const ProSettingDetailPage = () => {
                           <p className="mt-3 text-sm font-bold text-slate-800">販売店で検索<ShopDisclosure/></p>
                           {variant && <p className="mt-1 text-sm">{shopBrand} {term}</p>}
                           <p className="mt-1 text-xs leading-5 text-slate-600">同じ仕様の在庫は未確認です。別の番手やヘッド単体も含まれるため、左右・ロフト・シャフト・硬さをご確認ください。</p>
+                          {equipmentSlug==='g440-max-vs-k-driver' && variant &&
+                            <DriverPhotos key={variant.model} profile={setting.slug} model={variant.model}/>}
                           {searchChoice}
                           <div className="mt-3 grid gap-2 sm:grid-cols-3">
                             <a
