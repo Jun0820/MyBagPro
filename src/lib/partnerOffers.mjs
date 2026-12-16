@@ -33,3 +33,26 @@ export function officialProduct(host,kind,name,spec=''){
   const {shop,label,pixel}=links.TaylorMade;
   return {shop,label,pixel,title:item.title,href:item.href};
 }
+
+// Issued MyLinks for complete ALTA J CB BLUE drivers, 10.5° only.
+const victoriaDrivers = new Map([
+  ['G440 MAX','10878168001'],
+  ['G440 K','10901500701'],
+  ['G440 LST','10878165201']
+]);
+export function driverProduct(host,brand,model,loft){
+  const partners=partnerOffers(host);
+  if(!partners)return null;
+  if(brand==='TaylorMade' && model==='Qi4D' && ['9°','10.5°'].includes(loft)){
+    const item=officialProduct(host,'Driver','TaylorMade Qi4D Core');
+    return {...item,text:'テーラーメイド公式でQi4D ドライバーを見る',
+      note:'公式サイトで'+loft+'を選び、左右とシャフトをご確認ください。'};
+  }
+  const code=victoriaDrivers.get(model);
+  if(brand!=='PING'||!code||loft!=='10.5°')return null;
+  const {shop,label,pixel}=partners.Victoria;
+  return {shop,label,pixel,title:model,
+    href:'//ck.jp.ap.valuecommerce.com/servlet/referral?sid=3789994&pid=892777827&vc_url=https%3A%2F%2Fwww.supersports.com%2Fja-jp%2Fgolf%2Fproducts%2FB-'+code+'%2F',
+    text:'ヴィクトリアゴルフで'+model+'を見る',
+    note:'市販例　10.5°・ALTA J CB BLUE。左右と硬さは商品ページでご確認ください。'};
+}

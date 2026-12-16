@@ -1,3 +1,4 @@
+import {DriverProductLink} from '../components/DriverProductLink';
 import {ShopDisclosure} from '../components/ShopDisclosure';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -72,6 +73,8 @@ export function DriverBuyGuide() {
     <div className="grid grid-cols-2 gap-2">{guide.examples.map((e,i)=>
       <button key={e.name} aria-pressed={choice===i} onClick={()=>setChoice(i)}
         className={'min-h-12 rounded-xl font-bold '+(choice===i?'bg-slate-900 text-white':'border bg-white')}>{e.name}を探す</button>)}</div>
+    {condition==='new' && <DriverProductLink brand="TaylorMade" model="Qi4D" loft="9°"
+      context={{source_page:'driver_buy_guide',item_condition:condition}}/>}
     <p className="my-3 text-sm">検索語　テーラーメイド {term}</p>
     <div className="grid gap-2 sm:grid-cols-3">{shops.map(([id,name])=>
       <a key={id} href={getAffiliateUrl('テーラーメイド',term,id)} target="_blank" rel="sponsored noopener noreferrer"

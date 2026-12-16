@@ -1,3 +1,4 @@
+import {DriverProductLink} from '../components/DriverProductLink';
 import {ProductPhotos} from '../components/ProductPhotos';
 import {ShopDisclosure} from '../components/ShopDisclosure';
 import { nextReads } from '../lib/reading.mjs';
@@ -533,11 +534,14 @@ export const ArticleDetailPage = () => {
         {articleProducts[article.slug] && (
           <section className="mt-8 border-t border-slate-200 pt-6" aria-label="記事で比較した商品の検索先">
             <h2 className="text-xl font-black text-trust-navy">比較したモデルを<span className="whitespace-nowrap">販売店で探す<ShopDisclosure/></span></h2>
-            <p className="mt-2 text-sm leading-7 text-slate-600">各店の検索結果が開きます。同じ仕様の在庫は未確認です。年式・新品中古・送料をそろえて比べてください。</p>
+            <p className="mt-2 text-sm leading-7 text-slate-600">「検索」から各店の検索結果が開きます。同じ仕様の在庫は未確認です。年式・新品中古・送料をそろえて比べてください。</p>
             <div className="mt-4 grid gap-4 md:grid-cols-2">
               {articleProducts[article.slug].map((product) => <div key={product.model} className="min-w-0 rounded-lg bg-slate-50 p-4">
                 <h3 className="font-black text-trust-navy">{product.brand} {product.model}</h3>
                 <p className="mt-2 text-sm text-slate-600">{product.spec}</p>
+                {article.slug==='g440-max-vs-k-driver' && <DriverProductLink brand={product.brand}
+                  model={product.model.replace(/ ドライバー$/,'')} loft="10.5°"
+                  context={{source_page:'article_product_comparison',article_slug:article.slug}}/>}
                 <div className="mt-4 grid gap-2">
                   {AFFILIATE_SHOPS.filter((shop) => ['RAKUTEN', 'YAHOO', 'AMAZON'].includes(shop.id)).map((shop) => <a key={shop.id} href={getAffiliateUrl(product.brand, product.model, shop.id)} target="_blank" rel="sponsored noopener noreferrer" className="flex min-h-12 items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-golf-700" onClick={() => trackEvent('click_affiliate_shop', { source_page: 'article_product_comparison', destination_type: 'shop_search', article_slug: article.slug, product_name: `${product.brand} ${product.model}`, shop_id: shop.id, shop_name: shop.name })}>
                     {shop.name}で検索 <ArrowRight size={16} className="shrink-0" />

@@ -1,3 +1,4 @@
+import {DriverProductLink} from '../components/DriverProductLink';
 import { clubLabel, shaftLabel, ballLabel } from '../lib/equipmentDisplay.mjs';
 import {ProductPhotos} from '../components/ProductPhotos';
 import {ShopDisclosure} from '../components/ShopDisclosure';
@@ -865,6 +866,9 @@ export const ProSettingDetailPage = () => {
                           <p className="mt-1 text-xs leading-5 text-slate-600">同じ仕様の在庫は未確認です。別の番手やヘッド単体も含まれるため、左右・ロフト・シャフトモデル・フレックスをご確認ください。</p>
                           {equipmentSlug==='g440-max-vs-k-driver' && variant &&
                             <ProductPhotos key={variant.model} profile={setting.slug} model={variant.model}/>}
+                          {variant && club.brand && <DriverProductLink brand={variant.brand} model={variant.model}
+                            loft={club.loft||''} context={{profile_slug:setting.slug,
+                              source_page:window.matchMedia('(min-width:768px)').matches?'pro_setting_detail_club_table':'pro_setting_detail_club_card'}}/>}
                           {searchChoice}
                           <div className="mt-3 grid gap-2 sm:grid-cols-3">
                             <a

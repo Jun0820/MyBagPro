@@ -67,3 +67,21 @@ for(const [kind,model,spec,id] of [
 }
 assert.equal(officialProduct(host,'Fairway Wood','TaylorMade Qi35','9W'),null);
 console.log('Verified four exact product matches and excluded unsupported specs');
+
+import {driverProduct} from '../src/lib/partnerOffers.mjs';
+for(const [model,id] of [['G440 MAX','10878168001'],['G440 K','10901500701'],['G440 LST','10878165201']]){
+  const item=driverProduct(host,'PING',model,'10.5°');
+  const url=new URL('https:'+item.href);
+  assert.equal(url.hostname,'ck.jp.ap.valuecommerce.com');
+  assert.equal(url.searchParams.get('sid'),'3789994');
+  assert.equal(url.searchParams.get('pid'),'892777827');
+  assert.equal(url.searchParams.get('vc_url'),'https://www.supersports.com/ja-jp/golf/products/B-'+id+'/');
+  assert.equal(item.pixel,partnerOffers(host).Victoria.pixel);
+  assert.match(item.note,/ALTA J CB BLUE/);
+  for(const loft of ['9°','','10.5°(+1°)'])assert.equal(driverProduct(host,'PING',model,loft),null);
+  assert.equal(driverProduct('golfid.jp','PING',model,'10.5°'),null);
+}
+assert.equal(driverProduct(host,'PING','G440 K HL','10.5°'),null);
+assert.equal(driverProduct(host,'TaylorMade','Qi4D LS','9°'),null);
+assert.equal(driverProduct(host,'TaylorMade','Qi4D','9°').href,officialProduct(host,'Driver','TaylorMade Qi4D Core').href);
+console.log('Verified Victoria drivers and loft exclusions');
