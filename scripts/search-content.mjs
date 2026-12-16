@@ -8,7 +8,7 @@ export const esc = value => String(value ?? '').replaceAll('&','&amp;').replaceA
 const routes = new Map([
   ...profiles.map(({profile:p})=>['/pros/'+p.slug,p.display_name+'のプロフィール・使用クラブ']),
   ...articles.map(a=>['/articles/'+a.slug,a.title]),
-  ['/pros','選手一覧'],['/articles','記事一覧'],['/clubs/drivers','人気ドライバー一覧'],['/sitemap','サイトマップ'],
+  ['/pros','選手一覧'],['/rankings','プロの使用ギアランキング'],['/articles','記事一覧'],['/clubs/drivers','人気ドライバー一覧'],['/sitemap','サイトマップ'],
 ]);
 const link = (url, label) => {
   const href = routes.has(url) ? site+url : url;

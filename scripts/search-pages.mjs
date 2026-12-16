@@ -17,7 +17,7 @@ export const golf = 'https://golfid.jp';
 export const pages = {
   [buy.path]:buy.path.slice(1)+'/index',
   ...Object.fromEntries(driverGuides.map(g=>[g.path,g.path.slice(1)+'/index'])),
-  '/': 'mybagpro-home', '/pros': 'mybagpro-pros', '/articles': 'mybagpro-articles',
+  '/': 'mybagpro-home', '/pros': 'mybagpro-pros', '/rankings':'mybagpro-rankings', '/articles': 'mybagpro-articles',
   '/clubs/drivers': 'mybagpro-drivers', '/sitemap': 'mybagpro-sitemap',
 };
 export const golfPages = {'/':'golfid-home', '/create':'golfid-create', '/explore':'golfid-explore'};

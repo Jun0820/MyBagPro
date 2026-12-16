@@ -107,6 +107,10 @@
       "handle": "filesystem"
     },
     {
+      "src": "/rankings",
+      "dest": "/mybagpro-rankings.html"
+    },
+    {
       "src": "/pros",
       "dest": "/mybagpro-pros.html"
     },

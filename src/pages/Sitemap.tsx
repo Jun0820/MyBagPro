@@ -8,6 +8,7 @@ export const Sitemap = () => {
         {
             title: 'メインメニュー',
             items: [
+                { name: 'プロの使用ギアランキング', path: '/rankings', icon: <Target size={18} /> },
                 { name: '選手一覧', path: '/pros', icon: <User size={18} /> },
                 { name: 'プロの使用ドライバー一覧', path: '/clubs/drivers', icon: <Target size={18} /> },
                 { name: 'ホーム', path: '/', icon: <Home size={18} /> },

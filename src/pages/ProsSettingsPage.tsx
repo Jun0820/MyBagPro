@@ -1,4 +1,3 @@
-import {EquipmentRankings} from "../components/EquipmentRankings";
 import { clubLabel, shaftLabel, ballLabel } from '../lib/equipmentDisplay.mjs';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Search } from 'lucide-react';
@@ -202,7 +201,7 @@ export const ProsSettingsPage = () => {
             </button>)}
         </div>}
       </section>
-      {!isLoading && profiles.length>0 && <EquipmentRankings profiles={profiles}/>}
+      <Link to="/rankings" className="flex min-h-12 items-center justify-between border-y border-slate-200 bg-white px-3 text-sm font-bold text-emerald-900">プロの使用ギアランキング・全8部門 <ArrowRight size={16}/></Link>
       <section className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
         {isLoading && (
           <div className="rounded-lg bg-white p-6 text-sm font-bold text-slate-500 shadow-sm ring-1 ring-slate-200">

@@ -33,6 +33,7 @@ const MyGearPage = lazy(() =>
 const SharedBag = lazy(() =>
   import('./pages/SharedBag').then((module) => ({ default: module.SharedBag }))
 );
+const EquipmentRankingPage = lazy(() => import('./pages/EquipmentRankingPage'));
 const ProsSettingsPage = lazy(() =>
   import('./pages/ProsSettingsPage').then((module) => ({ default: module.ProsSettingsPage }))
 );
@@ -686,6 +687,7 @@ function App() {
           <Suspense fallback={<RouteLoading />}>
             <Routes>
               <Route path="/" element={<Home />} />
+              <Route path="/rankings" element={<EquipmentRankingPage />} />
               <Route path="/pros" element={<ProsSettingsPage />} />
               <Route path="/pros/:slug" element={<ProSettingDetailPage />} />
               <Route path="/explore" element={<UsersSettingsPage />} />

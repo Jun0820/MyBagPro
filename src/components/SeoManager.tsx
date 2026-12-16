@@ -30,6 +30,11 @@ const getRouteSeoMap = (): Record<string, { title: string; description: string; 
           : ['MyBagPro', 'クラブセッティング', 'プロ 使用クラブ', 'ゴルフ WITB', '女子プロ クラブセッティング'],
       image: '/article-visuals/golf-bag-course.jpg',
     },
+    '/rankings': {
+      title: 'プロの使用ギアランキング 2026｜クラブ・シャフト・ボール',
+      description: 'MyBagPro掲載プロの番手表から8部門の使用人数を集計。モデルごとに使用選手と出典を確認できます。',
+      image: '/article-visuals/clubs-grass.jpg',
+    },
     '/pros': {
       title: 'プロのクラブセッティング一覧',
       description: '日本男子、日本女子、海外男子、海外女子、インフルエンサー、レッスンプロのクラブセッティング一覧。選手名、カテゴリ、フリガナ、ヘッドスピードで絞り込めます。',

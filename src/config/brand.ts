@@ -82,6 +82,7 @@ export const getCanonicalBrandForPath = (path = '/', hostname?: string): BrandCo
   const pathname = path.startsWith('http') ? new URL(path).pathname : path.split('?')[0] || '/';
 
   if (
+    pathname === '/rankings' ||
     pathname === '/pros' ||
     pathname.startsWith('/pros/') ||
     pathname === '/articles' ||

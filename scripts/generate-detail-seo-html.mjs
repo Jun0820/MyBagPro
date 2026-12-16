@@ -113,7 +113,7 @@ const generateArticleHtml = () => {
       'プロ・インフルエンサー・一般ゴルファーのクラブセッティングを比較し、My Bagからクラブ構成や課題を診断できます。'
     );
     const canonical = `${siteUrl}/articles/${article.slug}`;
-    const html = applySeo(shell, { title, description, canonical, image: siteUrl+(covers[article.slug]?.url || '/article-visuals/green-flag.jpg'), type: 'article' });
+    const html = applySeo(shell, { title, description, canonical, image: siteUrl+(covers[article.slug]?.url || (article.slug==='g440-max-vs-k-driver'?'/og-logo.png':'/article-visuals/green-flag.jpg')), type: 'article' });
     const more=nextReads(article,articles);
     const links=more.length?'<nav aria-label="関連記事"><h2>あわせて読みたい記事</h2>'+more.map(a=>'<p><a href="/articles/'+a.slug+'">'+escapeHtml(a.title)+'</a></p>').join('')+'</nav>':'';
     writeHtml(`/articles/${article.slug}`, snapshot(html,title,articleBody(article)+links,siteUrl,{
@@ -167,6 +167,9 @@ function landing(base, route, title, description, body) {
   else saveShell((isGolf ? golfPages : pages)[route],html);
 }
 landing(golf,'/explore','みんなのGolf IDを見る','公開されているGolf IDから、スコア、ヘッドスピード、My Bag、SNSリンクの見せ方を参考にできます。',golfLinks);
+landing(siteUrl,'/rankings','プロの使用ギアランキング 2026｜クラブ・シャフト・ボール',
+  '出典付きの2026年版番手表から、掲載プロの使用人数をモデル別に集計しています。複数番手に同じモデルがあっても選手ごとに1人と数えます。',
+  '<p>ドライバー、FW、UT、アイアン、ウェッジ、パター、1Wシャフト、ボールの8部門。各順位を開くと使用選手を確認できます。</p>'+navigation);
 landing(siteUrl,'/sitemap','サイトマップ','MyBagPro の主要ページ一覧です。',navigation);
 const records = profiles.flatMap(({profile:p,bagItems,sources})=>bagItems
   .filter(c=>c.category==='Driver' && c.model_name && sources.some(s=>s.source_url) && p.season_year)

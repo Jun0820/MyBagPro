@@ -1,7 +1,7 @@
-import {useMemo,useState} from 'react';
-import {Link} from 'react-router-dom';
+import {useMemo} from 'react';
+import {Link,useSearchParams} from 'react-router-dom';
 import type {PublicSettingProfile} from '../lib/contentProfiles';
-import {ballLabel,clubLabel} from '../lib/equipmentDisplay.mjs';
+import {usageRanking} from '../lib/usageRanking.mjs';
 
 const shops=[
  ['楽天市場','メンズ1W','https://ranking.rakuten.co.jp/daily/201706/'],
@@ -10,49 +10,41 @@ const shops=[
  ['Yahoo!ショッピング','ドライバー','https://shopping.yahoo.co.jp/categoryranking/3077/list'],
  ['Yahoo!ショッピング','ボール','https://shopping.yahoo.co.jp/categoryranking/3110/list']
 ];
-function usedBy(p:PublicSettingProfile,ball:boolean){
-  if(!p.sources.some(s=>s.url) || !p.clubs.length)return '';
-  if(ball){
-    const name=ballLabel(p.ball).replace(/[（(〈＜]20\d\d[^）)〉＞]*[）)〉＞]| 20\d\d$| イエロー$| コーポレート$/g,'').trim();
-    if(!name || /^(-|—|未|確認|Ball$|Prototype$)/i.test(name))return '';
-    const brand=/^Pro V1/.test(name)?'Titleist':/^Z-STAR/.test(name)?'SRIXON':/^TP5/.test(name)?'TaylorMade':/^TOUR B/.test(name)?'Bridgestone':/^(CHROME|クロム)/.test(name)?'Callaway':'';
-    return brand?brand+' '+name:'';
-  }
-  const drivers=p.clubs.filter(c=>c.category==='Driver' && !/mini|ミニ|未確認|相違/i.test(c.model+' '+(c.specLabel||'')) && !/^R7 Quad$/i.test(c.model));
-  return drivers.length===1 && clubLabel(drivers[0]).brand?clubLabel(drivers[0]).full:'';
-}
+const categories=[
+  ['Driver','ドライバー'],['Fairway Wood','FW'],['Utility','UT'],['Iron','アイアン'],
+  ['Wedge','ウェッジ'],['Putter','パター'],['Shaft','1Wシャフト'],['Ball','ボール']
+];
 export function EquipmentRankings({profiles}:{profiles:PublicSettingProfile[]}){
-  const [ball,setBall]=useState(false);
-  const {rows,count,total}=useMemo(()=>{
-    const players=new Map(profiles.filter(p=>p.seasonYear===2026 && p.type==='Tour Pro' && !['influencer','lesson_pro'].includes(p.category)).map(p=>[p.slug,p]));
-    const groups=new Map<string,PublicSettingProfile[]>();
-    let count=0;
-    for(const p of players.values()){
-      const name=usedBy(p,ball);
-      if(!name)continue;
-      count++;
-      const group=groups.get(name)||[];
-      group.push(p);groups.set(name,group);
-    }
-    const sorted=[...groups.entries()].sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0],'ja'));
-    const rows=sorted.filter(([,list])=>list.length>=(sorted[4]?.[1].length??1));
-    return {rows,count,total:players.size};
-  },[profiles,ball]);
-  return <details className="rounded-xl border border-emerald-100 bg-white px-4">
-    <summary className="cursor-pointer py-3 text-sm font-bold text-emerald-900">使用人数ランキング・販売店の売れ筋</summary>
-    <div className="mx-auto max-w-2xl pb-5 text-sm">
-      <h2 className="mt-2 font-bold">2026年版の番手表に多いモデル</h2>
-      <div className="my-3 grid grid-cols-2 rounded-xl bg-slate-100 p-1">{['ドライバー','ボール'].map((name,i)=>
-        <button key={name} aria-pressed={ball===Boolean(i)} className="min-h-11 rounded-lg font-bold aria-pressed:bg-emerald-800 aria-pressed:text-white" onClick={()=>setBall(Boolean(i))}>{name}</button>)}</div>
-      <p className="leading-6">掲載プロ{total}人中{count}人を集計。対象外・未確認{total-count}人。モデル名を開くと選手を確認できます。</p>
-      {rows.map(([name,list])=><details key={name} className="border-b border-slate-100">
-        <summary className="cursor-pointer py-3 font-bold"><span className="mr-2 text-emerald-800">{rows.findIndex(([,v])=>v.length===list.length)+1}位</span>{name}　{list.length}人</summary>
-        <div className="flex flex-wrap gap-x-4">{list.map(p=><Link className="inline-flex min-h-11 items-center text-emerald-800 underline" key={p.slug} to={'/pros/'+p.slug}>{p.name}</Link>)}</div>
-      </details>)}
-      <p className="my-3 text-xs leading-5 text-slate-600">{new Date().toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo'})} 閲覧時の全掲載データから上位5位までを同順位も含めて表示。検索条件は反映しません。出典付きの2026年版番手表を選手ごとに1件集計し、練習日も含めます。{ball?'モデル名を確認できた記録が対象。年式と色をまとめ、V1とV1xなどの種類は区別します。':'ミニを除き、通常の1Wを1本に特定できる選手が対象。◆◆◆ Sは別集計です。'}ツアー全体の使用率や現在の使用状況とは異なります。</p>
-      <h2 className="mt-5 font-bold">販売店の人気ランキング</h2>
-      <p className="mt-1 text-xs leading-5 text-slate-600">各社の公式ランキングが開きます。順位は各社の集計基準によるもので、全国の購入本数順とは異なります。</p>
-      {shops.map(([name,kind,url])=><a className="flex min-h-12 flex-wrap items-center justify-between gap-x-2 border-b text-emerald-800" href={url} key={url} target="_blank" rel="noopener noreferrer"><span>{name}</span><b>{kind} ↗</b></a>)}
+  const [params,setParams]=useSearchParams();
+  const [kind,title]=categories.find(([id])=>id===params.get('category'))||categories[0];
+  const {rows,count,total}=useMemo(()=>usageRanking(profiles,kind),[profiles,kind]);
+  return <>
+    <div className="grid grid-cols-4 border-y border-slate-300 md:grid-cols-8">
+      {categories.map(([id,label])=><button key={id} aria-pressed={kind===id}
+        className="min-h-12 px-0.5 text-xs font-bold hover:underline aria-pressed:bg-emerald-900 aria-pressed:text-white min-[380px]:text-sm"
+        onClick={()=>setParams({category:id},{preventScrollReset:true})}>{label}</button>)}
     </div>
-  </details>;
+    <section key={kind} className="py-6">
+      <h2 className="text-xl font-black">{title}の使用人数</h2>
+      <p className="mt-2 text-sm leading-6 text-slate-600">掲載プロ{total}人中{count}人を集計。対象外・未確認{total-count}人。モデル名を押すと選手が分かります。</p>
+      {rows.length===0 && <p className="py-4">使用者が2人以上のモデルはありません。</p>}
+      {rows.map(([name,list])=><details key={name} className="group border-b border-slate-200">
+        <summary className="flex cursor-pointer list-none items-center gap-3 py-4 [&::-webkit-details-marker]:hidden">
+          <span className="w-7 shrink-0 text-2xl font-black italic text-emerald-800">{rows.findIndex(([,v])=>v.length===list.length)+1}<span className="sr-only">位</span></span>
+          <span className="min-w-0 flex-1 font-bold [overflow-wrap:anywhere]">{name}
+            <span className="mt-2 block h-1 bg-slate-100"><span className="block h-full bg-emerald-600" style={{width:100*list.length/rows[0][1].length+'%'}}/></span></span>
+          <span className="text-lg font-black">{list.length}<small>人</small></span>
+          <span aria-hidden="true" className="group-open:rotate-45">＋</span>
+        </summary>
+        <div className="flex flex-wrap gap-x-5 pb-2">{list.map(p=><Link className="inline-flex min-h-11 items-center text-sm font-bold text-emerald-800 underline" key={p.slug} to={'/pros/'+p.slug}>{p.name}</Link>)}</div>
+      </details>)}
+      <p className="mt-4 text-sm leading-6">{kind==='Ball'?'年式と色をまとめ、V1とV1xなどは区別しています。':kind==='Driver'||kind==='Shaft'?'ミニを除く1Wを1本に特定できた記録が対象です。'+(kind==='Shaft'?'フレックスは合算し、モデル番号は記録された場合だけ区別します。':'◆◆◆ Sは別モデルです。'):'同じモデルは何本あっても1人。異なるモデルの併用はそれぞれに数えます。'+(kind==='Wedge'?'番手表でウェッジに分類されたセットのPWも含みます。':kind==='Utility'?'ハイブリッドを含みます。':'')}</p>
+      <p className="mt-3 text-xs leading-5 text-slate-600">{new Date().toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo'})} 閲覧時点。出典付きの2026年版番手表を選手ごとに1件集計。練習日を含み、判別できない記録は除外します。2人以上が使う上位5位までを同順位も含めて表示。ツアー全体の使用率や現在の使用状況とは異なります。</p>
+    </section>
+    <section className="border-t-2 border-slate-900 py-5">
+      <h2 className="text-lg font-black">販売店の人気ランキング</h2>
+      <p className="mt-2 text-sm leading-6 text-slate-600">各社の公式ランキングが開きます。集計方法は各社で異なり、全国の購入本数順ではありません。</p>
+      {shops.map(([name,label,url])=><a className="flex min-h-12 flex-wrap items-center justify-between gap-x-2 border-b text-sm text-emerald-800" href={url} key={url} target="_blank" rel="noopener noreferrer"><span>{name}</span><b>{label} ↗</b></a>)}
+    </section>
+  </>;
 }

@@ -75,6 +75,7 @@ export function MyBagProHome() {
         <UsersRound size={18} className="hidden min-[370px]:block"/>ドライバー比較<ChevronRight size={16}/></Link>
       <button onClick={diagnosis} className="flex min-h-14 items-center justify-center gap-1.5 rounded-xl bg-[#166342] px-1 text-sm font-bold text-white hover:bg-emerald-900 md:text-base">
         <ChartNoAxesColumn size={18} className="hidden min-[370px]:block"/>クラブ診断<ChevronRight size={16}/></button>
+      <Link to="/rankings" className="col-span-2 flex min-h-12 items-center justify-between border-y border-slate-200 px-2 text-sm font-bold text-emerald-900"><span>プロの使用ギアランキング　全8部門</span><ArrowRight size={16}/></Link>
     </nav>
     <section className="mt-5 md:mt-8">
       <div className="mb-2 flex items-center justify-between">

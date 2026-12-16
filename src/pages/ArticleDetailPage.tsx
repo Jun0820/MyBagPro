@@ -377,28 +377,27 @@ export const ArticleDetailPage = () => {
     }
   };
   const cover = articleCover(article.slug);
-  const photoAfter = article.slug==='g440-max-vs-k-driver'
-    ? richBlocks.findIndex(b=>b.type==='paragraph') : -1;
   const contents = richBlocks.flatMap((b,i)=>b.type==='heading'?[{id:'section-'+i,title:b.content}]:[]);
   return (
     <div className="mx-auto min-h-screen max-w-3xl pb-12 [overflow-wrap:anywhere]">
       <Link to="/articles" onClick={returnToList} className="mb-2 inline-flex min-h-11 items-center gap-2 font-bold text-emerald-800">
         <ArrowLeft size={16}/>記事一覧に戻る
       </Link>
-      <article key={slug} className="rounded-2xl border border-slate-200 bg-white px-4 py-5 md:p-8">
+      <article key={slug} className="border-t-4 border-slate-950 bg-white px-4 py-5 md:p-8">
         <div className="flex flex-wrap items-center gap-3 text-xs font-bold text-slate-600">
           <span className="inline-flex items-center gap-1 text-emerald-800"><FileText size={14}/>{articleTypeLabel[article.articleType]}</span>
           <span className="inline-flex items-center gap-1"><CalendarDays size={14}/>{formatPublishedAt(article.publishedAt)}</span>
           {article.seasonYear && <span>{article.seasonYear}シーズン</span>}
         </div>
-        <h1 className="my-3 text-[1.4rem] font-black leading-snug tracking-tight md:text-3xl md:leading-snug">{article.title}</h1>
+        <h1 className="my-4 text-[1.55rem] font-black leading-snug tracking-tight text-slate-950 md:text-4xl md:leading-snug">{article.title}</h1>
+        {article.slug==='g440-max-vs-k-driver' && <DriverPhotos/>}
         {cover && <figure className="my-5">
-          <img src={cover.url} alt={cover.alt} width={1200} height={748} fetchPriority="high" className="w-full rounded-xl"/>
+          <img src={cover.url} alt={cover.alt} width={1200} height={748} fetchPriority="high" className="w-full"/>
           <figcaption className="mt-2 text-sm leading-6 text-slate-600">{cover.caption}
             <a href={cover.source} className="block w-fit text-xs leading-6 text-slate-500 underline underline-offset-2">{cover.credit}</a>
           </figcaption>
         </figure>}
-        {article.excerpt && <p className="border-l-[3px] border-emerald-700 pl-3 text-[15px] leading-7 text-slate-700">{article.excerpt}</p>}
+        {article.excerpt && <p className="text-base font-medium leading-8 text-slate-800 md:text-lg md:leading-9">{article.excerpt}</p>}
         {article.relatedProfileSlug && article.relatedProfileName &&
           <Link className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-emerald-800 underline" to={'/pros/'+article.relatedProfileSlug}>{article.relatedProfileName}の掲載情報を見る <ArrowRight size={14}/></Link>}
         {contents.length>=2 && <details className="mt-4 rounded-xl bg-emerald-50 px-4">
@@ -448,12 +447,9 @@ export const ArticleDetailPage = () => {
 
             if (block.type === 'paragraph') {
               return (
-                <Fragment key={blockIndex}>
-                  <p className="whitespace-pre-wrap text-base leading-8 text-slate-800">
+                <p key={blockIndex} className="whitespace-pre-wrap text-base leading-8 text-slate-800">
                     {renderArticleText(block.content)}
                   </p>
-                  {blockIndex===photoAfter && <DriverPhotos/>}
-                </Fragment>
               );
             }
 

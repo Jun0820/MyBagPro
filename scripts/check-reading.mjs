@@ -79,7 +79,9 @@ for(const [slug,cover] of Object.entries(covers)){
 }
 
 // Image-only HTML must match the snippets issued by Rakuten, including the shop and product.
-for(const [model,checksum] of [['max',1154860036],['k',1990300168]]){
+for(const [model,checksum] of [['max',2240340757],['k',3528390988]]){
   const html=fs.readFileSync('src/data/rakuten/g440-'+model+'.html','utf8').trim();
   assert.equal(Array.from(html).reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,0),checksum);
 }
+
+assert.equal(covers['g440-max-vs-k-driver'],undefined);

@@ -13,13 +13,12 @@ export function DriverPhotos({profile,model}:{profile?:string;model?:string}) {
   const [failed,setFailed]=useState<Model[]>([]);
   const visible=models.filter(m=>(!profile || model===m) && !failed.includes(m));
   if(!visible.length) return null;
-  return <section className="mt-3 text-center" aria-label="楽天市場の市販ドライバー">
-    {!profile && <h3 className="mb-2 text-base font-bold text-trust-navy">ソールの形を見比べる<ShopDisclosure/></h3>}
-    <p className="text-sm leading-6 text-slate-600">市販のALTA J CB BLUE装着例{profile?'。選手の使用仕様とは異なる場合があります。':''}</p>
-    <div className="mt-2 flex flex-wrap justify-center gap-2 sm:gap-8">
-      {visible.map(name=><figure key={name} className="w-[132px]">
-        <figcaption className="font-bold text-slate-900">{name}</figcaption>
-        <div className="mt-1 flex h-[132px] justify-center bg-white" role="group" aria-label={name+'の楽天市場商品ページ'}
+  if(!profile && visible.length!==2) return null;
+  return <section className="my-4 bg-white" aria-label="PING ドライバーのソール写真">
+    {!profile && <p className="text-right text-xs text-slate-600">写真　ヴィクトリアゴルフ 楽天市場店<ShopDisclosure/></p>}
+    <div className={profile?'mx-auto max-w-[212px]':'mx-auto grid max-w-[608px] grid-cols-2'}>
+      {visible.map(name=><figure key={name} className="min-w-0 text-center">
+        <div className="aspect-square p-0.5 [&_a]:block [&_img]:mx-auto [&_img]:h-auto [&_img]:max-w-full" role="group" aria-label={name+'のソール写真。楽天市場の商品ページを開く'}
           onErrorCapture={()=>setFailed(prev=>[...prev,name])}
           onClick={e=>{
             if(!(e.target instanceof Element && e.target.closest('a'))) return;
@@ -31,8 +30,9 @@ export function DriverPhotos({profile,model}:{profile?:string;model?:string}) {
             });
           }}
           dangerouslySetInnerHTML={{__html:photos[name]}} />
+        <figcaption className="pb-2 text-sm font-bold tracking-wide text-slate-900 md:text-base">{name}</figcaption>
       </figure>)}
     </div>
-    <p className="mt-2 text-sm leading-6 text-slate-600">写真から楽天市場の商品ページへ</p>
+    {profile && <p className="pb-2 text-center text-xs leading-5 text-slate-600">市販モデルの写真。選手の使用仕様とは異なる場合があります。</p>}
   </section>;
 }
