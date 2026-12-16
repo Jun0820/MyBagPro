@@ -20,3 +20,27 @@ assert.equal(yah.searchParams.get('pid'),'892759777');
 assert.equal(amz.searchParams.get('tag'),'mybagprojp-22');
 assert.equal(amz.pathname,'/gp/goldbox');
 console.log('JST campaign boundaries, coupon expiry and MyBagPro shop URLs passed');
+
+import {partnerOffers} from '../src/lib/partnerOffers.mjs';
+for(const host of ['golfid.jp','www.golfid.jp','localhost','mybagpro.jp.invalid']){
+  assert.equal(partnerOffers(host),null);
+}
+for(const host of ['mybagpro.jp','www.mybagpro.jp']){
+  const approved=partnerOffers(host);
+  assert.deepEqual(Object.keys(approved),['TaylorMade','Victoria']);
+  for(const [name,id,destination] of [
+    ['TaylorMade','892777826','https://www.taylormadegolf.jp/loyalty'],
+    ['Victoria','892777827','https://www.supersports.com/ja-jp/golf/products/?discount=sale']
+  ]){
+    const link=new URL('https:'+approved[name].href);
+    const pixel=new URL('https:'+approved[name].pixel);
+    assert.equal(link.hostname,'ck.jp.ap.valuecommerce.com');
+    assert.equal(pixel.hostname,'ad.jp.ap.valuecommerce.com');
+    for(const url of [link,pixel]){
+      assert.equal(url.searchParams.get('sid'),'3789994');
+      assert.equal(url.searchParams.get('pid'),id);
+    }
+    assert.equal(link.searchParams.get('vc_url'),destination);
+  }
+}
+console.log('MyBagPro only, both approved MyLink destinations and matching pixels verified');

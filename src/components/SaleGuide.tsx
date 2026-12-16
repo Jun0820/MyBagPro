@@ -3,6 +3,7 @@ import {useSearchParams} from 'react-router-dom';
 import {campaignUrl} from '../utils/affiliate';
 import {membershipNote,saleCalendar} from '../lib/saleCalendar.mjs';
 import {trackEvent} from '../lib/analytics';
+import {partnerOffers,type PartnerOffer} from '../lib/partnerOffers.mjs';
 import {ShopDisclosure} from './ShopDisclosure';
 
 const makers=[
@@ -23,6 +24,15 @@ export function SaleGuide({model,kind}:{model?:string;kind?:string}){
   const sales=saleCalendar(now);
   const context={source_page:'rankings',placement:model?'model':'overview',model_name:model,club_category:kind};
   const brands=makers.filter(m=>!model || (model.startsWith(m.brand+' ') && !(m.brand==='Callaway' && kind==='Ball')));
+  const partners=open?partnerOffers(window.location.hostname):null;
+  function partnerLink(item:PartnerOffer){
+    return <a href={item.href} className={linkStyle} target="_blank" rel="nofollow sponsored noopener"
+      onClick={()=>trackEvent('click_affiliate_shop',{...context,shop_id:item.shop,shop_name:item.label,
+        destination_type:'campaign',offer_id:item.offer})}>
+      <span><img src={item.pixel} width="0" height="1" alt="" className="inline border-0"/>{item.label}｜{item.title}</span>
+      <span aria-hidden="true">↗</span>
+    </a>;
+  }
   function marketLink(shop:'RAKUTEN'|'YAHOO'|'AMAZON',label:string,offer:string,text:string){
     return <a href={campaignUrl(shop)} className={linkStyle} target="_blank" rel="sponsored noopener noreferrer"
       onClick={()=>trackEvent('click_affiliate_shop',{...context,shop_id:shop,shop_name:label,destination_type:'campaign',offer_id:offer})}>
@@ -40,10 +50,11 @@ export function SaleGuide({model,kind}:{model?:string;kind?:string}){
         <p className="text-slate-700">{s.note}</p>
       </div>)}
       {marketLink('AMAZON','Amazon','amazon-deals','Amazon｜タイムセール一覧')}
-      {brands.length>0 && <><h3 className="mt-3 border-t border-slate-300 pt-3 font-bold">メーカー公式</h3>
+      {partners && partnerLink(partners.Victoria)}
+      {brands.length>0 && <><h3 className="mt-3 border-t border-slate-300 pt-3 font-bold">メーカー公式{partners && brands.some(m=>m.brand==='TaylorMade') && <ShopDisclosure/>}</h3>
         {brands.map(m=><div key={m.brand}>
-          <a href={m.url} target="_blank" rel="noopener noreferrer" className={linkStyle}
-            onClick={()=>trackEvent('manufacturer_offer_click',{...context,brand:m.brand})}>{m.label}｜{m.title}<span aria-hidden="true">↗</span></a>
+          {partners && m.brand==='TaylorMade'?partnerLink(partners.TaylorMade):<a href={m.url} target="_blank" rel="noopener noreferrer" className={linkStyle}
+            onClick={()=>trackEvent('manufacturer_offer_click',{...context,brand:m.brand})}>{m.label}｜{m.title}<span aria-hidden="true">↗</span></a>}
           <p className="text-slate-700">{m.brand==='TaylorMade'?membershipNote(now):'QUANTUMシリーズなどの在庫を確認。通常モデル、MAX、MAX FASTの違いと左右・番手にご注意ください。'}</p>
         </div>)}</>}
     </div>
