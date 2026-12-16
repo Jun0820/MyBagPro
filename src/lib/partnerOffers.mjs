@@ -56,3 +56,31 @@ export function driverProduct(host,brand,model,loft){
     text:'ヴィクトリアゴルフで'+model+'を見る',
     note:'市販例　10.5°・ALTA J CB BLUE。左右と硬さは商品ページでご確認ください。'};
 }
+
+// Retail listings checked 2026-12-17. Keep the model year and variants explicit.
+const dozens=new Map([
+  ['TITLEIST PRO V1','0001241736set'],
+  ['TITLEIST PRO V1X','0001241737set'],
+  ['SRIXON Z-STAR','0001237648set'],
+  ['SRIXON Z-STAR XV','0001237649set'],
+  ['SRIXON Z-STAR DIAMOND','0001237650set']
+]);
+const grinds=new Map([['52°','52-10-SG'],['54°','54-10-CG'],['58°','58-10-CG']]);
+export function comparisonItem(host,term){
+  if(!partnerOffers(host))return null;
+  const ball=term.match(/^(.+) 2025 ゴルフボール$/);
+  if(ball){
+    const key=ball[1].toUpperCase().replace(/^スリクソン /,'SRIXON ').replace(/ ダイヤモンド$/,' DIAMOND');
+    const id=dozens.get(key);
+    if(!id)return null;
+    return {url:'https://item.rakuten.co.jp/himaraya/'+id+'/',kind:'golf_ball',spec:'12球',
+      note:'2025年モデル・12球入り。ダース箱が付かない場合があります。',
+      label:'ヒマラヤ楽天市場店で12球入りを見る'};
+  }
+  const loft=term.match(/^Callaway X FORGED ウェッジ 2026 (52°|54°|58°)$/)?.[1];
+  const spec=grinds.get(loft);
+  if(!spec)return null;
+  return {url:'https://item.rakuten.co.jp/callawaygolf/bp_012141_ns950/',kind:'wedge',spec,
+    note:'右用・N.S.PRO 950GH neo（S）。商品ページで「'+spec+'」を選んでください。',
+    label:'キャロウェイ公式 楽天市場店で'+loft+'を選ぶ'};
+}

@@ -85,3 +85,24 @@ assert.equal(driverProduct(host,'PING','G440 K HL','10.5°'),null);
 assert.equal(driverProduct(host,'TaylorMade','Qi4D LS','9°'),null);
 assert.equal(driverProduct(host,'TaylorMade','Qi4D','9°').href,officialProduct(host,'Driver','TaylorMade Qi4D Core').href);
 console.log('Verified Victoria drivers and loft exclusions');
+
+import {comparisonItem} from '../src/lib/partnerOffers.mjs';
+for(const [model,id] of [
+  ['Titleist Pro V1','0001241736set'],['Titleist Pro V1x','0001241737set'],
+  ['スリクソン Z-STAR','0001237648set'],['スリクソン Z-STAR XV','0001237649set'],
+  ['スリクソン Z-STAR ダイヤモンド','0001237650set'],['Srixon Z-STAR Diamond','0001237650set']
+]){
+  const term=model+' 2025 ゴルフボール';
+  assert.equal(comparisonItem(host,term).url,'https://item.rakuten.co.jp/himaraya/'+id+'/');
+  assert.equal(comparisonItem(host,term).spec,'12球');
+  assert.equal(comparisonItem('golfid.jp',term),null);
+  for(const year of ['',' 2023',' 2027',' レフトダッシュ 2025'])
+    assert.equal(comparisonItem(host,model+year+' ゴルフボール'),null);
+}
+for(const spec of ['52-10-SG','54-10-CG','58-10-CG']){
+  const item=comparisonItem(host,'Callaway X FORGED ウェッジ 2026 '+spec.slice(0,2)+'°');
+  assert.equal(item.spec,spec);
+  assert.equal(item.url,'https://item.rakuten.co.jp/callawaygolf/bp_012141_ns950/');
+}
+assert.equal(comparisonItem(host,'Callaway X FORGED ウェッジ 2026 56°'),null);
+console.log('Verified ball years, dozen listings and wedge selections');

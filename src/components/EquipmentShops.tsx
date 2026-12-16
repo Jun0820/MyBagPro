@@ -1,3 +1,4 @@
+import {ComparisonItem} from './ComparisonItem';
 import {ShopDisclosure} from './ShopDisclosure';
 import {useState} from 'react';
 import {trackEvent} from '../lib/analytics';
@@ -37,6 +38,7 @@ export function EquipmentShops({slug,name,ball,club}:{slug:string;name:string;ba
     </div>}
     <p className="mt-3 text-xs text-slate-600">販売店の検索語<ShopDisclosure/></p>
     <p aria-live="polite" className="my-1 break-words text-sm font-bold text-slate-900">{query}</p>
+    {!club && spec && <ComparisonItem term={search.term} profile={slug}/>}
     <div className="mt-3 grid gap-2 md:grid-cols-3">{shops.map(([id,label,color])=>
       <a key={id} href={getAffiliateUrl('',query,id)} target="_blank" rel="sponsored noopener noreferrer"
         onClick={()=>trackEvent('click_affiliate_shop',{...fields,shop_id:id,shop_name:label,

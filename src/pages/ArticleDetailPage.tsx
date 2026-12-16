@@ -1,3 +1,4 @@
+import {ComparisonItem} from '../components/ComparisonItem';
 import {DriverProductLink} from '../components/DriverProductLink';
 import {ProductPhotos} from '../components/ProductPhotos';
 import {ShopDisclosure} from '../components/ShopDisclosure';
@@ -539,6 +540,7 @@ export const ArticleDetailPage = () => {
               {articleProducts[article.slug].map((product) => <div key={product.model} className="min-w-0 rounded-lg bg-slate-50 p-4">
                 <h3 className="font-black text-trust-navy">{product.brand} {product.model}</h3>
                 <p className="mt-2 text-sm text-slate-600">{product.spec}</p>
+                <ComparisonItem term={product.brand+' '+product.model} article={article.slug}/>
                 {article.slug==='g440-max-vs-k-driver' && <DriverProductLink brand={product.brand}
                   model={product.model.replace(/ ドライバー$/,'')} loft="10.5°"
                   context={{source_page:'article_product_comparison',article_slug:article.slug}}/>}
