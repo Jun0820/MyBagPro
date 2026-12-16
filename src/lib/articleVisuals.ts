@@ -1,9 +1,10 @@
 import { getBrandConfig } from '../config/brand';
 import type { PublicArticle } from './articles';
 
+import comparisons from '../data/productComparisons.json';
 import covers from '../data/articleCovers.json';
 
-export const articleCover = (slug: string) =>
+export const articleCover = (slug: string): (ArticleVisual & {credit:string;source:string}) | undefined =>
   Object.hasOwn(covers, slug) ? covers[slug as keyof typeof covers] : undefined;
 
 export interface ArticleVisual {
@@ -20,6 +21,7 @@ export const defaultArticleVisual: ArticleVisual = {
 
 const genericArticleImages = new Set([
   '/article-visuals/g440-impact.svg',
+  '/article-visuals/zxi-weights.svg',
   '/articles/golf-balls-club-pexels-6572967.jpg',
   '/articles/golf-clubs-grass-pexels-20808740.jpg',
   '/articles/golf-green-putting-pexels-8218726.jpg',
@@ -93,7 +95,7 @@ const normalizeImagePath = (url: string) => {
 export const isGenericArticleImage = (url: string) => genericArticleImages.has(normalizeImagePath(url));
 
 export const getArticleVisual = (article: PublicArticle): ArticleVisual => {
-  if(article.slug==='g440-max-vs-k-driver')return {url:'/og-logo.png',alt:'MyBagPro',caption:''};
+  if(comparisons.includes(article.slug))return {url:'/og-logo.png',alt:'MyBagPro',caption:''};
   const cover = articleCover(article.slug);
   if (cover) return cover;
   const selectedImage = article.body.match(/\[IMAGE\s+url="([^"]+)"\s+alt="([^"]+)"(?:\s+caption="([^"]+)")?\]/);

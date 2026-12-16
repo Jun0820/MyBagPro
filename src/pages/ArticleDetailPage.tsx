@@ -1,4 +1,4 @@
-import {DriverPhotos} from '../components/DriverPhotos';
+import {ProductPhotos} from '../components/ProductPhotos';
 import {ShopDisclosure} from '../components/ShopDisclosure';
 import { nextReads } from '../lib/reading.mjs';
 import { Fragment } from 'react';
@@ -390,7 +390,7 @@ export const ArticleDetailPage = () => {
           {article.seasonYear && <span>{article.seasonYear}シーズン</span>}
         </div>
         <h1 className="my-4 text-[1.55rem] font-black leading-snug tracking-tight text-slate-950 md:text-4xl md:leading-snug">{article.title}</h1>
-        {article.slug==='g440-max-vs-k-driver' && <DriverPhotos/>}
+        <ProductPhotos article={article.slug}/>
         {cover && <figure className="my-5">
           <img src={cover.url} alt={cover.alt} width={1200} height={748} fetchPriority="high" className="w-full"/>
           <figcaption className="mt-2 text-sm leading-6 text-slate-600">{cover.caption}

@@ -79,8 +79,12 @@ for(const [slug,cover] of Object.entries(covers)){
 }
 
 // Image-only HTML must match the snippets issued by Rakuten, including the shop and product.
-for(const [model,checksum] of [['max',2240340757],['k',3528390988]]){
-  const html=fs.readFileSync('src/data/rakuten/g440-'+model+'.html','utf8').trim();
+for(const [model,checksum] of [
+  ['g440-max',2240340757],['g440-k',3528390988],['zxi',1027347681],['zxi-ls',2384567305],
+  ['pro-v1',3236807763],['pro-v1x',1322005268],['z-star',3850529353],
+  ['z-star-xv',4031790763],['z-star-diamond',2578324100]
+]){
+  const html=fs.readFileSync('src/data/rakuten/'+model+'.html','utf8').trim();
   assert.equal(Array.from(html).reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,0),checksum);
 }
 

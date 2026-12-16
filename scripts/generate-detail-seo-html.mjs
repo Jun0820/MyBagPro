@@ -1,5 +1,6 @@
 import { catalogFields, clubLabel, guideShaft } from '../src/lib/equipmentDisplay.mjs';
 import { nextReads } from '../src/lib/reading.mjs';
+import comparisons from '../src/data/productComparisons.json' with {type:'json'};
 import covers from '../src/data/articleCovers.json' with {type:'json'};
 import picks from '../src/data/homePicks.json' with {type:'json'};
 import { catalogDescription, catalogNote, driverKind, loftKey, flexKey } from '../src/lib/driverCatalog.mjs';
@@ -113,7 +114,7 @@ const generateArticleHtml = () => {
       'プロ・インフルエンサー・一般ゴルファーのクラブセッティングを比較し、My Bagからクラブ構成や課題を診断できます。'
     );
     const canonical = `${siteUrl}/articles/${article.slug}`;
-    const html = applySeo(shell, { title, description, canonical, image: siteUrl+(covers[article.slug]?.url || (article.slug==='g440-max-vs-k-driver'?'/og-logo.png':'/article-visuals/green-flag.jpg')), type: 'article' });
+    const html = applySeo(shell, { title, description, canonical, image: siteUrl+(covers[article.slug]?.url || (comparisons.includes(article.slug)?'/og-logo.png':'/article-visuals/green-flag.jpg')), type: 'article' });
     const more=nextReads(article,articles);
     const links=more.length?'<nav aria-label="関連記事"><h2>あわせて読みたい記事</h2>'+more.map(a=>'<p><a href="/articles/'+a.slug+'">'+escapeHtml(a.title)+'</a></p>').join('')+'</nav>':'';
     writeHtml(`/articles/${article.slug}`, snapshot(html,title,articleBody(article)+links,siteUrl,{
