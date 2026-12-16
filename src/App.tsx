@@ -427,6 +427,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
             <div className="text-sm font-black text-white">コンテンツ</div>
             <div className="mt-4 space-y-3 text-sm text-white/72">
               <button onClick={() => navigate('/articles')} className="block transition hover:text-[#c8a96a]">記事・コラム</button>
+              {brand.key==='mybagpro' && <a href="/rankings" className="block transition hover:text-[#c8a96a]">使用ギアランキング</a>}
               {brand.key==='mybagpro' ? <a href="/clubs/drivers" className="block transition hover:text-[#c8a96a]">ドライバー比較</a> :
                 <button onClick={() => navigate('/articles')} className="block transition hover:text-[#c8a96a]">お悩み解決</button>}
             </div>

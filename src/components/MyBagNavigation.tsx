@@ -1,12 +1,14 @@
+import { trackEvent } from '../lib/analytics';
 import { SiteSearch } from './SiteSearch';
 import { useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { BookOpen, ChartNoAxesColumn, Home, Search, Stethoscope, UserRound, UsersRound } from 'lucide-react';
+import { BookOpen, ChartNoAxesColumn, Home, Trophy, Search, Stethoscope, UserRound, UsersRound } from 'lucide-react';
 
 const pages = [
   {path:'/', label:'ホーム', icon:Home},
   {path:'/pros', label:'選手', full:'選手一覧', icon:UsersRound},
   {path:'/clubs/drivers', label:'比較', full:'ドライバー比較', icon:ChartNoAxesColumn},
+  {path:'/rankings', label:'ランキング', full:'ランキング', icon:Trophy},
   {path:'/articles', label:'記事', full:'記事・コラム', icon:BookOpen},
   {path:'/diagnosis', label:'診断', full:'クラブ診断', icon:Stethoscope},
 ];
@@ -23,9 +25,9 @@ export function MyBagNavigation({signedIn,account}: Props) {
         <Link to="/" className="flex h-12 min-w-0 items-center overflow-hidden" aria-label="MyBagPro ホーム">
           <img src="/branding/logo-wordmark-light.svg" alt="MyBagPro" className="w-36 max-w-full origin-left scale-150 lg:w-40"/>
         </Link>
-        <nav aria-label="メイン" className="hidden h-full items-stretch gap-4 md:flex lg:gap-8">
+        <nav aria-label="メイン" className="hidden h-full items-stretch gap-3 md:flex lg:gap-6">
           {pages.slice(1).map(({path,full})=>
-            <NavLink key={path} to={path} className="flex items-center whitespace-nowrap border-b-[3px] border-transparent pt-[3px] text-sm font-bold text-slate-700 hover:text-emerald-800 aria-[current=page]:border-emerald-700 aria-[current=page]:text-emerald-800">
+            <NavLink key={path} to={path} onClick={()=>{if(path==='/rankings' && pathname!==path)trackEvent('ranking_nav_click',{placement:'header'})}} className="flex items-center whitespace-nowrap border-b-[3px] border-transparent pt-[3px] text-[13px] lg:text-sm font-bold text-slate-700 hover:text-emerald-800 aria-[current=page]:border-emerald-700 aria-[current=page]:text-emerald-800">
               {full}
             </NavLink>)}
         </nav>
@@ -40,14 +42,15 @@ export function MyBagNavigation({signedIn,account}: Props) {
         </div>
       </div>
     </header>
-    {!ownTabs && <nav aria-label="メイン" className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(15,35,25,0.05)] md:hidden">
+    {!ownTabs && <nav aria-label="メイン" className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-6 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(15,35,25,0.05)] md:hidden">
       {pages.map(({path,label,icon:Icon})=>
         <NavLink key={path} to={path} onClick={e=>{
+          if(path==='/rankings' && pathname!==path)trackEvent('ranking_nav_click',{placement:'bottom'});
           if (pathname===path && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
             e.preventDefault();
             window.scrollTo(0,0);
           }
-        }} className="flex min-h-[60px] flex-col items-center justify-center gap-1 border-t-[3px] border-transparent pb-[3px] text-xs font-bold text-slate-600 aria-[current=page]:border-emerald-700 aria-[current=page]:bg-emerald-50 aria-[current=page]:text-emerald-900">
+        }} className="flex min-h-[60px] flex-col items-center justify-center gap-1 border-t-[3px] border-transparent pb-[3px] whitespace-nowrap text-[10px] min-[350px]:text-[11px] min-[390px]:text-xs font-bold text-slate-600 aria-[current=page]:border-emerald-700 aria-[current=page]:bg-emerald-50 aria-[current=page]:text-emerald-900">
           <Icon size={20} aria-hidden/>{label}
         </NavLink>)}
     </nav>}
