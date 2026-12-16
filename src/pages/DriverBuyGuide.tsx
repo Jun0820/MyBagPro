@@ -1,3 +1,4 @@
+import {ShopDisclosure} from '../components/ShopDisclosure';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import guide from '../data/qi4d-buy.json';
@@ -66,8 +67,8 @@ export function DriverBuyGuide() {
           !Number.isFinite(diff)?'両方の商品代を入れると差額が出ます':diff===0?'総額は同じです':(diff>0?'中古':'新品')+'が'+yen(Math.abs(diff))+'安い'}
       </p>
     </section>
-    <h2 className="text-xl font-bold">販売店で候補を探す</h2>
-    <p className="my-3 text-sm">広告を含みます。リンク経由で購入すると当サイトに報酬が入る場合があります。検索結果には別モデルやヘッド単品も含まれます。</p>
+    <h2 className="text-xl font-bold">販売店で候補を探す<ShopDisclosure/></h2>
+    <p className="my-3 text-sm">検索結果には別モデルやヘッド単品も含まれます。</p>
     <div className="grid grid-cols-2 gap-2">{guide.examples.map((e,i)=>
       <button key={e.name} aria-pressed={choice===i} onClick={()=>setChoice(i)}
         className={'min-h-12 rounded-xl font-bold '+(choice===i?'bg-slate-900 text-white':'border bg-white')}>{e.name}を探す</button>)}</div>

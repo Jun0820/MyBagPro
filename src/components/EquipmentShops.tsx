@@ -1,3 +1,4 @@
+import {ShopDisclosure} from './ShopDisclosure';
 import {useState} from 'react';
 import {trackEvent} from '../lib/analytics';
 import {getAffiliateUrl} from '../utils/affiliate';
@@ -34,7 +35,7 @@ export function EquipmentShops({slug,name,ball,club}:{slug:string;name:string;ba
           trackEvent('change_club_search',{...fields,next_search_mode:choice?(club?'spec':'dozen'):'model'});
         }}>{choice?search.option+'で探す':club?'ロフト指定なし':'個数指定なし'}</button>)}
     </div>}
-    <p className="mt-3 text-xs text-slate-600">販売店の検索語（広告）</p>
+    <p className="mt-3 text-xs text-slate-600">販売店の検索語<ShopDisclosure/></p>
     <p aria-live="polite" className="my-1 break-words text-sm font-bold text-slate-900">{query}</p>
     <div className="mt-3 grid gap-2 md:grid-cols-3">{shops.map(([id,label,color])=>
       <a key={id} href={getAffiliateUrl('',query,id)} target="_blank" rel="sponsored noopener noreferrer"

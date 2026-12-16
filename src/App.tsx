@@ -441,7 +441,13 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
           </div>
         </div>
 
-        <p className="mx-auto mt-8 max-w-[1400px] text-sm leading-6 text-white/90">
+        {brand.key==='mybagpro' && (
+          <section className="mx-auto mt-8 max-w-[1400px] text-sm leading-6 text-white/90">
+            <h2 className="font-bold">販売店へのリンクについて</h2>
+            <p>当サイトはアフィリエイトプログラムを利用しています。販売店へのリンクを通じて商品を購入すると、当サイトに紹介料が入る場合があります。</p>
+          </section>
+        )}
+        <p className={`mx-auto max-w-[1400px] text-sm leading-6 text-white/90 ${brand.key==='mybagpro'?'mt-1':'mt-8'}`}>
           Amazonのアソシエイトとして、{brand.name}は適格販売により収入を得ています。
         </p>
         <div className="mx-auto mt-4 flex max-w-[1400px] flex-col gap-3 border-t border-white/10 pt-6 text-xs text-white/50 md:flex-row md:items-center md:justify-between">

@@ -1,3 +1,4 @@
+import {ShopDisclosure} from '../components/ShopDisclosure';
 import { nextReads } from '../lib/reading.mjs';
 import { Fragment } from 'react';
 import { articleProducts } from '../data/editorialArticles';
@@ -532,8 +533,8 @@ export const ArticleDetailPage = () => {
         </div>
         {articleProducts[article.slug] && (
           <section className="mt-8 border-t border-slate-200 pt-6" aria-label="記事で比較した商品の検索先">
-            <h2 className="text-xl font-black text-trust-navy">比較したモデルを販売店で探す</h2>
-            <p className="mt-2 text-sm leading-7 text-slate-600">広告を含みます。各店の検索結果が開きます。同じ仕様の在庫は未確認です。年式・新品中古・送料をそろえて比べてください。</p>
+            <h2 className="text-xl font-black text-trust-navy">比較したモデルを<span className="whitespace-nowrap">販売店で探す<ShopDisclosure/></span></h2>
+            <p className="mt-2 text-sm leading-7 text-slate-600">各店の検索結果が開きます。同じ仕様の在庫は未確認です。年式・新品中古・送料をそろえて比べてください。</p>
             <div className="mt-4 grid gap-4 md:grid-cols-2">
               {articleProducts[article.slug].map((product) => <div key={product.model} className="min-w-0 rounded-lg bg-slate-50 p-4">
                 <h3 className="font-black text-trust-navy">{product.brand} {product.model}</h3>

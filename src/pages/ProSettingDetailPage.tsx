@@ -1,3 +1,4 @@
+import {ShopDisclosure} from '../components/ShopDisclosure';
 import { EquipmentShops } from '../components/EquipmentShops';
 import { clubSearch, driverVariant, equipmentArticle } from '../lib/clubSearch.mjs';
 import { driverGuides, loftLabel, tournament, shaftGuides } from '../lib/driverGuides.mjs';
@@ -727,7 +728,7 @@ export const ProSettingDetailPage = () => {
               {comparison ? comparison.model+'を比較' : shaftGuide ? 'シャフトを比較' : 'ドライバー比較'} →
             </a>
           </div>
-          <p className="my-2 text-xs leading-5 text-slate-600">{useEstimates && '飛距離は本人の目安で、キャリーと総距離の区別はありません。'} 番手を開くと仕様・購入先（広告）を確認できます。</p>
+          <p className="my-2 text-xs leading-5 text-slate-600">{useEstimates && '飛距離は本人の目安で、キャリーと総距離の区別はありません。'} 番手を開くと仕様と購入先を確認できます。</p>
           <div className="overflow-hidden rounded-xl border border-slate-200">
             <div className="grid grid-cols-[3.3rem_minmax(0,1fr)_4.5rem_1rem] items-center gap-2 bg-slate-100 px-3 py-2 text-xs font-bold text-slate-600 md:grid-cols-[5rem_2fr_1.7fr_5rem_6rem_1rem] md:px-5 max-[360px]:grid-cols-[2.5rem_minmax(0,1fr)_3.6rem_1rem] max-[360px]:gap-1.5">
               <span>番手</span><span>モデル</span><span className="hidden md:block">シャフト・硬さ</span><span className="hidden md:block">ロフト</span><span className="text-right">{hasDistance ? distanceTitle : '仕様'}</span>
@@ -855,7 +856,7 @@ export const ProSettingDetailPage = () => {
                           {club.category === 'Wedge' ? (
                             <EquipmentShops slug={setting.slug} name={setting.name} club={club}/>
                           ) : <>
-                          <p className="mt-3 text-sm font-bold text-slate-800">販売店で検索（広告）</p>
+                          <p className="mt-3 text-sm font-bold text-slate-800">販売店で検索<ShopDisclosure/></p>
                           {variant && <p className="mt-1 text-sm">{shopBrand} {term}</p>}
                           <p className="mt-1 text-xs leading-5 text-slate-600">同じ仕様の在庫は未確認です。別の番手やヘッド単体も含まれるため、左右・ロフト・シャフト・硬さをご確認ください。</p>
                           {searchChoice}
