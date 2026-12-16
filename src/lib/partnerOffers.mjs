@@ -14,3 +14,22 @@ const links = {
 export function partnerOffers(host){
   return /^(www\.)?mybagpro\.jp$/i.test(host)?links:null;
 }
+
+// MyLink issued for these exact Japanese product pages. Specs are not inventory.
+const products = [
+  {kind:'Driver',name:'TaylorMade Qi4D Core',specs:[],title:'Qi4D ドライバー',
+   href:'//ck.jp.ap.valuecommerce.com/servlet/referral?sid=3789994&pid=892777826&vc_url=https%3A%2F%2Fwww.taylormadegolf.jp%2Ftaylormade-clubs%2FQi4D-%25E3%2583%2589%25E3%2583%25A9%25E3%2582%25A4%25E3%2583%2590%25E3%2583%25BC%2FDW-TH050.html%3Flang%3Dja_JP'},
+  {kind:'Fairway Wood',name:'TaylorMade Qi4D',specs:["3W","5W","7W","9W"],title:'Qi4D フェアウェイウッド',
+   href:'//ck.jp.ap.valuecommerce.com/servlet/referral?sid=3789994&pid=892777826&vc_url=https%3A%2F%2Fwww.taylormadegolf.jp%2Ftaylormade-clubs%2FQi4D-%25E3%2583%2595%25E3%2582%25A7%25E3%2582%25A2%25E3%2582%25A6%25E3%2582%25A7%25E3%2582%25A4%25E3%2582%25A6%25E3%2583%2583%25E3%2583%2589%2FDW-TH055.html%3Flang%3Dja_JP'},
+  {kind:'Fairway Wood',name:'TaylorMade Qi35',specs:["3W","5W","7W"],title:'Qi35 フェアウェイウッド',
+   href:'//ck.jp.ap.valuecommerce.com/servlet/referral?sid=3789994&pid=892777826&vc_url=https%3A%2F%2Fwww.taylormadegolf.jp%2Ftaylormade-fairways%2FQi35-%25E3%2583%2595%25E3%2582%25A7%25E3%2582%25A2%25E3%2582%25A6%25E3%2582%25A7%25E3%2582%25A4%25E3%2582%25A6%25E3%2583%2583%25E3%2583%2589%2FDW-TH001.html%3Flang%3Dja_JP'},
+  {kind:'Utility',name:'TaylorMade Qi4D Rescue',specs:["2U","3U","4U","5U","6U"],title:'Qi4D レスキュー',
+   href:'//ck.jp.ap.valuecommerce.com/servlet/referral?sid=3789994&pid=892777826&vc_url=https%3A%2F%2Fwww.taylormadegolf.jp%2Ftaylormade-clubs%2FQi4D-%25E3%2583%25AC%25E3%2582%25B9%25E3%2582%25AD%25E3%2583%25A5%25E3%2583%25BC%2FDW-TH056.html%3Flang%3Dja_JP'}
+];
+export function officialProduct(host,kind,name,spec=''){
+  if(!partnerOffers(host))return null;
+  const item=products.find(p=>p.kind===kind && p.name===name && (!spec || p.specs.includes(spec)));
+  if(!item)return null;
+  const {shop,label,pixel}=links.TaylorMade;
+  return {shop,label,pixel,title:item.title,href:item.href};
+}

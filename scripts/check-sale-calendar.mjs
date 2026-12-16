@@ -21,7 +21,7 @@ assert.equal(amz.searchParams.get('tag'),'mybagprojp-22');
 assert.equal(amz.pathname,'/gp/goldbox');
 console.log('JST campaign boundaries, coupon expiry and MyBagPro shop URLs passed');
 
-import {partnerOffers} from '../src/lib/partnerOffers.mjs';
+import {partnerOffers,officialProduct} from '../src/lib/partnerOffers.mjs';
 for(const host of ['golfid.jp','www.golfid.jp','localhost','mybagpro.jp.invalid']){
   assert.equal(partnerOffers(host),null);
 }
@@ -44,3 +44,26 @@ for(const host of ['mybagpro.jp','www.mybagpro.jp']){
   }
 }
 console.log('MyBagPro only, both approved MyLink destinations and matching pixels verified');
+const host='www.mybagpro.jp';
+for(const [kind,model,spec,id] of [
+  ['Driver','TaylorMade Qi4D Core','','050'],
+  ['Fairway Wood','TaylorMade Qi4D','9W','055'],
+  ['Fairway Wood','TaylorMade Qi35','5W','001'],
+  ['Utility','TaylorMade Qi4D Rescue','6U','056']
+]){
+  const item=officialProduct(host,kind,model,spec);
+  assert.deepEqual(officialProduct('mybagpro.jp',kind,model),item);
+  assert.equal(officialProduct('golfid.jp',kind,model),null);
+  assert.equal(officialProduct(host,kind,model+' MAX'),null);
+  assert.equal(officialProduct(host,'Iron',model),null);
+  const url=new URL('https:'+item.href);
+  assert.equal(url.hostname,'ck.jp.ap.valuecommerce.com');
+  assert.equal(item.pixel,partnerOffers(host).TaylorMade.pixel);
+  assert.equal(url.searchParams.get('pid'),'892777826');
+  assert.equal(url.searchParams.get('sid'),'3789994');
+  const dest=new URL(url.searchParams.get('vc_url'));
+  assert.equal(dest.origin,'https://www.taylormadegolf.jp');
+  assert.ok(decodeURIComponent(dest.pathname).endsWith('/'+item.title.replace(' ','-')+'/DW-TH'+id+'.html'));
+}
+assert.equal(officialProduct(host,'Fairway Wood','TaylorMade Qi35','9W'),null);
+console.log('Verified four exact product matches and excluded unsupported specs');

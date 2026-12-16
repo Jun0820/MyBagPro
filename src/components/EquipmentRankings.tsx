@@ -2,6 +2,7 @@ import {SaleGuide} from '../components/SaleGuide';
 import {useMemo,useState,useId,useRef,useEffect} from 'react';
 import {Link,useSearchParams} from 'react-router-dom';
 import type {PublicSettingProfile} from '../lib/contentProfiles';
+import {officialProduct} from '../lib/partnerOffers.mjs';
 import {ShopDisclosure} from './ShopDisclosure';
 import {getAffiliateUrl} from '../utils/affiliate';
 import {trackEvent} from '../lib/analytics';
@@ -56,6 +57,7 @@ function RankRow({name,list,kind,rank,peak}:{name:string;list:PublicSettingProfi
     if(panel==='shops')row.current?.scrollIntoView({block:'nearest'});
   },[panel]);
   const search=useMemo(()=>rankingSearch(kind,name,list),[kind,name,list]);
+  const official=panel==='shops'?officialProduct(window.location.hostname,kind,name,option):null;
   const query=[search?.term,option].filter(Boolean).join(' ');
   const fields={source_page:'rankings',model_name:name,club_category:kind,model_rank:rank,player_count:list.length};
   function toggle(next:'players'|'shops'){
@@ -86,6 +88,15 @@ function RankRow({name,list,kind,rank,peak}:{name:string;list:PublicSettingProfi
         <p className="mt-2 leading-6 text-slate-600">選手と同じ仕様の在庫は未確認です。{search.note}</p>
         {search.options.length>0 && <div role="group" aria-label="検索条件" className="mt-2 flex flex-wrap gap-1">
           {['',...search.options].map(v=><button key={v} aria-pressed={option===v} className="min-h-11 min-w-11 rounded-lg border bg-white px-2 font-bold aria-pressed:bg-emerald-900 aria-pressed:text-white" onClick={()=>setOption(v)}>{v||'指定なし'}</button>)}
+        </div>}
+        {official && <div className="mt-3 border-b border-slate-200 pb-3">
+          <a className="flex min-h-11 items-center justify-center rounded-lg border border-emerald-800 bg-white p-2 text-center font-bold text-emerald-900 hover:underline"
+            href={official.href} target="_blank" rel="sponsored nofollow noopener"
+            onClick={()=>trackEvent('click_affiliate_shop',{...fields,shop_id:official.shop,shop_name:official.label,destination_type:'product',club_spec:option||'unspecified'})}>
+            <img src={official.pixel} width="0" height="1" alt=""/>
+            <span>テーラーメイド公式で<wbr/>{official.title}を見る ↗</span>
+          </a>
+          {option && <p className="mt-1 text-xs leading-5 text-slate-600">公式サイトで{option}を選び直してください。</p>}
         </div>}
         <p aria-live="polite" className="my-3 font-bold">検索語　{query}</p>
         <div className="grid gap-2 md:grid-cols-3">{retailers.map(([shop,label])=>
