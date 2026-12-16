@@ -1,3 +1,4 @@
+import {SaleGuide} from '../components/SaleGuide';
 import {useEffect,useState} from 'react';
 import {Link} from 'react-router-dom';
 import {EquipmentRankings} from '../components/EquipmentRankings';
@@ -17,6 +18,7 @@ export default function EquipmentRankingPage(){
       <h1 className="my-3 text-2xl font-black leading-snug md:text-4xl">プロの使用ギアランキング</h1>
       <p className="text-sm leading-6">MyBagPro掲載プロの番手表から、8部門で使用人数を比べました。</p>
     </header>
+    <SaleGuide/>
     {!profiles?<p role="status">番手表を集計しています…</p>:profiles.length?<EquipmentRankings profiles={profiles}/>:<p role="alert">番手表を読み込めませんでした。<a className="underline" href="/rankings">再読み込み</a></p>}
   </article>;
 }

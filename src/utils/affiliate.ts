@@ -71,3 +71,11 @@ export const AFFILIATE_SHOPS = [
     { id: 'RAKUTEN_GOLF_PARTNER', name: 'Golf Partner', icon: '⛳️', color: 'bg-green-600' },
     { id: 'RAKUTEN_GOLF_PARTNER_ANNEX', name: 'Golf Partner 別館', icon: '🏢', color: 'bg-emerald-600' }
 ] as const;
+
+// Only reviewed destinations. Manufacturer pages don't use marketplace tracking.
+export function campaignUrl(shop:'RAKUTEN'|'YAHOO'|'AMAZON'){
+    if(shop==='RAKUTEN')return rakutenAffiliateUrl('https://event.rakuten.co.jp/campaign/rank/point/');
+    if(shop==='AMAZON')return 'https://www.amazon.co.jp/gp/goldbox?tag='+getAmazonTag();
+    const {sid,pid}=getYahooTracking();
+    return 'https://ck.jp.ap.valuecommerce.com/servlet/referral?sid='+sid+'&pid='+pid+'&vc_url='+encodeURIComponent('https://shopping.yahoo.co.jp/promotion/sale/ppf/');
+}

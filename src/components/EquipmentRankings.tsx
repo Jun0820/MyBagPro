@@ -1,3 +1,4 @@
+import {SaleGuide} from '../components/SaleGuide';
 import {useMemo,useState,useId,useRef,useEffect} from 'react';
 import {Link,useSearchParams} from 'react-router-dom';
 import type {PublicSettingProfile} from '../lib/contentProfiles';
@@ -92,6 +93,7 @@ function RankRow({name,list,kind,rank,peak}:{name:string;list:PublicSettingProfi
             href={getAffiliateUrl('',query,shop)} target="_blank" rel="sponsored noopener noreferrer"
             onClick={()=>trackEvent('click_affiliate_shop',{...fields,shop_id:shop,shop_name:label,destination_type:'shop_search',search_mode:option?'spec':'model',club_spec:option||'unspecified'})}>
             {label}で検索 ↗</a>)}</div>
+      <SaleGuide model={name} kind={kind}/>
       </section>}
     </div>
   </div>;
