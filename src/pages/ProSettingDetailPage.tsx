@@ -3,7 +3,7 @@ import { clubLabel, shaftLabel, ballLabel } from '../lib/equipmentDisplay.mjs';
 import {ProductPhotos} from '../components/ProductPhotos';
 import {ShopDisclosure} from '../components/ShopDisclosure';
 import { EquipmentShops } from '../components/EquipmentShops';
-import { clubSearch, driverVariant, equipmentArticle } from '../lib/clubSearch.mjs';
+import { featuredComparison, miuraFairway, clubSearch, driverVariant, equipmentArticle } from '../lib/clubSearch.mjs';
 import { driverGuides, loftLabel, tournament, shaftGuides } from '../lib/driverGuides.mjs';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ChevronDown, Globe, Instagram, PlayCircle, ShoppingBag, Twitter } from 'lucide-react';
@@ -16,7 +16,7 @@ import { fetchPublishedSettingProfileBySlug, type PublicSettingProfile } from '.
 import { getProfileVisuals } from '../lib/profileVisuals';
 import { saveRecentlyViewed } from '../lib/recentlyViewed';
 import { applySeo, getSeoPath, removeStructuredData, setStructuredData, toAbsoluteUrl } from '../lib/seo';
-import { getAffiliateUrl } from '../utils/affiliate';
+import { getAffiliateUrl, getRakutenAffiliateUrl } from '../utils/affiliate';
 
 const EMPTY_LABEL = '-';
 
@@ -561,6 +561,7 @@ export const ProSettingDetailPage = () => {
       {label}<ArrowRight size={16} className="shrink-0"/>
     </Link>
   );
+  const featured = featuredComparison(setting.slug,setting.seasonYear ?? undefined,setting.clubs);
   const primaryModel = driverVariant(driverClub)?.model;
   const comparison = primaryModel && driverGuides.find(g=>g.model===primaryModel) || undefined;
   const observations = setting.sources.filter(source => source.notes && source.title.startsWith('用具別記録｜'));
@@ -727,9 +728,14 @@ export const ProSettingDetailPage = () => {
                 aria-pressed={showShafts} onClick={()=>setShowShafts(!showShafts)}>
                 {showShafts?'シャフトを隠す':'シャフトを一覧表示'}
               </button>}
-            <a href={(comparison || shaftGuide)?.path || '/clubs/drivers'} className="inline-flex min-h-11 items-center">
+            {featured ? <Link to={'/articles/'+featured.article}
+              className="inline-flex min-h-11 items-center gap-2 py-1 leading-5 hover:underline"
+              onClick={()=>trackEvent('article_journey_click',{source_page:'pro_setting_detail',profile_slug:setting.slug,
+                article_slug:featured.article,journey_id:'bag_header_compare',destination:'/articles/'+featured.article})}>
+              {featured.label}<ArrowRight size={16} className="shrink-0"/>
+            </Link> : <a href={(comparison || shaftGuide)?.path || '/clubs/drivers'} className="inline-flex min-h-11 items-center">
               {comparison ? (comparison.model==='Qi4D'?'Qi4D Core':comparison.model)+'を比較' : shaftGuide ? 'シャフトを比較' : 'ドライバー比較'} →
-            </a>
+            </a>}
           </div>
           <p className="my-2 text-xs leading-5 text-slate-600">{useEstimates && '飛距離は本人の目安で、キャリーと総距離の区別はありません。'} 番手を開くと仕様と購入先を確認できます。</p>
           <div className="overflow-hidden rounded-xl border border-slate-200">
@@ -791,6 +797,8 @@ export const ProSettingDetailPage = () => {
                         <span className="min-w-0 text-sm font-bold leading-5 md:text-base">
                           {label.brand && <span className="block text-xs font-medium text-slate-600">{label.brand}</span>}
                           {label.model}
+                          {featured && label.loft && (isDriver || club.category==='Fairway Wood') &&
+                            <span className="ml-1 inline-block text-xs font-medium text-slate-600 md:hidden">{label.loft}</span>}
                           {showShafts && <span className="mt-1 block text-xs font-medium leading-5 text-slate-700 md:hidden">
                             {[shaft.model,shaft.flex].filter(Boolean).join(' ／ ')}
                           </span>}
@@ -869,6 +877,17 @@ export const ProSettingDetailPage = () => {
                           {variant && club.brand && <DriverProductLink brand={variant.brand} model={variant.model}
                             loft={club.loft||''} context={{profile_slug:setting.slug,
                               source_page:window.matchMedia('(min-width:768px)').matches?'pro_setting_detail_club_table':'pro_setting_detail_club_card'}}/>}
+                          {!broad && miuraFairway(setting.slug,club) && <div className="my-3 border-y py-2">
+                            <p className="text-sm leading-6">三浦選手の5WはDiamana WB 53。市販例はメンズ右用のSPDSTAR 40です。商品ページでは「#5」（19°）を選んでください。</p>
+                            <a href={getRakutenAffiliateUrl('https://item.rakuten.co.jp/callawaygolf/bp_011728_ss40/')}
+                              target="_blank" rel="sponsored nofollow noopener noreferrer"
+                              className="flex min-h-12 items-center text-sm font-bold text-emerald-900 underline underline-offset-4"
+                              onClick={()=>trackEvent('click_affiliate_shop',{...search.params,profile_slug:setting.slug,
+                                source_page:'pro_setting_detail_fairway',shop_id:'RAKUTEN',shop_name:'楽天市場',
+                                model_name:club.model,club_category:club.category,destination_type:'product'})}>
+                              キャロウェイ公式 楽天市場店で5Wを見る ↗
+                            </a>
+                          </div>}
                           {searchChoice}
                           <div className="mt-3 grid gap-2 sm:grid-cols-3">
                             <a

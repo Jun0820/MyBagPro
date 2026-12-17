@@ -32,6 +32,7 @@ export function ProductPhotos({article,profile,model}:Props) {
   const shop=ball?'ヒマラヤ楽天市場店':'ヴィクトリアゴルフ 楽天市場店';
   return <section className="my-4 bg-white" aria-label={brand+(ball?' ボールの側面写真':' ドライバーのソール写真')}>
     {!profile && <p className="text-right text-xs text-slate-600">写真　{shop}<ShopDisclosure/></p>}
+    {article==='srixon-zxi-vs-ls-driver-2024' && <p className="text-xs leading-5 text-slate-600">写真はヘッド形状の比較用です。リンク先のZXi LSは確認時に9°のみ選択できました。10.5°は記事下の販売店検索をご利用ください。</p>}
     <div className={profile?'mx-auto max-w-[212px]':visible.length===3?'mx-auto grid grid-cols-3':'mx-auto grid max-w-[608px] grid-cols-2'}>
       {visible.map(name=><figure key={name} className="min-w-0 text-center">
         <div className="aspect-square p-0.5 [&_a]:block [&_img]:mx-auto [&_img]:h-auto [&_img]:max-w-full" role="group" aria-label={name+'の製品写真。楽天市場の商品ページを開く'}

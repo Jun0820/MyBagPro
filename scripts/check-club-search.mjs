@@ -11,6 +11,11 @@ for (const {profile,bagItems} of profiles) for (const c of bagItems) {
     assert.equal(search.term,club.model);
     continue;
   }
+  if(search.params.search_trial==='loft_20261217'){
+    assert.equal(profile.slug,'kohei-okada');
+    assert.equal(search.term,'ZXi LS ドライバー 10.5');
+    continue;
+  }
   assert.ok(search.term.endsWith(' '+club.specLabel.replace('°','')));
   if (search.params.search_trial==='g440_7w_20261215') {
     assert.equal(search.term,'G440 MAX フェアウェイウッド 7W');
@@ -100,3 +105,29 @@ for(const {profile,bagItems} of profiles){
   }
 }
 console.log({balls,wedges,selectable,total});
+
+import {featuredComparison,miuraFairway} from '../src/lib/clubSearch.mjs';
+const featuredPages=[];
+const shopRows=[];
+for(const {profile:p,bagItems} of profiles){
+  const clubs=bagItems.map(c=>({...c,model:c.model_name,loft:c.loft_label,specLabel:c.spec_label,shaftModel:c.shaft_model}));
+  const link=featuredComparison(p.slug,p.season_year,clubs);
+  if(link){
+    featuredPages.push(p.slug);
+    assert.equal(featuredComparison(p.slug,2027,clubs),undefined);
+    assert.equal(featuredComparison(p.slug,p.season_year,[]),undefined);
+  }
+  for(const c of clubs){
+    if(miuraFairway(p.slug,c)){
+      shopRows.push(p.slug+' '+c.specLabel);
+      assert.equal(miuraFairway(p.slug,{...c,specLabel:'3W'}),false);
+      assert.equal(miuraFairway(p.slug,{...c,shaftModel:''}),false);
+    }
+    if(p.slug==='kohei-okada' && c.category==='Driver'){
+      assert.equal(clubSearch(p.slug,c).spec,'10.5°');
+      assert.equal(clubSearch(p.slug,{...c,loft:'9°'}).spec,'');
+    }
+  }
+}
+assert.deepEqual(featuredPages.sort(),['erina-hara','kohei-okada','momoka-miura']);
+assert.deepEqual(shopRows,['momoka-miura 5W']);

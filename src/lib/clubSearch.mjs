@@ -11,15 +11,16 @@ export function clubSearch(slug,club,broad=false) {
     slug===player && club.category===category && club.model===model && specs.includes(club.specLabel));
   const g440Seven = club.category==='Fairway Wood' && club.brand==='PING'
     && club.specLabel==='7W' && ['G440 MAX','G440 MAX Fairway Wood'].includes(club.model);
-  const spec=trial || g440Seven ? club.specLabel : '';
+  const okada=okadaDriver(slug,club);
+  const spec=okada ? club.loft : trial || g440Seven ? club.specLabel : '';
   const narrow=Boolean(spec && !broad);
-  const term=narrow ? (g440Seven ? 'G440 MAX フェアウェイウッド' : trial[3])+' '+spec.replace('°','') : club.model;
+  const term=narrow && okada ? 'ZXi LS ドライバー 10.5' : narrow ? (g440Seven ? 'G440 MAX フェアウェイウッド' : trial[3])+' '+spec.replace('°','') : club.model;
   return {term,spec,params:{
-    club_spec:club.specLabel || 'unknown',
+    club_spec:okada ? '1W' : club.specLabel || 'unknown',
     club_loft:club.loft || 'unknown',
     destination_type:'shop_search',
     search_mode:narrow ? 'spec' : 'model',
-    search_trial:g440Seven ? 'g440_7w_20261215' : trial ? 'number_20261214' : 'none',
+    search_trial:okada ? 'loft_20261217' : g440Seven ? 'g440_7w_20261215' : trial ? 'number_20261214' : 'none',
   }};
 }
 
@@ -54,4 +55,25 @@ export function equipmentArticle({brand,category,model,specLabel}) {
   )) return 'quantum-max-fast-5w-4u';
   if (/^PING$/i.test(brand) && category==='Fairway Wood' && specLabel==='5W' &&
       /^G440 (LST|MAX)( Fairway Wood)?$/i.test(model)) return 'g440-lst-max-5w';
+}
+
+// Keep the shortcut tied to the clubs in the displayed bag, including the season.
+export function featuredComparison(slug,season,clubs){
+  const has=(article,spec)=>clubs.some(c=>equipmentArticle(c)===article && c.specLabel===spec);
+  if(slug==='momoka-miura' && season===2026 && has('quantum-max-fast-5w-4u','5W') && has('quantum-max-fast-5w-4u','4U'))
+    return {article:'quantum-max-fast-5w-4u',label:'QUANTUM MAX FAST｜5Wと4Uの使い分け'};
+  if(slug==='erina-hara' && season===2025 && ['3W','5W'].every((spec,i)=>clubs.some(c=>
+    c.category==='Fairway Wood' && c.brand==='PING' && c.model==='G440 MAX Fairway Wood' &&
+    c.specLabel===spec && c.loft===['15°','19°'][i])))
+    return {article:'g440-max-3w-4w-5w',label:'G440 MAX｜3W（15°）と5W（19°）の間に4Wは必要？'};
+  if(slug==='kohei-okada' && season===2026 && clubs.some(c=>okadaDriver(slug,c)))
+    return {article:'srixon-zxi-vs-ls-driver-2024',label:'ZXi LSとZXiをソール写真で見比べる'};
+}
+function okadaDriver(slug,c){
+  return slug==='kohei-okada' && c.brand==='Srixon' && c.model==='ZXi LS Driver' &&
+    c.category==='Driver' && (!c.specLabel || c.specLabel==='1W') && c.loft==='10.5°';
+}
+export function miuraFairway(slug,c){
+  return slug==='momoka-miura' && c.brand==='Callaway' && c.category==='Fairway Wood' &&
+    c.model==='QUANTUM MAX FAST Fairway Wood' && c.specLabel==='5W' && c.shaftModel==='Diamana WB 53';
 }
