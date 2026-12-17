@@ -22,6 +22,7 @@ import { getAffiliateUrl, getRakutenAffiliateUrl } from '../utils/affiliate';
 const EMPTY_LABEL = '-';
 
 const formatClubLabel = (category: string, specLabel?: string) => {
+  if (specLabel==='6UT（レディス）')return '6UT';
   if (specLabel) return specLabel;
   if (category === 'Driver') return '1W';
   if (category === 'Putter') return 'PT';
@@ -807,9 +808,9 @@ export const ProSettingDetailPage = () => {
                         <span className="text-sm font-black text-emerald-800">{formatClubLabel(club.category,club.specLabel)}</span>
                         <span className="min-w-0 text-sm font-bold leading-5 md:text-base">
                           {label.brand && <span className="block text-xs font-medium text-slate-600">{label.brand}</span>}
-                          {label.model}
+                          {club.specLabel==='6UT（レディス）' && !label.model.includes('レディス') ? 'レディス '+label.model : label.model}
                           {(featured || highlight) && label.loft && (isDriver || ['Fairway Wood','Utility'].includes(club.category)) &&
-                            <span className="ml-1 inline-block text-xs font-medium text-slate-600 md:hidden">{label.loft}</span>}
+                            <span className="inline-block whitespace-nowrap text-xs font-medium text-slate-600 md:hidden">　{label.loft}</span>}
                           {showShafts && <span className="mt-1 block text-xs font-medium leading-5 text-slate-700 md:hidden">
                             {[shaft.model,shaft.flex].filter(Boolean).join(' ／ ')}
                           </span>}

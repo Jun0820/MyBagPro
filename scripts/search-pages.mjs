@@ -10,7 +10,7 @@ export const profiles = read('public/published-profiles-fallback.json').profiles
 const editorial = read('docs/editorial-articles-2026-12-06.json').articles;
 export const articles = [...editorial, ...read('public/published-articles-fallback.json').articles
   .filter(a => !editorial.some(e => e.slug === a.slug))]
-  .map(a=>a.slug==='karen-fujita-2026-setting-update'?reviewArticle(a):a)
+  .map(a=>['karen-fujita-2026-setting-update','riki-kawamoto-2026-setting-update'].includes(a.slug)?reviewArticle(a):a)
   .filter(a => a.published !== false && a.slug && a.title);
 for (const slug of [...profiles.map(p=>p.profile.slug), ...articles.map(a=>a.slug)]) {
   if (!/^[a-zA-Z0-9_-]+$/.test(slug)) throw Error('Invalid published slug: '+slug);

@@ -189,6 +189,30 @@ export function reviewProfile(row) {
 }
 
 export function reviewArticle(row) {
+  if(row.slug==='riki-kawamoto-2026-setting-update' && row.title==='河本 力の2026年クラブセッティングを更新しました'){
+    return {...row,title:'河本力のミニドライバーは13.5°｜1Wと3UTの間をどうつなぐ？',
+      excerpt:'河本力が2026年の東建ホームメイトカップで使ったのは、10.5°のQUANTUM ◆◆◆と13.5°のELYTE MINI。次の長いクラブは18°の3UTです。',
+      published_at:'2026-12-17T10:40:00Z',
+      body:`## 1Wとミニドライバーの差は3°
+
+GDOが取材した14本にフェアウェイウッドはなく、1Wと3UTの間にミニドライバーが入っています。1Wとミニは同じVENTUS BLACKで、フレックスはいずれもTXです。ミニの方が重い仕様ですが、取材資料からシャフトの正確なモデル番号までは特定できません。
+
+## 3Wと入れ替える前に試すこと
+
+13.5°のミニから18°の3UTまでは4.5°差です。ロフトだけで飛距離の間隔は決まりません。手持ちの3Wとミニを比べるなら、まずティーから各5球を打ち、左右の散らばりを比べてください。
+
+次に芝の上から、3UTより長いキャリーを安定して出せるかを確認します。ティーでは差が出ても芝からの距離が重なるなら、長い第2打に使う3Wを残す理由になります。
+
+## アイアンとパターの型名
+
+4〜6番はAPEX MBの試作、7〜9番は同シリーズのツアーバージョンです。パターはオデッセイ DAMASCUS MILLED #7 CH。取材時の記録で、その後の変更は未確認です。
+
+## 出典
+
+[GDO 河本力のクラブセッティング・2026年東建ホームメイトカップ](https://news.golfdigest.co.jp/players/setting/18052/2026/1/)
+
+2026年12月17日改訂。初出は2026年5月21日。試打の手順はMyBagPro編集部の提案です。`};
+  }
   if(row.slug==='karen-fujita-2026-setting-update' && row.title==='藤田かれんのクラブセッティングを掲載しました')return reportArticle(row,'karen-fujita');
   if (row.slug === 'shiho-kuwaki-2026-setting-update' && row.title === '桑木志帆の2026年クラブセッティングを更新しました') return reportArticle(row,'shiho-kuwaki');
   const record = articles[row.slug];
