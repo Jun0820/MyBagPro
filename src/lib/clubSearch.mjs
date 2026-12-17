@@ -7,6 +7,14 @@ const trials = [
 ];
 
 export function clubSearch(slug,club,broad=false) {
+  const reviewed=reviewedQuery(slug,club);
+  if(reviewed){
+    const [model,spec]=reviewed;
+    const narrow=Boolean(spec && !broad);
+    return {term:narrow ? model+' '+spec.replace('°','') : model,spec,
+      params:{club_spec:club.specLabel||'unknown',club_loft:club.loft||'unknown',
+        destination_type:'shop_search',search_mode:narrow?'spec':'model',search_trial:'category_20261217'}};
+  }
   const trial=trials.find(([player,category,model,,specs])=>
     slug===player && club.category===category && club.model===model && specs.includes(club.specLabel));
   const g440Seven = club.category==='Fairway Wood' && club.brand==='PING'
@@ -76,4 +84,33 @@ function okadaDriver(slug,c){
 export function miuraFairway(slug,c){
   return slug==='momoka-miura' && c.brand==='Callaway' && c.category==='Fairway Wood' &&
     c.model==='QUANTUM MAX FAST Fairway Wood' && c.specLabel==='5W' && c.shaftModel==='Diamana WB 53';
+}
+
+// A model shared by different categories needs a category even after removing the spec.
+function reviewedQuery(slug,c){
+  const {brand,category,model,specLabel:s,loft}=c;
+  if(slug==='kokone-yoshimoto' && brand==='XXIO'){
+    if(category==='Driver' && model==='14' && loft==='10.5°')return ['14 ドライバー','10.5°'];
+    if(category==='Fairway Wood' && model==='14' && /^(3|5|7)W$/.test(s))return ['14 フェアウェイウッド',s];
+    if(category==='Iron' && model==='14＋')return ['14＋ アイアン',''];
+  }
+  if(slug==='karen-fujita' && brand==='PING'){
+    if(category==='Driver' && model==='G440 LST Driver' && loft==='9°')return ['G440 LST ドライバー','9°'];
+    if(category==='Fairway Wood' && model==='G430 MAX Fairway Wood' && s==='3W')return ['G430 MAX フェアウェイウッド',s];
+    if(category==='Utility' && model==='G440 Hybrid' && ((s==='3UT' && loft==='20°') || (s==='4UT' && loft==='23°')))
+      return ['G440 ハイブリッド',loft];
+  }
+  if(slug==='riki-kawamoto' && category==='Driver' && !brand){
+    if(model==='ELYTE(エリート) MINI ドライバー' && loft==='13.5°')return ['キャロウェイ ELYTE MINI ドライバー',loft];
+    if(model==='QUANTUM ◆◆◆(トリプルダイヤモンド)ドライバー' && loft==='10.5°')return ['キャロウェイ QUANTUM トリプルダイヤモンド ドライバー',loft];
+  }
+  if(slug==='katsumasa-miyamoto' && brand==='Bridgestone' && category==='Iron' && model==='200CB＋')
+    return ['200CB＋ アイアン',''];
+}
+
+export function retailNotice(slug,c){
+  if(slug==='kokone-yoshimoto' && c.category==='Utility' && /未確認|^レディス ハイブリッド$/.test(c.model))
+    return '公式一覧ではハイブリッドの世代を特定できません。H6は通常仕様とレディス仕様の両方が掲載されています。';
+  if(['katsumasa-miyamoto','riki-kawamoto'].includes(slug) && /プロトタイプ|試作/.test(c.model))
+    return '試作品です。同名の市販品とは仕様が異なる可能性があるため、購入先は掲載していません。';
 }

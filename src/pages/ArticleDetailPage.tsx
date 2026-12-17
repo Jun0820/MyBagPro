@@ -1,3 +1,4 @@
+import {bagLink} from '../lib/profileHighlights.mjs';
 import {ComparisonItem} from '../components/ComparisonItem';
 import {DriverProductLink} from '../components/DriverProductLink';
 import {ProductPhotos} from '../components/ProductPhotos';
@@ -401,7 +402,13 @@ export const ArticleDetailPage = () => {
         </figure>}
         {article.excerpt && <p className="text-base font-medium leading-8 text-slate-800 md:text-lg md:leading-9">{article.excerpt}</p>}
         {article.relatedProfileSlug && article.relatedProfileName &&
-          <Link className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-emerald-800 underline" to={'/pros/'+article.relatedProfileSlug}>{article.relatedProfileName}の掲載情報を見る <ArrowRight size={14}/></Link>}
+          (bagLink(article.slug,article.relatedProfileSlug) ?
+          <Link className="mt-3 flex min-h-12 items-center justify-between rounded-lg bg-emerald-50 px-3 text-sm font-bold text-emerald-900"
+            to={'/pros/'+article.relatedProfileSlug+'#clubs'}
+            onClick={()=>trackEvent('article_journey_click',{source_page:'article_detail',article_slug:article.slug,profile_slug:article.relatedProfileSlug,journey_id:'article_bag_table',destination:'/pros/'+article.relatedProfileSlug+'#clubs'})}>
+            {article.relatedProfileName}の番手表と購入先を見る <ArrowRight size={16}/>
+          </Link> :
+          <Link className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-emerald-800 underline" to={'/pros/'+article.relatedProfileSlug}>{article.relatedProfileName}の掲載情報を見る <ArrowRight size={14}/></Link>)}
         {contents.length>=2 && <details className="mt-4 rounded-xl bg-emerald-50 px-4">
           <summary className="cursor-pointer py-3 text-sm font-bold text-emerald-900">目次（{contents.length}項目）</summary>
           <ol className="divide-y divide-emerald-900/10 border-t border-emerald-900/10">

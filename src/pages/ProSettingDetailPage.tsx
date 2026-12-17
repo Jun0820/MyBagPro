@@ -1,9 +1,10 @@
+import {profileHighlight} from '../lib/profileHighlights.mjs';
 import {DriverProductLink} from '../components/DriverProductLink';
 import { clubLabel, shaftLabel, ballLabel } from '../lib/equipmentDisplay.mjs';
 import {ProductPhotos} from '../components/ProductPhotos';
 import {ShopDisclosure} from '../components/ShopDisclosure';
 import { EquipmentShops } from '../components/EquipmentShops';
-import { featuredComparison, miuraFairway, clubSearch, driverVariant, equipmentArticle } from '../lib/clubSearch.mjs';
+import { retailNotice, featuredComparison, miuraFairway, clubSearch, driverVariant, equipmentArticle } from '../lib/clubSearch.mjs';
 import { driverGuides, loftLabel, tournament, shaftGuides } from '../lib/driverGuides.mjs';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ChevronDown, Globe, Instagram, PlayCircle, ShoppingBag, Twitter } from 'lucide-react';
@@ -306,7 +307,7 @@ const pickRecommendedArticles = (articles: PublicArticle[], profileName: string)
 
 export const ProSettingDetailPage = () => {
   const navigate = useNavigate();
-  const {state} = useLocation();
+  const {state,hash} = useLocation();
   const listQuery = typeof state?.listQuery === 'string' ? state.listQuery : '';
   const listPath = listQuery ? '/pros?' + listQuery : '/pros';
   const [showShafts,setShowShafts] = useState(false);
@@ -319,6 +320,12 @@ export const ProSettingDetailPage = () => {
   const [isRelatedArticlesOpen, setIsRelatedArticlesOpen] = useState(false);
   const [broadSearch, setBroadSearch] = useState<Record<string,boolean>>({});
   const [expandedClubKeys, setExpandedClubKeys] = useState<Record<string, boolean>>({});
+  const highlight=setting && profileHighlight(setting.slug,setting.seasonYear,setting.summary);
+  useEffect(()=>{
+    if(hash!=='#clubs' || isLoading || setting?.slug!==slug)return;
+    const frame=requestAnimationFrame(()=>document.getElementById('clubs')?.scrollIntoView({block:'start'}));
+    return ()=>cancelAnimationFrame(frame);
+  },[hash,isLoading,setting,slug]);
   const relatedArticlesRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -374,8 +381,8 @@ export const ProSettingDetailPage = () => {
     const seoClubNames = setting.clubs
       .map((club) => [club.brand, club.model].filter(Boolean).join(' '))
       .filter(Boolean);
-    const seoTitle = !setting.clubs.length ? setting.name + " プロフィール" : `${setting.name} クラブセッティング ${seasonLabel}｜掲載クラブと出典`;
-    const seoDescription = setting.summary;
+    const seoTitle = !setting.clubs.length ? setting.name + " プロフィール" : `${setting.name} クラブセッティング ${seasonLabel}｜${highlight?.suffix || '掲載クラブと出典'}`;
+    const seoDescription = highlight ? setting.name+'のクラブセッティング。'+highlight.text : setting.summary;
     const seoImage = getProfileVisuals(setting.slug, setting.instagramHandle).hero;
 
     applySeo({
@@ -479,7 +486,8 @@ export const ProSettingDetailPage = () => {
           name: `${setting.name}はどのボールとドライバーを使っていますか？`,
           acceptedAnswer: {
             '@type': 'Answer',
-            text: `${setting.name}の使用ボールは${setting.ball}、掲載ドライバーは${driverClub ? clubLabel(driverClub).full : EMPTY_LABEL}です。`,
+            text: setting.ball===EMPTY_LABEL ? '使用ボールはこの資料では未確認です。掲載ドライバーは'+(driverClub ? clubLabel(driverClub).full : EMPTY_LABEL)+'です。' :
+              `${setting.name}の使用ボールは${setting.ball}、掲載ドライバーは${driverClub ? clubLabel(driverClub).full : EMPTY_LABEL}です。`,
           },
         },
       ],
@@ -539,7 +547,7 @@ export const ProSettingDetailPage = () => {
   }
 
   const driverClub = setting.clubs.find((club) => club.category === 'Driver');
-  const driverDetail = driverClub?.productSlug ? getDriverDetailBySlug(driverClub.productSlug) : undefined;
+  const driverDetail = driverClub?.productSlug && !retailNotice(setting.slug,driverClub) ? getDriverDetailBySlug(driverClub.productSlug) : undefined;
   const useEstimates = setting.clubs.some(c => c.sourceNote?.startsWith('本人の飛距離目安 ')) &&
     setting.clubs.every(c => c.carryDistance == null && c.totalDistance == null);
   const youtubeSource = setting.sources.find((source) => source.type === 'youtube');
@@ -618,6 +626,7 @@ export const ProSettingDetailPage = () => {
           <p className="text-sm font-bold leading-5 text-slate-700">{compactTagline}</p>
         </div>
       </header>
+      {highlight && <p className="mt-3 text-sm leading-6 text-slate-700 md:text-base md:leading-7">{highlight.text}</p>}
       {!setting.clubs.length && <p className="my-4 text-sm leading-6">{setting.summary}</p>}
       {setting.ball && setting.ball !== EMPTY_LABEL && (
         <details key={'ball-'+setting.slug} open={result?.ballMatch} className="my-2 rounded-xl border border-emerald-200 bg-emerald-50/50 px-3 pb-0 open:pb-3"
@@ -753,9 +762,11 @@ export const ProSettingDetailPage = () => {
                 const variant = driverVariant(club);
                 const guide = variant && driverGuides.find(g=>g.model===variant.model);
                 const examples = guide?.rows.filter((row,i,rows)=>rows.findIndex(r=>r.loft===row.loft)===i);
+                const notice = retailNotice(setting.slug,club);
                 const search = clubSearch(setting.slug, club, broad);
-                const shopBrand = variant?.brand || club.brand || '';
-                const term = variant?.term || search.term;
+                const useReviewedTerm = search.params.search_trial==='category_20261217';
+                const shopBrand = (useReviewedTerm ? club.brand : variant?.brand || club.brand) || '';
+                const term = useReviewedTerm ? search.term : variant?.term || search.term;
                 const searchChoice = search.spec ? (
                   <div className="mt-2 text-xs leading-5 text-slate-600">
                     <div className="font-bold text-golf-700">検索語　{club.brand} {search.term}</div>
@@ -797,7 +808,7 @@ export const ProSettingDetailPage = () => {
                         <span className="min-w-0 text-sm font-bold leading-5 md:text-base">
                           {label.brand && <span className="block text-xs font-medium text-slate-600">{label.brand}</span>}
                           {label.model}
-                          {featured && label.loft && (isDriver || club.category==='Fairway Wood') &&
+                          {(featured || highlight) && label.loft && (isDriver || ['Fairway Wood','Utility'].includes(club.category)) &&
                             <span className="ml-1 inline-block text-xs font-medium text-slate-600 md:hidden">{label.loft}</span>}
                           {showShafts && <span className="mt-1 block text-xs font-medium leading-5 text-slate-700 md:hidden">
                             {[shaft.model,shaft.flex].filter(Boolean).join(' ／ ')}
@@ -866,11 +877,11 @@ export const ProSettingDetailPage = () => {
                               </a>
                             </div>
                           )}
-                          {club.category === 'Wedge' ? (
+                          {notice ? <p className="mt-3 text-sm leading-6 text-slate-700">{notice}</p> : club.category === 'Wedge' ? (
                             <EquipmentShops slug={setting.slug} name={setting.name} club={club}/>
                           ) : <>
                           <p className="mt-3 text-sm font-bold text-slate-800">販売店で検索<ShopDisclosure/></p>
-                          {variant && <p className="mt-1 text-sm">{shopBrand} {term}</p>}
+                          {variant && !search.spec && <p className="mt-1 text-sm">{shopBrand} {term}</p>}
                           <p className="mt-1 text-xs leading-5 text-slate-600">同じ仕様の在庫は未確認です。別の番手やヘッド単体も含まれるため、左右・ロフト・シャフトモデル・フレックスをご確認ください。</p>
                           {equipmentSlug==='g440-max-vs-k-driver' && variant &&
                             <ProductPhotos key={variant.model} profile={setting.slug} model={variant.model}/>}
@@ -888,6 +899,8 @@ export const ProSettingDetailPage = () => {
                               キャロウェイ公式 楽天市場店で5Wを見る ↗
                             </a>
                           </div>}
+                          {search.params.search_trial==='category_20261217' && !search.spec &&
+                            <p className="mt-2 text-sm leading-6">アイアンセットの検索です。{club.specLabel}が含まれるか、単品かセットかを確認してください。</p>}
                           {searchChoice}
                           <div className="mt-3 grid gap-2 sm:grid-cols-3">
                             <a

@@ -114,3 +114,16 @@ for(const g of shaftGuides) for(const row of g.rows){
   const club=profiles.find(p=>p.profile.slug===row.slug).bagItems.find(c=>c.category==='Driver' && c.model_name===(row.rawModel || row.model+' Driver'));
   assert.equal(club.shaft_flex,row.flex,row.slug);
 }
+
+// The article shortcut must work even before the client app loads.
+for(const [slug,model,rows] of [
+  ['kokone-yoshimoto','ゼクシオ14',13],['karen-fujita','G440 LST',11],
+  ['katsumasa-miyamoto','200CB＋',10],['riki-kawamoto','ミニドライバー',14]
+]){
+  const report=read('articles/'+slug+'-2026-setting-update/index.html');
+  const detail=read('pros/'+slug+'/index.html');
+  assert.ok(report.includes('href="'+site+'/pros/'+slug+'#clubs"'),slug);
+  assert.ok(detail.includes('id="clubs"'),slug);
+  assert.ok(detail.match(/<title>(.*?)<\/title>/)?.[1].includes(model),slug);
+  assert.equal((detail.match(/<th scope="row">/g)||[]).length,rows);
+}

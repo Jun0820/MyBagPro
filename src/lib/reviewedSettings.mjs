@@ -189,6 +189,7 @@ export function reviewProfile(row) {
 }
 
 export function reviewArticle(row) {
+  if(row.slug==='karen-fujita-2026-setting-update' && row.title==='藤田かれんのクラブセッティングを掲載しました')return reportArticle(row,'karen-fujita');
   if (row.slug === 'shiho-kuwaki-2026-setting-update' && row.title === '桑木志帆の2026年クラブセッティングを更新しました') return reportArticle(row,'shiho-kuwaki');
   const record = articles[row.slug];
   if (!record || row.title !== record[1] || row.body.startsWith('資料年：')) return row;
@@ -215,6 +216,10 @@ export function reviewArticle(row) {
 
 export function reviewPackage(entry) {
   const { profile } = entry;
+  if(profile.slug==='riki-kawamoto' && profile.season_year===2026 && profile.summary?.startsWith('東建ホームメイトカップ時点で確認できた河本 力')){
+    return {...entry,bagItems:entry.bagItems.map(c=>c.category==='Driver' && c.spec_label==='1W' &&
+      c.model_name==='ELYTE(エリート) MINI ドライバー' && c.loft_label==='13.5°' ? {...c,spec_label:'Mini'} : c)};
+  }
   if (profile.slug === 'yuji-igarashi' && profile.birth_date === '1984-04-23') {
     entry = { ...entry, profile: { ...profile, birth_date: '1968-08-28', height_cm: 170, birthplace: '埼玉県' },
       sources: entry.sources.map(s => s.source_url === 'https://www.jgto.org/player/14530/profile'

@@ -6,6 +6,12 @@ const queries = new Set();
 for (const {profile,bagItems} of profiles) for (const c of bagItems) {
   const club={brand:c.brand,category:c.category,model:c.model_name,specLabel:c.spec_label,loft:c.loft_label};
   const search=clubSearch(profile.slug,club);
+  if(search.params.search_trial==='category_20261217'){
+    const broad=clubSearch(profile.slug,club,true);
+    assert.ok(/ドライバー|フェアウェイウッド|ハイブリッド|アイアン/.test(broad.term));
+    if(search.spec)assert.equal(search.term,broad.term+' '+search.spec.replace('°',''));
+    continue;
+  }
   assert.equal(clubSearch(profile.slug,club,true).term,club.model);
   if (!search.spec) {
     assert.equal(search.term,club.model);
@@ -131,3 +137,19 @@ for(const {profile:p,bagItems} of profiles){
 }
 assert.deepEqual(featuredPages.sort(),['erina-hara','kohei-okada','momoka-miura']);
 assert.deepEqual(shopRows,['momoka-miura 5W']);
+
+import {retailNotice} from '../src/lib/clubSearch.mjs';
+const reviewedRows=slug=>profiles.find(x=>x.profile.slug===slug).bagItems.map(c=>({
+  category:c.category,brand:c.brand,model:c.model_name,specLabel:c.spec_label,loft:c.loft_label
+}));
+const kokone=reviewedRows('kokone-yoshimoto');
+assert.deepEqual(kokone.slice(0,4).map(c=>clubSearch('kokone-yoshimoto',c).term),
+  ['14 ドライバー 10.5','14 フェアウェイウッド 3W','14 フェアウェイウッド 5W','14 フェアウェイウッド 7W']);
+assert.equal(kokone.filter(c=>retailNotice('kokone-yoshimoto',c)).length,4);
+const karen=reviewedRows('karen-fujita');
+assert.deepEqual(karen.slice(0,4).map(c=>clubSearch('karen-fujita',c).term),
+  ['G440 LST ドライバー 9','G430 MAX フェアウェイウッド 3W','G440 ハイブリッド 20','G440 ハイブリッド 23']);
+assert.equal(karen.at(-1).model,'SCOTTSDALE OSLO 3');
+assert.ok(!karen.some(c=>c.category==='Wedge'));
+assert.ok(retailNotice('katsumasa-miyamoto',reviewedRows('katsumasa-miyamoto')[0]));
+assert.equal(reviewedRows('riki-kawamoto')[1].specLabel,'Mini');

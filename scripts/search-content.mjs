@@ -1,3 +1,4 @@
+import {profileHighlight,bagLink} from '../src/lib/profileHighlights.mjs';
 import { clubLabel, shaftLabel, ballLabel } from '../src/lib/equipmentDisplay.mjs';
 import covers from '../src/data/articleCovers.json' with {type:'json'};
 import { site, golf, profiles, articles } from './search-pages.mjs';
@@ -47,6 +48,8 @@ export function playerBody({profile:p,bagItems, sources=[]}) {
   const observations = refs.filter(s=>s.source_title?.startsWith('用具別記録｜') && s.notes);
   const source = s=>link(s.source_url,s.source_title || s.source_url);
   let html = '<p>'+esc(p.summary)+'</p>';
+  const highlight=profileHighlight(p.slug,p.season_year,p.summary);
+  if(highlight)html+='<p>'+esc(highlight.text)+'</p>';
   if (observations.length) html += '<h2>用具別の記録</h2>'+list(observations.map(s=>source(s)+'<br>'+esc(s.notes)));
   if (bagItems.length) {
     const rows = [...bagItems].sort((a,b)=>a.slot_order-b.slot_order).map(c=>{
@@ -55,7 +58,7 @@ export function playerBody({profile:p,bagItems, sources=[]}) {
       const shaft = [spec.model,spec.flex].filter(Boolean).join(' ／ ');
       return `<tr><th scope="row">${esc(c.spec_label || c.category)}</th><td>${esc(name)}</td><td>${esc(shaft || '—')}</td></tr>`;
     });
-    html += `<table><caption>${esc(period)}クラブセッティング</caption><thead><tr><th>番手</th><th>モデル・ロフト</th><th>シャフトモデル ／ フレックス</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+    html += `<table id="clubs"><caption>${esc(period)}クラブセッティング</caption><thead><tr><th>番手</th><th>モデル・ロフト</th><th>シャフトモデル ／ フレックス</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
     if (p.ball_name) html += '<p>'+esc(period+'ボール　'+ballLabel(p.ball_name))+'</p>';
   }
   const other = refs.filter(s=>!observations.includes(s));
@@ -105,5 +108,6 @@ export function articleBody(a) {
   const related = routes.has(path) && !a.body.includes(path) ? '<p>'+link(path,routes.get(path))+'</p>' : '';
   const cover=covers[a.slug];
   const photo=cover ? '<figure><img width="1200" height="748" style="max-width:100%;height:auto" src="'+esc(cover.url)+'" alt="'+esc(cover.alt)+'"><figcaption>'+esc(cover.caption)+' '+esc(cover.credit)+'</figcaption></figure>' : '';
-  return published+'<article>'+photo+paragraphs.join('')+'</article>'+related+link('/articles','記事一覧へ');
+  const jump=bagLink(a.slug,a.related_profile_slug)?'<p>'+link(site+path+'#clubs',a.related_profile_name+'の番手表を見る')+'</p>':'';
+  return published+'<article>'+photo+jump+paragraphs.join('')+'</article>'+related+link('/articles','記事一覧へ');
 }

@@ -1,3 +1,4 @@
+import {profileHighlight} from '../src/lib/profileHighlights.mjs';
 import { catalogFields, clubLabel, guideShaft } from '../src/lib/equipmentDisplay.mjs';
 import { nextReads } from '../src/lib/reading.mjs';
 import comparisons from '../src/data/productComparisons.json' with {type:'json'};
@@ -87,8 +88,9 @@ const generateProsHtml = () => {
     const profile = profilePackage.profile || {};
     if (!profile.slug || !profile.display_name) continue;
     const year = profile.season_year ? `${profile.season_year}年` : '';
-    const title = !profilePackage.bagItems?.length ? profile.display_name + ' プロフィール' : `${profile.display_name} クラブセッティング ${year}｜掲載クラブと出典`;
-    const description = profile.summary || '使用クラブ確認中';
+    const highlight=profileHighlight(profile.slug,profile.season_year,profile.summary);
+    const title = !profilePackage.bagItems?.length ? profile.display_name + ' プロフィール' : `${profile.display_name} クラブセッティング ${year}｜${highlight?.suffix || '掲載クラブと出典'}`;
+    const description = highlight ? profile.display_name+'のクラブセッティング。'+highlight.text : profile.summary || '使用クラブ確認中';
     const canonical = `${siteUrl}/pros/${profile.slug}`;
     const html = applySeo(shell, { title, description, canonical, image: `${siteUrl}/article-visuals/clubs-grass.jpg` });
     const relatedGuides = driverGuides.filter(g=>(g.model || g===tournament || shaftGuides.includes(g)) && g.rows.some(r=>r.slug===profile.slug));

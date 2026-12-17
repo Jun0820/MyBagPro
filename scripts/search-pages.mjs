@@ -1,13 +1,16 @@
 import buy from '../src/data/qi4d-buy.json' with {type:'json'};
 import { driverGuides } from '../src/lib/driverGuides.mjs';
 import fs from 'node:fs';
+import {reviewPackage,reviewArticle} from '../src/lib/reviewedSettings.mjs';
 
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 export const profiles = read('public/published-profiles-fallback.json').profiles
+  .map(entry=>['karen-fujita','riki-kawamoto'].includes(entry.profile.slug)?reviewPackage(entry):entry)
   .filter(({profile:p}) => p.is_published !== false && p.display_name && p.slug);
 const editorial = read('docs/editorial-articles-2026-12-06.json').articles;
 export const articles = [...editorial, ...read('public/published-articles-fallback.json').articles
   .filter(a => !editorial.some(e => e.slug === a.slug))]
+  .map(a=>a.slug==='karen-fujita-2026-setting-update'?reviewArticle(a):a)
   .filter(a => a.published !== false && a.slug && a.title);
 for (const slug of [...profiles.map(p=>p.profile.slug), ...articles.map(a=>a.slug)]) {
   if (!/^[a-zA-Z0-9_-]+$/.test(slug)) throw Error('Invalid published slug: '+slug);

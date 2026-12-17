@@ -12,6 +12,16 @@ const club = (spec, brand, model, loft = null, shaft = null, flex = null, weight
 const irons = (specs, ...args) => specs.split(' ').map(spec => club(spec,...args));
 const srixon = 'SRIXON', bs = 'Bridgestone', tm = 'TaylorMade';
 const reports = {
+  'karen-fujita': {
+    checked:'2026-12-17T10:30:00Z',period:'2026年6月21日',event:'PING公式一覧',ball:null,
+    title:'藤田かれんの使用クラブ｜G440 LSTと2本のハイブリッド',
+    summary:'2026年6月21日のPING公式一覧で確認できた11本。ドライバーはG440 LSTの9°、パターはSCOTTSDALE OSLO 3です。',
+    detail:'## 3Wから5番アイアンをどうつなぐ？\n\n3WはG430 MAX。次の2本はG440の3U（20°）と4U（23°）です。ロフト差は3°。同じ間隔で組む場合も、芝から打ったときのキャリーが重ならないかを確かめてください。\n\n## 3月の記録との違い\n\n3月4日の一覧では1WはG440 MAX、パターはPLD OSLO Cでした。6月の一覧にはウェッジとボールの記載がなく、3月の仕様は引き継いでいません。',
+    sources:[['official','PING公式 藤田かれん 2026年6月21日','https://clubping.jp/tourpros/fujita.html']],
+    clubs:[club('1W','PING','G440 LST Driver','9°'),club('3W','PING','G430 MAX Fairway Wood'),
+      club('3UT','PING','G440 Hybrid','20°'),club('4UT','PING','G440 Hybrid','23°'),
+      ...irons('5I 6I 7I 8I 9I PW','PING','i240 Iron'),club('PT','PING','SCOTTSDALE OSLO 3')]
+  },
   'daijiro-izumida': {
     period: '2026年4月9日', event: 'ダンロップ公式', ball: 'SRIXON Z-STAR XV',
     title: '出水田大二郎の使用クラブ｜4・5番はZXi5、6番からAWはZXi7',
@@ -69,18 +79,21 @@ for (const [slug, report] of Object.entries(decemberReports)) {
 
 export function applyReport(entry) {
   const x=entry.profile, r=reports[x.slug];
-  if (!r || x.summary===r.summary || [x.verified_at,x.updated_at].some(date => Date.parse(date)>=Date.parse(checked))) return entry;
+  const verified=r?.checked || checked;
+  if (x.slug==='karen-fujita' && !x.summary?.includes('2026年3月4日'))return entry;
+  if (!r || x.summary===r.summary || [x.verified_at,x.updated_at].some(date => Date.parse(date)>=Date.parse(verified))) return entry;
   return {
-    profile:{...x,season_year:r.year ?? 2026,summary:r.summary,feature_1:r.period,feature_2:r.event,feature_3:r.clubs.length+'本掲載',ball_name:r.ball,verified_at:checked},
+    profile:{...x,season_year:r.year ?? 2026,summary:r.summary,feature_1:r.period,feature_2:r.event,feature_3:r.clubs.length+'本掲載',ball_name:r.ball,verified_at:verified},
     bagItems:r.clubs.map((club,i)=>({...club,profile_id:x.id,slot_order:i+1,source_note:r.period+'・'+r.event})),
-    sources:r.sources.map(([source_type,source_title,source_url],i)=>({profile_id:x.id,source_type,source_title,source_url,checked_at:checked,notes:i?null:r.period+'・'+r.event}))
+    sources:r.sources.map(([source_type,source_title,source_url],i)=>({profile_id:x.id,source_type,source_title,source_url,checked_at:verified,notes:i?null:r.period+'・'+r.event}))
   };
 }
 export function reportArticle(row,slug) {
   const r=reports[slug];
   if (!r) return row;
   const caveat = r.year && r.year < 2026 ? 'この資料以降の使用状況は未確認です。' : '';
+  const revised=(r.checked || checked).slice(0,10).split('-').map(Number);
   const links=r.sources.map(([,label,url])=>'['+label+']('+url+')').join('\n\n');
-  return {...row,title:r.title,excerpt:r.summary,season_year:r.year ?? 2026,published_at:checked,
-    body:r.summary+'\n\n'+r.detail+(r.detail.includes('2026年') ? '' : caveat)+'\n\n## 番手別の構成\n\n/pros/'+slug+'\n\n## 参考資料\n\n'+links+'\n\n2026年12月14日改訂。初出は'+row.published_at.slice(0,10)+'。'};
+  return {...row,title:r.title,excerpt:r.summary,season_year:r.year ?? 2026,published_at:r.checked || checked,
+    body:r.summary+'\n\n'+r.detail+(r.detail.includes('2026年') ? '' : caveat)+'\n\n## 番手別の構成\n\n/pros/'+slug+'\n\n## 参考資料\n\n'+links+'\n\n'+revised[0]+'年'+revised[1]+'月'+revised[2]+'日改訂。初出は'+row.published_at.slice(0,10)+'。'};
 }
