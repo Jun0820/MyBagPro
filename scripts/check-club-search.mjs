@@ -8,7 +8,7 @@ for (const {profile,bagItems} of profiles) for (const c of bagItems) {
   const search=clubSearch(profile.slug,club);
   if(search.params.search_trial==='category_20261217'){
     const broad=clubSearch(profile.slug,club,true);
-    assert.ok(/ドライバー|フェアウェイウッド|ハイブリッド|アイアン/.test(broad.term));
+    assert.ok(/ドライバー|フェアウェイウッド|ハイブリッド|ユーティリティ|アイアン/.test(broad.term));
     if(search.spec)assert.equal(search.term,broad.term+' '+search.spec.replace('°',''));
     continue;
   }
@@ -153,3 +153,23 @@ assert.equal(karen.at(-1).model,'SCOTTSDALE OSLO 3');
 assert.ok(!karen.some(c=>c.category==='Wedge'));
 assert.ok(retailNotice('katsumasa-miyamoto',reviewedRows('katsumasa-miyamoto')[0]));
 assert.equal(reviewedRows('riki-kawamoto')[1].specLabel,'Mini');
+
+import {profileHighlight} from '../src/lib/profileHighlights.mjs';
+for (const [slug,year,terms] of [
+  ['nelly-korda',2026,['Qi4D ドライバー 10.5','ステルス2 フェアウェイウッド 7W','P770 アイアン 5番']],
+  ['scottie-scheffler',2026,['Qi10 ドライバー 8','Qi4D フェアウェイウッド 7W']],
+  ['ai-suzuki',2026,['G440 LST フェアウェイウッド 3W','G440 MAX フェアウェイウッド 5W','G440 ハイブリッド 22']],
+  ['nozomi-uetake',2023,['RMX 120 ドライバー 9.5','RMX VD ユーティリティ 25']]
+]){
+  const {profile,bagItems}=profiles.find(x=>x.profile.slug===slug);
+  assert.equal(profile.season_year,year);
+  assert.ok(profileHighlight(slug,year,profile.summary));
+  assert.equal(profileHighlight(slug,year,'改訂版'),undefined);
+  const clubs=bagItems.map(c=>({brand:c.brand,category:c.category,model:c.model_name,specLabel:c.spec_label,loft:c.loft_label}));
+  for(const term of terms)assert.ok(clubs.some(c=>clubSearch(slug,c).term===term),term);
+  if(slug==='nelly-korda'){
+    assert.equal(clubs.length,12);
+    assert.ok(retailNotice(slug,clubs.find(c=>c.category==='Putter')));
+    assert.ok(!clubs.some(c=>c.loft==='58°'||c.category==='Utility'));
+  }
+}

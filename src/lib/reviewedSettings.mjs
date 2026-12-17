@@ -1,3 +1,4 @@
+import {septemberKorda,revisedBagArticle} from './confirmedBags.mjs';
 import { equipmentNotes, observedArticle, observedPackage } from './equipmentNotes.mjs';
 import { videoNote } from './videoReports.mjs';
 import { applyReport, reportArticle } from './settingReports.mjs';
@@ -189,6 +190,8 @@ export function reviewProfile(row) {
 }
 
 export function reviewArticle(row) {
+  const revision=revisedBagArticle(row);
+  if(revision)return revision;
   if(row.slug==='riki-kawamoto-2026-setting-update' && row.title==='河本 力の2026年クラブセッティングを更新しました'){
     return {...row,title:'河本力のミニドライバーは13.5°｜1Wと3UTの間をどうつなぐ？',
       excerpt:'河本力が2026年の東建ホームメイトカップで使ったのは、10.5°のQUANTUM ◆◆◆と13.5°のELYTE MINI。次の長いクラブは18°の3UTです。',
@@ -240,6 +243,7 @@ GDOが取材した14本にフェアウェイウッドはなく、1Wと3UTの間�
 
 export function reviewPackage(entry) {
   const { profile } = entry;
+  if(profile.slug==='nelly-korda' && profile.season_year===2026 && profile.summary?.startsWith('ネリー・コルダの2026年クラブセッティングを、2026年6月のTaylorMade公式'))return septemberKorda(entry);
   if(profile.slug==='riki-kawamoto' && profile.season_year===2026 && profile.summary?.startsWith('東建ホームメイトカップ時点で確認できた河本 力')){
     return {...entry,bagItems:entry.bagItems.map(c=>c.category==='Driver' && c.spec_label==='1W' &&
       c.model_name==='ELYTE(エリート) MINI ドライバー' && c.loft_label==='13.5°' ? {...c,spec_label:'Mini'} : c)};

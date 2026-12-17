@@ -89,6 +89,28 @@ export function miuraFairway(slug,c){
 // A model shared by different categories needs a category even after removing the spec.
 function reviewedQuery(slug,c){
   const {brand,category,model,specLabel:s,loft}=c;
+  if(brand==='TaylorMade' && slug==='nelly-korda'){
+    if(category==='Driver' && model==='Qi4D Driver' && loft==='10.5°')return ['Qi4D ドライバー',loft];
+    if(category==='Fairway Wood' && model==='Stealth 2 Fairway Wood' && /^(3|7)W$/.test(s))
+      return ['ステルス2 フェアウェイウッド',s];
+    if(category==='Iron' && model==='P770 Iron' && s==='5I')return ['P770 アイアン','5番'];
+  }
+  if(brand==='TaylorMade' && slug==='scottie-scheffler'){
+    if(category==='Driver' && model==='Qi10 Driver' && loft==='8°')return ['Qi10 ドライバー',loft];
+    if(category==='Fairway Wood' && model==='Qi10 Fairway Wood' && s==='3W')return ['Qi10 フェアウェイウッド',s];
+    if(category==='Fairway Wood' && model==='Qi4D Fairway Wood' && s==='7W')return ['Qi4D フェアウェイウッド',s];
+  }
+  if(brand==='PING' && slug==='ai-suzuki'){
+    if(category==='Driver' && model==='G440 K Driver' && loft==='9°')return ['G440 K ドライバー',loft];
+    if(category==='Fairway Wood' && ((model==='G440 LST Fairway Wood' && s==='3W') || (model==='G440 MAX Fairway Wood' && s==='5W')))
+      return [model.split(' Fairway')[0]+' フェアウェイウッド',s];
+    if(category==='Utility' && model==='G440 Hybrid Utility' && /^(22|26)°$/.test(loft))return ['G440 ハイブリッド',loft];
+  }
+  if(brand==='Yamaha' && slug==='nozomi-uetake'){
+    if(category==='Driver' && model==='RMX 120 Driver' && loft==='9.5°')return ['RMX 120 ドライバー',loft];
+    if(category==='Fairway Wood' && model==='RMX Fairway Wood' && /^(3|5)W$/.test(s))return ['RMX フェアウェイウッド',s];
+    if(category==='Utility' && model==='RMX VD Utility' && /^(22|25)°$/.test(loft))return ['RMX VD ユーティリティ',loft];
+  }
   if(slug==='kokone-yoshimoto' && brand==='XXIO'){
     if(category==='Driver' && model==='14' && loft==='10.5°')return ['14 ドライバー','10.5°'];
     if(category==='Fairway Wood' && model==='14' && /^(3|5|7)W$/.test(s))return ['14 フェアウェイウッド',s];
@@ -111,6 +133,6 @@ function reviewedQuery(slug,c){
 export function retailNotice(slug,c){
   if(slug==='kokone-yoshimoto' && c.category==='Utility' && /未確認|^レディス ハイブリッド$/.test(c.model))
     return '公式一覧ではハイブリッドの世代を特定できません。H6は通常仕様とレディス仕様の両方が掲載されています。';
-  if(['katsumasa-miyamoto','riki-kawamoto'].includes(slug) && /プロトタイプ|試作/.test(c.model))
+  if(['katsumasa-miyamoto','riki-kawamoto','nelly-korda'].includes(slug) && /プロトタイプ|試作|Proto/i.test(c.model))
     return '試作品です。同名の市販品とは仕様が異なる可能性があるため、購入先は掲載していません。';
 }

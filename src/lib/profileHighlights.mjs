@@ -1,5 +1,13 @@
 // Only use these headlines for the reviewed source editions.
 const editions = {
+  'scottie-scheffler': ['スコッティ・シェフラーの2026年クラブセッティングを、優勝時WITB','Qi10の1WとQi4Dの7W、パターはSpider Tour X',
+    '2026年1月のアメリカン・エキスプレス優勝時は、Qi10の1W（8°）と3W（15°）にQi4Dの7W（21°）を組み合わせています。4番はスリクソン ZU85、5番からPWはP7TW。表のキャリーは別資料の目安で、この大会の実測値ではありません。'],
+  'ai-suzuki': ['GDOの2026年ダイキンオーキッドレディス取材で確認できた鈴木愛','G440 Kと3W・5Wの使い分け',
+    'ダイキンオーキッドレディスでの1WはG440 K（9°）。3WはG440 LST（15°）、5WはG440 MAX（19°）です。次は22°と26°のUTで、アイアンは6番から。パターはスコッツデールテック ALLY BLUE ONSETです。'],
+  'nelly-korda': ['2026年9月10日のテーラーメイド公式発表','Qi4Dと7W、パターはNK Proto',
+    '9月の公式一覧では、Qi4Dのヘッドは10.5°、シャフトはTour AD FI 6（S）。3Wと7Wはステルス2です。5番はP770、6番からPWはP7CB。パターのNK Protoは試作品です。'],
+  'nozomi-uetake': ['2026年4月29日・NTTドコモビジネスレディス練習日。タイトリスト GTS2','14本の内訳と2026年のGTS2',
+    '2026年4月の練習日にはGTS2（10°）とディアマナ WB 63（S）を確認。下の14本は2023年ダイキンオーキッドレディスの記録です。当時の1Wはヤマハ RMX 120（9.5°）、3Wと5WはRMXです。'],
   'kokone-yoshimoto': ['2026年6月21日のダンロップ公式一覧', '7Wまでゼクシオ14、アイアンは8番から',
     'ダンロップ公式の2026年6月21日版では、ゼクシオ14の3W・5W・7Wからハイブリッドを経て、8番からゼクシオ14＋です。通常とレディスのH6は両方掲載されていますが、同時使用は未確認です。パターは公式一覧に記載がありません。'],
   'karen-fujita': ['2026年6月21日のPING公式', 'G440 LSTと20°・23°のUT',
@@ -11,7 +19,7 @@ const editions = {
 };
 export function profileHighlight(slug,year,summary){
   const edition=editions[slug];
-  if(year!==2026 || !edition || !summary?.startsWith(edition[0]))return;
+  if(year!==(slug==='nozomi-uetake'?2023:2026) || !edition || !summary?.startsWith(edition[0]))return;
   return {suffix:edition[1],text:edition[2]};
 }
 export function bagLink(article,slug){
