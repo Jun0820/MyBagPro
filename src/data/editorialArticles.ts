@@ -5,6 +5,14 @@ import editorialSource from '../../docs/editorial-articles-2026-12-06.json?raw';
 export const editorialArticles: PublicArticle[] = JSON.parse(editorialSource).articles;
 
 export const articleProducts: Record<string, { brand: string; model: string; spec: string }[]> = {
+  'xxio-14-5w-7w-or-hybrid': [
+    {brand:'ダンロップ',model:'ゼクシオ 14 フェアウェイウッド 5W',spec:'5番の単品。14＋やレディスと区別し、長さの測定方法も確認。'},
+    {brand:'ダンロップ',model:'ゼクシオ 14 フェアウェイウッド 7W',spec:'7番の単品。60度法で42.5インチが目安。シャフト交換歴を確認。'},
+  ],
+  'quantum-max-fast-5u-pros': [
+    {brand:'キャロウェイ',model:'QUANTUM MAX FAST ユーティリティ 5H メンズ',spec:'国内メンズの5Hは25°。MAX FASTの表記を確認。'},
+    {brand:'キャロウェイ',model:'QUANTUM MAX FAST ユーティリティ 4H メンズ',spec:'国内メンズの4Hは22°。7Wとのキャリー差を確認して選びましょう。'},
+  ],
   'zxi-ls-9-vs-10-5-pros': [
     {brand:'スリクソン',model:'ZXi LS ドライバー 9度',spec:'ヘッド表記9°。10.5°の調整品と区別し、ウエイトの位置も確認。'},
     {brand:'スリクソン',model:'ZXi LS ドライバー 10.5度',spec:'ヘッド表記10.5°。シャフト付きか、ヘッド単体かを確認。'},

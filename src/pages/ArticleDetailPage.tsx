@@ -1,3 +1,4 @@
+import {CarryGaps} from '../components/CarryGaps';
 import {bagLink} from '../lib/profileHighlights.mjs';
 import {ComparisonItem} from '../components/ComparisonItem';
 import {DriverProductLink} from '../components/DriverProductLink';
@@ -425,7 +426,7 @@ export const ArticleDetailPage = () => {
         <div className="reading-body mt-8 md:mt-10">
           {richBlocks.map((block, blockIndex) => {
             if (block.type === 'table') {
-              const compactSpecs=article.slug==="zxi-ls-9-vs-10-5-pros" || article.slug==="g440-max-5w-pro-shafts";
+              const compactSpecs=article.slug==="xxio-14-5w-7w-or-hybrid" || article.slug==="quantum-max-fast-5u-pros" || article.slug==="zxi-ls-9-vs-10-5-pros" || article.slug==="g440-max-5w-pro-shafts";
               if (block.headers.length===3 && [block.headers,...block.rows].every(row=>row.length===3 && row.every(cell=>cell.length<=(compactSpecs ? 24 : 12) && !cell.includes('[')))) {
                 return <table key={blockIndex} className="w-full table-fixed overflow-hidden rounded-xl text-center text-sm leading-6 ring-1 ring-slate-200">
                   <thead className="bg-emerald-900 text-white"><tr>{block.headers.map((text,i)=>
@@ -540,6 +541,8 @@ export const ArticleDetailPage = () => {
             );
           })}
         </div>
+        {['xxio-14-5w-7w-or-hybrid','quantum-max-fast-5u-pros'].includes(article.slug) &&
+          <CarryGaps key={article.slug} wood={article.slug==='xxio-14-5w-7w-or-hybrid'}/>}
         {articleProducts[article.slug] && (
           <section className="mt-8 border-t border-slate-200 pt-6" aria-label="記事で比較した商品の検索先">
             <h2 className="text-xl font-black text-trust-navy">比較したモデルを<span className="whitespace-nowrap">販売店で探す<ShopDisclosure/></span></h2>

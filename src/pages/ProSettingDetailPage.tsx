@@ -4,7 +4,7 @@ import { clubLabel, shaftLabel, ballLabel } from '../lib/equipmentDisplay.mjs';
 import {ProductPhotos} from '../components/ProductPhotos';
 import {ShopDisclosure} from '../components/ShopDisclosure';
 import { EquipmentShops } from '../components/EquipmentShops';
-import { retailNotice, featuredComparison, miuraFairway, clubSearch, driverVariant, equipmentArticle } from '../lib/clubSearch.mjs';
+import { bagComparison, retailNotice, featuredComparison, miuraFairway, clubSearch, driverVariant, equipmentArticle } from '../lib/clubSearch.mjs';
 import { driverGuides, loftLabel, tournament, shaftGuides } from '../lib/driverGuides.mjs';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ChevronDown, Globe, Instagram, PlayCircle, ShoppingBag, Twitter } from 'lucide-react';
@@ -760,6 +760,7 @@ export const ProSettingDetailPage = () => {
                 const isExpanded = Boolean(expandedClubKeys[clubKey]);
                 const broad = Boolean(broadSearch[clubKey]);
                 const equipmentSlug = equipmentArticle(club);
+                const bagGuide = bagComparison(club);
                 const variant = driverVariant(club);
                 const guide = variant && driverGuides.find(g=>g.model===variant.model);
                 const examples = guide?.rows.filter((row,i,rows)=>rows.findIndex(r=>r.loft===row.loft)===i);
@@ -854,6 +855,7 @@ export const ProSettingDetailPage = () => {
                           ) : null}
 
 
+                          {bagGuide && comparisonLink(bagGuide.slug,bagGuide.label)}
                           {equipmentSlug==='srixon-zxi-vs-ls-driver-2024' && /ZXi LS/i.test(club.model) &&
                             comparisonLink('zxi-ls-9-vs-10-5-pros','ZXi LSの9°と10.5°｜小祝さくら・岡田晃平を比較')}
                           {equipmentSlug==='g440-lst-max-5w' && /G440 MAX/i.test(club.model) &&

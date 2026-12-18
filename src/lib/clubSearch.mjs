@@ -51,6 +51,14 @@ export function driverVariant(club) {
   return {brand,model,term:model.replace('◆◆◆','トリプルダイヤモンド')+' ドライバー'};
 }
 
+export function bagComparison(c){
+  if(c.category==='Fairway Wood' && ['5W','7W'].includes(c.specLabel) &&
+    ((c.brand==='XXIO' && c.model==='14') || (!c.brand && c.model==='ゼクシオ 14 フェアウェイウッド')))
+    return {slug:'xxio-14-5w-7w-or-hybrid',label:'ゼクシオ14の5Wの次は7WかUTか｜吉本ここねと小祝さくら'};
+  if(c.category==='Utility' && c.brand==='Callaway' && /^QUANTUM MAX FAST (Hybrid|Utility)$/.test(c.model) && /^[45]U(T)?$/.test(c.specLabel))
+    return {slug:'quantum-max-fast-5u-pros',label:'QUANTUM MAX FASTの5Uに4Uも必要？ 3人の番手を比較'};
+}
+
 // Require the category and number as well as the exact retail variant.
 export function equipmentArticle({brand,category,model,specLabel}) {
   if (category==='Driver' && (!specLabel || specLabel==='1W')) {

@@ -1,4 +1,4 @@
-const aliases = [['クアンタム','quantum'],['4u','4h','4ut'],['zstar','zスター','ゼットスター'],['diamond','ダイヤモンド'],['プロv1','prov1'],['プロv1x','prov1x'],['xフォージド','xforged'],['ピン','ping'],['テーラーメイド','taylormade'],['キャロウェイ','callaway'],['スリクソン','srixon'],['タイトリスト','titleist'],['ドライバー','driver','1w'],['ウェッジ','ウエッジ','wedge'],['ユーティリティ','ユーティリティー','ハイブリッド','ut'],['フェアウェイウッド','fw'],['パター','putter']];
+const aliases = [['ゼクシオ','xxio'],['5u','5h','5ut'],['クアンタム','quantum'],['4u','4h','4ut'],['zstar','zスター','ゼットスター'],['diamond','ダイヤモンド'],['プロv1','prov1'],['プロv1x','prov1x'],['xフォージド','xforged'],['ピン','ping'],['テーラーメイド','taylormade'],['キャロウェイ','callaway'],['スリクソン','srixon'],['タイトリスト','titleist'],['ドライバー','driver','1w'],['ウェッジ','ウエッジ','wedge'],['ユーティリティ','ユーティリティー','ハイブリッド','ut'],['フェアウェイウッド','fw'],['パター','putter']];
 const normalize = text => text.normalize('NFKC').toLowerCase().replace(/(\d)度/g,'$1°').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s・‐−-]/g,'');
 const terms = aliases.map(group=>group.map(normalize));
 export function indexArticle(a) {
@@ -26,6 +26,11 @@ function topics(a) {
 }
 const profile = a=>a.relatedProfileSlug || a.related_profile_slug;
 const comparisonFor = new Map([
+  ['kanako-aoki-2026-setting-update','quantum-max-fast-5u-pros'],
+  ['yumeno-masada-2026-setting-update','quantum-max-fast-5u-pros'],
+  ['quantum-max-fast-5u-pros','quantum-max-fast-5w-4u'],
+  ['quantum-max-fast-5w-4u','quantum-max-fast-5u-pros'],
+  ['xxio-14-5w-7w-or-hybrid','sakura-koiwai-2026-setting-update'],
   ['sakura-koiwai-2026-setting-update','zxi-ls-9-vs-10-5-pros'],
   ['srixon-zxi-vs-ls-driver-2024','zxi-ls-9-vs-10-5-pros'],
   ['zxi-ls-9-vs-10-5-pros','srixon-zxi-vs-ls-driver-2024'],
@@ -50,6 +55,7 @@ export function nextReads(article,articles) {
   const current=topics(article);
   return articles.filter(a=>a.slug!==article.slug).map(a=>{
     if(comparisonFor.get(article.slug)===a.slug) return {a,score:100};
+    if(a.slug==='xxio-14-5w-7w-or-hybrid' && ['kokone-yoshimoto-2026-setting-update','sakura-koiwai-2026-setting-update'].includes(article.slug))return {a,score:90};
     let score=profile(a) && profile(a)===profile(article)?20:0;
     for(const term of topics(a)) if(current.has(term)) score+=/\d|^[a-z]/.test(term)?6:2;
     return {a,score};

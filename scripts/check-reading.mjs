@@ -101,3 +101,19 @@ for(const [slug,query,players] of [
     assert.ok(matches.some(m=>m.startsWith(player+'/') && m.endsWith(slug.startsWith('zxi')?'/srixon-zxi-vs-ls-driver-2024':'/g440-lst-max-5w')));
   }
 }
+
+import {bagComparison} from '../src/lib/clubSearch.mjs';
+for (const [slug,query,players] of [
+  ['xxio-14-5w-7w-or-hybrid','XXIO 14 5W 吉本',['kokone-yoshimoto','sakura-koiwai']],
+  ['quantum-max-fast-5u-pros','クアンタム MAX FAST 5H 青木',['kanako-aoki','yumeno-masada','momoka-miura']]
+]){
+  const a=articles.find(a=>a.slug===slug);
+  assert.equal(search(query,'column')[0]?.slug,slug);
+  for(const player of players){
+    assert.ok(a.body.includes('](/pros/'+player+')'));
+    const clubs=profiles.find(x=>x.profile.slug===player).bagItems;
+    assert.ok(clubs.some(c=>bagComparison({category:c.category,brand:c.brand,model:c.model_name,specLabel:c.spec_label})?.slug===slug),player);
+  }
+}
+assert.equal(bagComparison({category:'Fairway Wood',brand:'XXIO',model:'14＋',specLabel:'5W'}),undefined);
+assert.equal(bagComparison({category:'Utility',brand:'Callaway',model:'QUANTUM MAX Utility',specLabel:'5U'}),undefined);
