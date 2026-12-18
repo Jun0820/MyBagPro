@@ -1,6 +1,14 @@
 // Only use these headlines for the reviewed source editions.
 import {december18} from './december18.mjs';
 const editions = {
+  'ko-kurabayashi':['2026年資生堂・JALレディス優勝時の倉林紅','初優勝のEZONE GT 425とデルモンテ7',
+    '1WはEZONE GT 425の10.5°にREXIS KAIZA-MのS。今大会から替えたFWは15°と18°で、次は22°の4Uです。ルーキー初優勝の一戦で本人が最も活躍したと語ったのは、パターのデルモンテ7でした。'],
+  'ryo-katsumata':['2026年ゴルフ日本シリーズJTカップ優勝時の勝俣陵','JTカップ優勝のGTS2とSM11の4本構成',
+    '1WはGTS2の10°。最終戦を前にVENTUS BLUEを7Xから6Xに変更しました。4番はT250、5〜9番はT100。セットのPWを入れず、46°から60°までをボーケイSM11でそろえています。'],
+  'kosuke-sunagawa':['2026年Shinhan Donghae Open優勝時の砂川公佑','初優勝のQi4D Coreと200CB＋の番手',
+    '1WはQi4D Coreの10.5°、パターはスパイダー ツアーZ。ブリヂストン公式は5番がBX2HT、6番〜PWが200CB＋です。GDOは200CB＋の5番も挙げていますが、両資料で確認できる13本を表に載せました。'],
+  'jj-spaun':['2026年ダンロップフェニックス優勝時のJ.J.スポーン','日本初優勝のGTS3とQi10の7W',
+    'ダンロップフェニックスではGT3からGTS3に変更。Qi10の3Wと7Wの次に、4番だけZXi5、5番からPWはZXi7を入れました。アイアンとZ-STAR ダイヤモンドは2027年モデルです。'],
   'nagai-kana':['2026年10月2日公開のALBA取材に基づく永井花奈','Qi4D LSのシャフトとスパイダーの特注仕様',
     '1WはQi4D LSの9°にATTAS RX PURE BLUE 5のR。パターはSpider TOUR Vで、赤いサイトラインと黒いインサートが特徴です。10月公開の取材にある14本を掲載しています。'],
   'mei-fukuda':['2026年ゴルフ5レディスでGDOが取材した福田萌維','初優勝のGTS2とT250・T150の組み合わせ',

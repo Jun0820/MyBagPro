@@ -186,6 +186,8 @@ function reviewedQuery(slug,c){
 }
 
 export function retailNotice(slug,c){
+  if(slug==='ko-kurabayashi' && c.category==='Wedge' && c.specLabel==='58°')return 'バウンスを本人用に調整したため、市販品へのリンクは掲載していません。';
+  if(slug==='jj-spaun' && /TOUR RACK/.test(c.model))return 'TOUR RACK仕様です。通常モデルへのリンクは掲載していません。';
   if(slug==='tiger-woods' && c.category==='Fairway Wood' && c.specLabel==='3W' && c.model.includes('型名未確定'))
     return 'GolfWRXはQi35 TOUR、GDOはQi10 TOURと記載。型名が一致しないため購入先は保留しています。';
   if(slug==='tiger-woods' && /Proto/i.test(c.model))return '試作品と報じられているため、市販品へのリンクは掲載していません。';
