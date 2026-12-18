@@ -5,6 +5,16 @@ import editorialSource from '../../docs/editorial-articles-2026-12-06.json?raw';
 export const editorialArticles: PublicArticle[] = JSON.parse(editorialSource).articles;
 
 export const articleProducts: Record<string, { brand: string; model: string; spec: string; driver?: {model:string;loft:string} }[]> = {
+  'rtz-wedge-loft-gaps': [
+    {brand:'クリーブランド',model:'RTZ ウェッジ 52度',spec:'入谷響の組み合わせ。48度から4度差。'},
+    {brand:'クリーブランド',model:'RTZ ウェッジ 54度',spec:'菅楓華の組み合わせ。58度まで4度差。'},
+    {brand:'クリーブランド',model:'RTZ ウェッジ 56度',spec:'岡田晃平の組み合わせ。50度と60度の間に。'},
+  ],
+  'zxi7-zxi5-combo-irons': [
+    {brand:'スリクソン',model:'ZXi7 アイアン セット',spec:'5番〜PWでそろえる場合は、5番を含む6本か確認。'},
+    {brand:'スリクソン',model:'ZXi5 アイアン 6番 単品',spec:'山下美夢有の組み合わせ。7番からはZXi7。'},
+    {brand:'スリクソン',model:'ZXi5 アイアン 7番 単品',spec:'入谷響の組み合わせ。試打用の表記や長さも確認。'},
+  ],
   'g440-max-105-shaft-length': [
     {brand:'PING',model:'G440 MAX ドライバー 10.5度',spec:'市販のALTA J CB BLUEは標準46インチ。選手の装着シャフトと異なります。',driver:{model:'G440 MAX',loft:'10.5°'}},
   ],

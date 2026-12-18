@@ -1,5 +1,5 @@
 import type { PublicBagClub } from './contentProfiles';
-export function bagComparison(c:PublicBagClub):{slug:string;label:string}|undefined;
+export function bagComparison(c:PublicBagClub,player?:string):{slug:string;label:string}|undefined;
 export function clubSearch(slug:string, club:PublicBagClub, broad?:boolean):{
   term:string;spec:string;params:Record<string,string>;
 };

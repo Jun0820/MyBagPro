@@ -51,7 +51,18 @@ export function driverVariant(club) {
   return {brand,model,term:model.replace('◆◆◆','トリプルダイヤモンド')+' ドライバー'};
 }
 
-export function bagComparison(c){
+export function bagComparison(c,player){
+  if(c.category==='Wedge' && ((c.brand==='Cleveland' && c.model==='RTZ Wedge') || (!c.brand && c.model==='RTZ ウェッジ')) &&
+    ((player==='kohei-okada' && ['50°','56°','60°'].includes(c.loft)) ||
+     (player==='suga-fuka' && ['48°','54°','58°'].includes(c.loft)) ||
+     (player==='hibiki-iriya' && ['48°','52°','58°'].includes(c.loft))))
+    return {slug:'rtz-wedge-loft-gaps',label:'RTZの52度・54度・56度｜3人のロフト差を比較'};
+  const firstIron = player==='sakura-koiwai' ? 5 : player==='miyuu-yamashita' ? 7 : player==='hibiki-iriya' ? 8 : undefined;
+  if(firstIron && c.brand==='Srixon' && ['スリクソン ZXi7 アイアン','ZXi7 Iron'].includes(c.model) &&
+    ((c.category==='Iron' && /^[5-9]I$/.test(c.specLabel) && Number(c.specLabel[0])>=firstIron) ||
+     (c.category==='Wedge' && c.specLabel==='PW')))
+    return {slug:'zxi7-zxi5-combo-irons',label:'ZXi7は何番から？小祝・山下・入谷の組み合わせ'};
+
   const driver=driverVariant(c);
   if(driver?.model==='G440 MAX' && c.loft==='10.5°')
     return {slug:'g440-max-105-shaft-length',label:'G440 MAXの10.5°｜原江里菜と金子駆大のシャフト比較'};

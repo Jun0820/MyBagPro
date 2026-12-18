@@ -26,6 +26,11 @@ function topics(a) {
 }
 const profile = a=>a.relatedProfileSlug || a.related_profile_slug;
 const comparisonFor = new Map([
+  ['suga-fuka-2026-setting-update','rtz-wedge-loft-gaps'],
+  ['hibiki-iriya-2026-setting-update','rtz-wedge-loft-gaps'],
+  ['miyuu-yamashita-2026-setting-update','zxi7-zxi5-combo-irons'],
+  ['rtz-wedge-loft-gaps','zxi7-zxi5-combo-irons'],
+  ['zxi7-zxi5-combo-irons','rtz-wedge-loft-gaps'],
   ['kota-kaneko-2026-setting-update','g440-max-105-shaft-length'],
   ['g440-max-105-shaft-length','g440-max-vs-k-driver'],
   ['g440-max-vs-k-driver','g440-max-105-shaft-length'],
@@ -59,6 +64,8 @@ const comparisonFor = new Map([
 export function nextReads(article,articles) {
   const current=topics(article);
   return articles.filter(a=>a.slug!==article.slug).map(a=>{
+    if(a.slug==='rtz-wedge-loft-gaps' && article.slug==='kohei-okada-2026-setting-update')return {a,score:90};
+    if(a.slug==='zxi7-zxi5-combo-irons' && ['sakura-koiwai-2026-setting-update','hibiki-iriya-2026-setting-update'].includes(article.slug))return {a,score:85};
     if(comparisonFor.get(article.slug)===a.slug) return {a,score:100};
     if(a.slug==='g440-max-105-shaft-length' && article.slug==='erina-hara-2026-setting-update')return {a,score:90};
     if(a.slug==='xxio-14-5w-7w-or-hybrid' && ['kokone-yoshimoto-2026-setting-update','sakura-koiwai-2026-setting-update'].includes(article.slug))return {a,score:90};

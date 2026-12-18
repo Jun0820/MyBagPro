@@ -103,7 +103,11 @@ for(const [slug,query,players] of [
 }
 
 import {bagComparison} from '../src/lib/clubSearch.mjs';
+assert.equal(bagComparison({category:'Wedge',brand:'Cleveland',model:'RTZ Tour Rack',loft:'56°'},'kohei-okada'),undefined);
+assert.equal(bagComparison({category:'Iron',brand:'Srixon',model:'ZXi7 Iron',specLabel:'5I'},'kohei-okada'),undefined);
 for (const [slug,query,players] of [
+  ['rtz-wedge-loft-gaps','RTZ 54度 菅楓華',['kohei-okada','suga-fuka','hibiki-iriya']],
+  ['zxi7-zxi5-combo-irons','ZXi7 ZXi5 入谷響',['sakura-koiwai','miyuu-yamashita','hibiki-iriya']],
   ['g440-max-105-shaft-length','G440 10.5度 原江里菜',['erina-hara','kota-kaneko']],
   ['qi4d-core-weight-settings','Qi4D ウエイト コルダ',['rory-mcilroy','nelly-korda']],
   ['xxio-14-5w-7w-or-hybrid','XXIO 14 5W 吉本',['kokone-yoshimoto','sakura-koiwai']],
@@ -114,7 +118,7 @@ for (const [slug,query,players] of [
   for(const player of players){
     assert.ok(a.body.includes('](/pros/'+player+')'));
     const clubs=profiles.find(x=>x.profile.slug===player).bagItems;
-    assert.ok(clubs.some(c=>bagComparison({category:c.category,brand:c.brand,model:c.model_name,specLabel:c.spec_label,loft:c.loft_label})?.slug===slug),player);
+    assert.ok(clubs.some(c=>bagComparison({category:c.category,brand:c.brand,model:c.model_name,specLabel:c.spec_label,loft:c.loft_label},player)?.slug===slug),player);
   }
 }
 assert.equal(bagComparison({category:'Fairway Wood',brand:'XXIO',model:'14＋',specLabel:'5W'}),undefined);

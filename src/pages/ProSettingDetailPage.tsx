@@ -760,7 +760,7 @@ export const ProSettingDetailPage = () => {
                 const isExpanded = Boolean(expandedClubKeys[clubKey]);
                 const broad = Boolean(broadSearch[clubKey]);
                 const equipmentSlug = equipmentArticle(club);
-                const bagGuide = bagComparison(club);
+                const bagGuide = bagComparison(club,setting.slug);
                 const variant = driverVariant(club);
                 const guide = variant && driverGuides.find(g=>g.model===variant.model);
                 const examples = guide?.rows.filter((row,i,rows)=>rows.findIndex(r=>r.loft===row.loft)===i);
