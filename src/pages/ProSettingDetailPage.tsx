@@ -694,6 +694,13 @@ export const ProSettingDetailPage = () => {
       )}
 
       {setting.clubs.length > 0 && <section id="clubs" className="scroll-mt-24">
+        {setting.slug==='yumeno-masada' && setting.summary?.startsWith('政田夢乃の番手表は2026年ダイキン') && (
+          <aside className="mb-4 rounded-lg bg-emerald-50 p-4 text-sm leading-6 text-slate-800">
+            <strong>下の表は開幕戦の14本です。</strong>
+            <p>10月公開の練習日には5Uが外れ、9Wと11Wが入りました。撮影は15本で、試合当日の14本は未確認です。</p>
+            {comparisonLink('yumeno-masada-2026-setting-update','秋の15本とTRTLパターの変更を読む')}
+          </aside>
+        )}
         {setting.slug==='sakuma-akari' && setting.seasonYear===2026 && setting.summary?.includes('ダイキンオーキッド') && (
           <aside className="mb-4 rounded-lg bg-emerald-50 p-4 text-sm leading-6 text-slate-800">
             <strong>この表は3月のダイキンオーキッドレディス取材時の記録です。</strong>

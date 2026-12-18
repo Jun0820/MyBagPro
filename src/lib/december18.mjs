@@ -1,6 +1,43 @@
 // Only replace the specific source revisions reviewed on 18 December.
 const gdo=id=>'https://news.golfdigest.co.jp/players/setting/'+id+'/2026/1/';
 export const december18={
+  'yumeno-masada':{
+    source:gdo(15109),match:'GDOの2026年ダイキンオーキッドレディス取材で確認できた政田夢乃',year:2026,
+    summary:'政田夢乃の番手表は2026年ダイキンオーキッドレディスの14本。10月の練習日とは別の記録です。',
+    suffix:'11Wの使い方とパターの変更',
+    text:'10月の取材で政田夢乃が約170ヤードに使うと話したのは、QUANTUM MINI SPINNERの11W（27°）。パターはオデッセイ TRTLです。開幕戦の5Uとパターからの変更を比較できます。',
+    old:'政田夢乃の2026年クラブセッティングを更新しました',
+    title:'政田夢乃が5Uから11Wに替えた理由｜約170ヤードの打ち方とTRTLパター',
+    excerpt:'開幕戦の5Uは25度。10月の練習日には7W、9W、11Wが並びました。政田夢乃がグリーンで止めたい距離と、パターの長さをどう変えたかを追います。',
+    body:`## 約170ヤードで、グリーンに止めるための11W
+
+[10月7日公開のALBAの本人取材](https://www.alba.co.jp/articles/category/gear/post/fm0z-rp3ua-setting/)によると、政田夢乃は5Uで想定より飛びすぎることがあり、11Wを用意してもらいました。高さとスピンを確保してグリーンで止めたい場面で使うそうです。約170ヤードは本人が挙げた使用場面の目安です。
+
+| 番手 | 開幕戦 | 10月公開の練習日 |
+| --- | --- | --- |
+| 3W | ELYTE・15° | QUANTUM MAX・15° |
+| 5W | QUANTUM MAX・18° | QUANTUM MAX・18° |
+| 7W | MINI SPINNER・21° | MINI SPINNER・21° |
+| 9W | なし | MINI SPINNER・24° |
+| 11W | なし | MINI SPINNER・27° |
+| 5U | MAX FAST・25° | なし |
+
+10月の撮影は練習日で15本。9Wと11Wを試合で同時に入れたか、どの1本を外したかは確認できません。開幕戦の14本は[政田夢乃の番手表](/pros/yumeno-masada)で確認できます。
+
+## ドライバーからパターまで、残りの9本は？
+
+10月の1WはQUANTUM ◆◆◆の10.5°。24 VENTUS BLUEの5、フレックスはRです。3Wと5Wも同じ5のRで、7W・9W・11Wは6のRです。
+
+6番からPWの5本はX FORGED（2024年モデル）にN.S.PRO 850GHのS。48°・54°・58°のX FORGEDウェッジはN.S.PRO 950GHのSです。ボールはCHROME TOUR Xです。
+
+## パターはJAILBIRD MINI DBからTRTLへ
+
+開幕戦のパターはオデッセイ DAMASCUS MILLED JAILBIRD MINI DB。秋はオデッセイ TRTLを1インチ短くして使用しました。本人はアドレスでの収まりとストロークの安定について話しています。変更後の全長は取材記事に記載がありません。
+
+自分の5Uがグリーン奥まで転がるときは、着弾点と止まった位置を分けて記録してみてください。着弾時点で飛びすぎるのか、落ちてから転がるのかで、11Wと打ち比べるときの着目点が変わります。
+
+2026年12月18日追記。開幕戦の記録に10月公開の練習日との比較を加えました。`
+  },
   'yoshinori-fujimoto':{
     source:gdo(1123), match:'2026年関西オープン優勝時にGDOで確認できた藤本佳則', year:2026,
     summary:'2026年関西オープン優勝時の14本。GDOの大会取材をもとに掲載しています。',

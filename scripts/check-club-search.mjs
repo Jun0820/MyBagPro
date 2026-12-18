@@ -8,7 +8,7 @@ for (const {profile,bagItems} of profiles) for (const c of bagItems) {
   const search=clubSearch(profile.slug,club);
   if(search.params.search_trial==='category_20261217'){
     const broad=clubSearch(profile.slug,club,true);
-    assert.ok(/ドライバー|フェアウェイウッド|ハイブリッド|ユーティリティ|アイアン/.test(broad.term));
+    assert.ok(/ドライバー|フェアウェイウッド|ハイブリッド|ユーティリティ|レスキュー|アイアン/.test(broad.term));
     if(search.spec)assert.equal(search.term,broad.term+' '+search.spec.replace('°',''));
     continue;
   }
@@ -200,4 +200,19 @@ for(const [slug,year,filters] of [
     assert.match(clubSearch(slug,rows[4],true).term,/ユーティリティアイアン/);
   }
   if(rows.length===15)assert.match(entry.profile.summary,/練習日/);
+}
+
+for (const slug of ['akira-yamaji','wakimoto-hana']) {
+  if(!profiles.some(x=>x.profile.slug===slug))continue; // Offline snapshots may predate publication.
+  const rows=reviewedRows(slug);
+  assert.equal(rows.length,14);
+  assert.equal(clubSearch(slug,rows[0]).spec,'9°');
+  if(slug==='wakimoto-hana') assert.ok(retailNotice(slug,rows[13]));
+  else assert.equal(clubSearch(slug,rows[3]).term,'Qi4D レスキュー 22');
+}
+const masada=profiles.find(x=>x.profile.slug==='yumeno-masada');
+if(masada.profile.summary.startsWith('政田夢乃の番手表は2026年ダイキン')){
+  assert.equal(masada.bagItems.length,14);
+  assert.ok(!masada.bagItems.some(c=>c.spec_label==='11W'));
+  assert.match(articles.find(a=>a.slug==='yumeno-masada-2026-setting-update').body,/練習日で15本/);
 }

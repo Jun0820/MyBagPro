@@ -186,6 +186,8 @@ function reviewedQuery(slug,c){
 }
 
 export function retailNotice(slug,c){
+  if(slug==='wakimoto-hana' && c.model==='Newport 2 Circle T')
+    return 'ツアー用のサークルTです。通常のニューポート2と仕様が異なるため、購入先は掲載していません。';
   if(slug==='kokone-yoshimoto' && c.category==='Utility' && /未確認|^レディス ハイブリッド$/.test(c.model))
     return '公式一覧ではハイブリッドの世代を特定できません。H6は通常仕様とレディス仕様の両方が掲載されています。';
   if(['katsumasa-miyamoto','riki-kawamoto','nelly-korda','max-homa'].includes(slug) && /プロトタイプ|試作|Proto/i.test(c.model))
@@ -194,6 +196,19 @@ export function retailNotice(slug,c){
 
 // Exact brand, category, model, recorded number and loft → retail family and optional filter.
 const retailSpecs={
+  'wakimoto-hana':[
+    ['PING','Driver','G440 MAX Driver','1W','9°','G440 MAX ドライバー','9°'],
+    ['PING','Fairway Wood','G425 MAX Fairway Wood','5W','17.5°','G425 MAX フェアウェイウッド','5W'],
+    ['PING','Utility','G425 Hybrid','4U','22°','G425 ハイブリッド','22°'],
+    ['PING','Utility','G425 Hybrid','5U','26°','G425 ハイブリッド','26°'],
+    ['PING','Utility','G440 Hybrid','6U','30°','G440 ハイブリッド','30°']
+  ],
+  'akira-yamaji':[
+    ['TaylorMade','Driver','Qi4D LS Driver','1W','9°','Qi4D LS ドライバー','9°'],
+    ['TaylorMade','Fairway Wood','Qi4D TOUR Fairway Wood','3W','15°','Qi4D TOUR フェアウェイウッド','3W'],
+    ['TaylorMade','Utility','Qi4D Rescue','3U','19°','Qi4D レスキュー','19°'],
+    ['TaylorMade','Utility','Qi4D Rescue','4U','22°','Qi4D レスキュー','22°']
+  ],
   'sakura-koiwai':[
     ['Srixon','Driver','スリクソン ZXi LS ドライバー','1W','9°','ZXi LS ドライバー','9°'],
     ['','Fairway Wood','ELYTE(エリート) フェアウェイウッド','3W','15°','キャロウェイ ELYTE フェアウェイウッド','3W'],

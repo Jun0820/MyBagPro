@@ -1,6 +1,10 @@
 // Only use these headlines for the reviewed source editions.
 import {december18} from './december18.mjs';
 const editions = {
+  'wakimoto-hana':['2026年10月20日公開のALBA取材の14本','G440 MAXとUT3本、パターはサークルT',
+    '10月のALBA取材では、1WはG440 MAX（9°）にSPEEDER NX GOLD 50のS。4U・5UはG425、6UはG440で、22°・26°・30°と並びます。パターはニューポート2 サークルTです。'],
+  'akira-yamaji':['2026年Vポイント×SMBCレディスでGDOが取材','Qi4D LSのロフトとパターの変更',
+    '春のQi4D LSは9°、パターはSpider ZT。10月のALBA取材では同じQi4D LSの10.5°とSpider TOUR X X1を使用。以下は春の14本です。'],
   'max-homa':['2026年マスターズ。1Wはコブラ OPTM X','DS-Adapt Xの調整値とQi10の7W',
     '2025年9月の取材では、コブラ DS-Adapt Xの1Wは10.5°を9.6°に、3Wは15°を15.6°に調整。7WはQi10（21°）です。2026年マスターズの1Wは別の記録です。'],
   'scottie-scheffler': ['スコッティ・シェフラーの2026年クラブセッティングを、優勝時WITB','Qi10の1WとQi4Dの7W、パターはSpider Tour X',
