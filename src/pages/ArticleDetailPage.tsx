@@ -425,7 +425,8 @@ export const ArticleDetailPage = () => {
         <div className="reading-body mt-8 md:mt-10">
           {richBlocks.map((block, blockIndex) => {
             if (block.type === 'table') {
-              if (block.headers.length===3 && [block.headers,...block.rows].every(row=>row.length===3 && row.every(cell=>cell.length<=12 && !cell.includes('[')))) {
+              const compactSpecs=article.slug==="zxi-ls-9-vs-10-5-pros" || article.slug==="g440-max-5w-pro-shafts";
+              if (block.headers.length===3 && [block.headers,...block.rows].every(row=>row.length===3 && row.every(cell=>cell.length<=(compactSpecs ? 24 : 12) && !cell.includes('[')))) {
                 return <table key={blockIndex} className="w-full table-fixed overflow-hidden rounded-xl text-center text-sm leading-6 ring-1 ring-slate-200">
                   <thead className="bg-emerald-900 text-white"><tr>{block.headers.map((text,i)=>
                     <th key={i} scope="col" className="px-1 py-3 font-bold">{text}</th>)}</tr></thead>
@@ -543,7 +544,7 @@ export const ArticleDetailPage = () => {
           <section className="mt-8 border-t border-slate-200 pt-6" aria-label="記事で比較した商品の検索先">
             <h2 className="text-xl font-black text-trust-navy">比較したモデルを<span className="whitespace-nowrap">販売店で探す<ShopDisclosure/></span></h2>
             <p className="mt-2 text-sm leading-7 text-slate-600">「検索」から各店の検索結果が開きます。同じ仕様の在庫は未確認です。年式・新品中古・送料をそろえて比べてください。</p>
-            <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <div className={articleProducts[article.slug].length===1 ? "mt-4" : "mt-4 grid gap-4 md:grid-cols-2"}>
               {articleProducts[article.slug].map((product) => <div key={product.model} className="min-w-0 rounded-lg bg-slate-50 p-4">
                 <h3 className="font-black text-trust-navy">{product.brand} {product.model}</h3>
                 <p className="mt-2 text-sm text-slate-600">{product.spec}</p>

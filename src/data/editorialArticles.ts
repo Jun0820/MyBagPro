@@ -5,6 +5,13 @@ import editorialSource from '../../docs/editorial-articles-2026-12-06.json?raw';
 export const editorialArticles: PublicArticle[] = JSON.parse(editorialSource).articles;
 
 export const articleProducts: Record<string, { brand: string; model: string; spec: string }[]> = {
+  'zxi-ls-9-vs-10-5-pros': [
+    {brand:'スリクソン',model:'ZXi LS ドライバー 9度',spec:'ヘッド表記9°。10.5°の調整品と区別し、ウエイトの位置も確認。'},
+    {brand:'スリクソン',model:'ZXi LS ドライバー 10.5度',spec:'ヘッド表記10.5°。シャフト付きか、ヘッド単体かを確認。'},
+  ],
+  'g440-max-5w-pro-shafts': [
+    {brand:'PING',model:'G440 MAX フェアウェイウッド 5W',spec:'MAXの5番は19°。国内標準長は42.5インチ。シャフトとフレックスを選択してから価格を比較。'},
+  ],
   'g440-max-vs-k-driver': [
     {brand:'PING',model:'G440 MAX ドライバー',spec:'MAXの1W。フェアウェイウッドと区別し、長さとロフトを確認。'},
     {brand:'PING',model:'G440 K ドライバー',spec:'通常のKが対象。軽量のK HLとヘッド単体を除いて比較。'},

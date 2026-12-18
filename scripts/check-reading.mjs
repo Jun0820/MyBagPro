@@ -89,3 +89,15 @@ for(const [model,checksum] of [
 }
 
 assert.equal(covers['g440-max-vs-k-driver'],undefined);
+
+for(const [slug,query,players] of [
+  ['zxi-ls-9-vs-10-5-pros','ZXi LS 10.5度 小祝',['sakura-koiwai','kohei-okada']],
+  ['g440-max-5w-pro-shafts','G440 MAX 5W シャフト 原江里菜',['ai-suzuki','lydia-ko','erina-hara']]
+]){
+  const a=articles.find(x=>x.slug===slug);
+  assert.equal(search(query,'column')[0]?.slug,slug);
+  for(const player of players){
+    assert.ok(a.body.includes('](/pros/'+player+')'));
+    assert.ok(matches.some(m=>m.startsWith(player+'/') && m.endsWith(slug.startsWith('zxi')?'/srixon-zxi-vs-ls-driver-2024':'/g440-lst-max-5w')));
+  }
+}

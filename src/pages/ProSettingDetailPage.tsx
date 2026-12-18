@@ -854,6 +854,10 @@ export const ProSettingDetailPage = () => {
                           ) : null}
 
 
+                          {equipmentSlug==='srixon-zxi-vs-ls-driver-2024' && /ZXi LS/i.test(club.model) &&
+                            comparisonLink('zxi-ls-9-vs-10-5-pros','ZXi LSの9°と10.5°｜小祝さくら・岡田晃平を比較')}
+                          {equipmentSlug==='g440-lst-max-5w' && /G440 MAX/i.test(club.model) &&
+                            comparisonLink('g440-max-5w-pro-shafts','G440 MAXの5W｜3人のシャフトと次のUTを比較')}
                           {equipmentSlug && comparisonLink(equipmentSlug, {
                             'g440-lst-max-5w': 'G440の5WはLSTとMAXでどう違う？',
                             'quantum-max-fast-5w-4u': 'QUANTUM MAX FASTの5Wと4Uを比較',

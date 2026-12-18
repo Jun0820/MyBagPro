@@ -26,6 +26,12 @@ function topics(a) {
 }
 const profile = a=>a.relatedProfileSlug || a.related_profile_slug;
 const comparisonFor = new Map([
+  ['sakura-koiwai-2026-setting-update','zxi-ls-9-vs-10-5-pros'],
+  ['srixon-zxi-vs-ls-driver-2024','zxi-ls-9-vs-10-5-pros'],
+  ['zxi-ls-9-vs-10-5-pros','srixon-zxi-vs-ls-driver-2024'],
+  ['lydia-ko-2026-setting-update','g440-max-5w-pro-shafts'],
+  ['g440-lst-max-5w','g440-max-5w-pro-shafts'],
+  ['g440-max-5w-pro-shafts','g440-lst-max-5w'],
   ['momoka-miura-latest-public-setting','quantum-max-fast-5w-4u'],
   ['saiki-fujita-2026-setting-update','g440-lst-max-5w'],
   ['ai-suzuki-2026-setting-update','g440-lst-max-5w'],
