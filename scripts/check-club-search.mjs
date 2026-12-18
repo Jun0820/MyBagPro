@@ -173,3 +173,31 @@ for (const [slug,year,terms] of [
     assert.ok(!clubs.some(c=>c.loft==='58°'||c.category==='Utility'));
   }
 }
+
+import {articles} from './search-pages.mjs';
+import {bagLink} from '../src/lib/profileHighlights.mjs';
+import {reviewPackage,reviewArticle} from '../src/lib/reviewedSettings.mjs';
+for(const [slug,year,filters] of [
+  ['max-homa',2025,['10.5°','15°','7W']],
+  ['sakura-koiwai',2026,['9°','3W','5W','19°','23°']],
+  ['kaneda-kumiko',2024,['10.5°','3W','18°','21°','22°','26°','30°']],
+  ['yoshinori-fujimoto',2026,['9°','3W','5W','3番']],
+  ['jinichiro-kozuma',2026,['9°','3W','5W','19°']]
+]){
+  const entry=profiles.find(x=>x.profile.slug===slug);
+  const article=articles.find(a=>a.slug===slug+'-2026-setting-update');
+  assert.deepEqual(reviewPackage(entry),entry);
+  assert.deepEqual(reviewArticle(article),article);
+  assert.ok(bagLink(article.slug,slug));
+  assert.equal(entry.profile.season_year,year);
+  assert.ok(profileHighlight(slug,year,entry.profile.summary));
+  const rows=reviewedRows(slug);
+  assert.deepEqual(rows.slice(0,filters.length).map(c=>clubSearch(slug,c).spec),filters);
+  if(slug==='max-homa')assert.equal(rows.filter(c=>retailNotice(slug,c)).length,2);
+  if(slug==='kaneda-kumiko')assert.equal(article.season_year,2024);
+  if(slug==='sakura-koiwai'){
+    assert.equal(rows[1].loft,'15°');
+    assert.match(clubSearch(slug,rows[4],true).term,/ユーティリティアイアン/);
+  }
+  if(rows.length===15)assert.match(entry.profile.summary,/練習日/);
+}

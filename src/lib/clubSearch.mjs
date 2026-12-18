@@ -89,6 +89,9 @@ export function miuraFairway(slug,c){
 // A model shared by different categories needs a category even after removing the spec.
 function reviewedQuery(slug,c){
   const {brand,category,model,specLabel:s,loft}=c;
+  const match=retailSpecs[slug]?.find(([maker,type,name,spec,angle])=>
+    (brand||'')===maker && category===type && model===name && (s||'')===spec && (loft||'')===angle);
+  if(match)return match.slice(5);
   if(brand==='TaylorMade' && slug==='nelly-korda'){
     if(category==='Driver' && model==='Qi4D Driver' && loft==='10.5°')return ['Qi4D ドライバー',loft];
     if(category==='Fairway Wood' && model==='Stealth 2 Fairway Wood' && /^(3|7)W$/.test(s))
@@ -133,6 +136,41 @@ function reviewedQuery(slug,c){
 export function retailNotice(slug,c){
   if(slug==='kokone-yoshimoto' && c.category==='Utility' && /未確認|^レディス ハイブリッド$/.test(c.model))
     return '公式一覧ではハイブリッドの世代を特定できません。H6は通常仕様とレディス仕様の両方が掲載されています。';
-  if(['katsumasa-miyamoto','riki-kawamoto','nelly-korda'].includes(slug) && /プロトタイプ|試作|Proto/i.test(c.model))
+  if(['katsumasa-miyamoto','riki-kawamoto','nelly-korda','max-homa'].includes(slug) && /プロトタイプ|試作|Proto/i.test(c.model))
     return '試作品です。同名の市販品とは仕様が異なる可能性があるため、購入先は掲載していません。';
 }
+
+// Exact brand, category, model, recorded number and loft → retail family and optional filter.
+const retailSpecs={
+  'sakura-koiwai':[
+    ['Srixon','Driver','スリクソン ZXi LS ドライバー','1W','9°','ZXi LS ドライバー','9°'],
+    ['','Fairway Wood','ELYTE(エリート) フェアウェイウッド','3W','15°','キャロウェイ ELYTE フェアウェイウッド','3W'],
+    ['','Fairway Wood','ゼクシオ 14 フェアウェイウッド','5W','18°','ゼクシオ 14 フェアウェイウッド','5W'],
+    ['Srixon','Utility','スリクソン ZXi ハイブリッドユーティリティ','3UT','19°','ZXi ハイブリッド','19°'],
+    ['Srixon','Utility','スリクソン ZXi ユーティリティアイアン','4UT','23°','ZXi ユーティリティアイアン','23°']
+  ],
+  'kaneda-kumiko':[
+    ['PING','Driver','G410 PLUS Driver','1W','10.5°','G410 PLUS ドライバー','10.5°'],
+    ['Yamaha','Fairway Wood','RMX VD Fairway Wood','3W','15°','RMX VD フェアウェイウッド','3W'],
+    ['Titleist','Fairway Wood','TSR2 Fairway Wood','5W','18°','TSR2 フェアウェイウッド','18°'],
+    ['Titleist','Fairway Wood','TSR2 Fairway Wood','7W','21°','TSR2 フェアウェイウッド','21°'],
+    ...['22°','26°','30°'].map((angle,i)=>['PING','Utility','G430 HYBRID',(4+i)+'U',angle,'G430 ハイブリッド',angle])
+  ],
+  'max-homa':[
+    ['Cobra','Driver','DS-Adapt X Driver','','9.6°','DS-ADAPT X ドライバー','10.5°'],
+    ['Cobra','Fairway Wood','DS-Adapt X Fairway Wood','3W','15.6°','DS-ADAPT X フェアウェイウッド','15°'],
+    ['TaylorMade','Fairway Wood','Qi10 Fairway Wood','7W','21°','Qi10 フェアウェイウッド','7W']
+  ],
+  'jinichiro-kozuma':[
+    ['','Driver','QUANTUM ◆◆◆(トリプルダイヤモンド)MAX ドライバー','1W','9°','キャロウェイ QUANTUM トリプルダイヤモンド MAX ドライバー','9°'],
+    ['','Fairway Wood','G440 MAX フェアウェイウッド','3W','15°','ピン G440 MAX フェアウェイウッド','3W'],
+    ['Callaway','Fairway Wood','キャロウェイ QUANTUM ◆◆◆ フェアウェイウッド','5W','18°','QUANTUM トリプルダイヤモンド フェアウェイウッド','5W'],
+    ['','Utility','APEX UW＜2022年＞','UW','19°','キャロウェイ APEX UW 2022 ユーティリティ','19°']
+  ],
+  'yoshinori-fujimoto':[
+    ['Titleist','Driver','GT3 Driver','','9°','GT3 ドライバー','9°'],
+    ['TaylorMade','Fairway Wood','Qi10 Fairway Wood','3W','15°','Qi10 フェアウェイウッド','3W'],
+    ['TaylorMade','Fairway Wood','M5 Fairway Wood','5W','19°','M5 フェアウェイウッド','5W'],
+    ['Titleist','Utility','U505 Utility Iron＜2023年＞','3U','','U505 2023 ユーティリティアイアン','3番']
+  ]
+};

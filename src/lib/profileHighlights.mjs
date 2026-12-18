@@ -1,5 +1,8 @@
 // Only use these headlines for the reviewed source editions.
+import {december18} from './december18.mjs';
 const editions = {
+  'max-homa':['2026年マスターズ。1Wはコブラ OPTM X','DS-Adapt Xの調整値とQi10の7W',
+    '2025年9月の取材では、コブラ DS-Adapt Xの1Wは10.5°を9.6°に、3Wは15°を15.6°に調整。7WはQi10（21°）です。2026年マスターズの1Wは別の記録です。'],
   'scottie-scheffler': ['スコッティ・シェフラーの2026年クラブセッティングを、優勝時WITB','Qi10の1WとQi4Dの7W、パターはSpider Tour X',
     '2026年1月のアメリカン・エキスプレス優勝時は、Qi10の1W（8°）と3W（15°）にQi4Dの7W（21°）を組み合わせています。4番はスリクソン ZU85、5番からPWはP7TW。表のキャリーは別資料の目安で、この大会の実測値ではありません。'],
   'ai-suzuki': ['GDOの2026年ダイキンオーキッドレディス取材で確認できた鈴木愛','G440 Kと3W・5Wの使い分け',
@@ -18,10 +21,12 @@ const editions = {
     '2026年の東建ホームメイトカップでGDOが取材した14本。QUANTUM ◆◆◆（10.5°）とELYTE MINI（13.5°）を併用し、次は18°の3UT。パターはオデッセイ DAMASCUS MILLED #7 CHです。']
 };
 export function profileHighlight(slug,year,summary){
+  const d=december18[slug];
+  if(d && year===d.year && summary===d.summary)return {suffix:d.suffix,text:d.text};
   const edition=editions[slug];
-  if(year!==(slug==='nozomi-uetake'?2023:2026) || !edition || !summary?.startsWith(edition[0]))return;
+  if(year!==(slug==='nozomi-uetake'?2023:slug==='max-homa'?2025:2026) || !edition || !summary?.startsWith(edition[0]))return;
   return {suffix:edition[1],text:edition[2]};
 }
 export function bagLink(article,slug){
-  return Object.hasOwn(editions,slug) && article===slug+'-2026-setting-update';
+  return (Object.hasOwn(editions,slug)||Object.hasOwn(december18,slug)) && article===slug+'-2026-setting-update';
 }

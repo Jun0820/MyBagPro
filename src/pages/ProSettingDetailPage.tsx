@@ -902,6 +902,8 @@ export const ProSettingDetailPage = () => {
                           </div>}
                           {search.params.search_trial==='category_20261217' && !search.spec &&
                             <p className="mt-2 text-sm leading-6">アイアンセットの検索です。{club.specLabel}が含まれるか、単品かセットかを確認してください。</p>}
+                          {setting.slug==='max-homa' && club.brand==='Cobra' && search.spec && useReviewedTerm &&
+                            <p className="mt-2 text-sm leading-6">ヘッド表記は{search.spec}、選手の調整後は{club.loft}。販売店ではヘッド表記で探します。</p>}
                           {searchChoice}
                           <div className="mt-3 grid gap-2 sm:grid-cols-3">
                             <a

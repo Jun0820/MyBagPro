@@ -1,3 +1,4 @@
+import {datedArticle,datedBag} from './december18.mjs';
 import {septemberKorda,revisedBagArticle} from './confirmedBags.mjs';
 import { equipmentNotes, observedArticle, observedPackage } from './equipmentNotes.mjs';
 import { videoNote } from './videoReports.mjs';
@@ -190,7 +191,7 @@ export function reviewProfile(row) {
 }
 
 export function reviewArticle(row) {
-  const revision=revisedBagArticle(row);
+  const revision=datedArticle(row) || revisedBagArticle(row);
   if(revision)return revision;
   if(row.slug==='riki-kawamoto-2026-setting-update' && row.title==='河本 力の2026年クラブセッティングを更新しました'){
     return {...row,title:'河本力のミニドライバーは13.5°｜1Wと3UTの間をどうつなぐ？',
@@ -242,6 +243,7 @@ GDOが取材した14本にフェアウェイウッドはなく、1Wと3UTの間�
 }
 
 export function reviewPackage(entry) {
+  entry=datedBag(entry);
   const { profile } = entry;
   if(profile.slug==='nelly-korda' && profile.season_year===2026 && profile.summary?.startsWith('ネリー・コルダの2026年クラブセッティングを、2026年6月のTaylorMade公式'))return septemberKorda(entry);
   if(profile.slug==='riki-kawamoto' && profile.season_year===2026 && profile.summary?.startsWith('東建ホームメイトカップ時点で確認できた河本 力')){
