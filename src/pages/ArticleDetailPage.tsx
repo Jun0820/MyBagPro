@@ -426,7 +426,7 @@ export const ArticleDetailPage = () => {
         <div className="reading-body mt-8 md:mt-10">
           {richBlocks.map((block, blockIndex) => {
             if (block.type === 'table') {
-              const compactSpecs=article.slug==="rtz-wedge-loft-gaps" || article.slug==="zxi7-zxi5-combo-irons" || article.slug==="g440-max-105-shaft-length" || article.slug==="qi4d-core-weight-settings" || article.slug==="xxio-14-5w-7w-or-hybrid" || article.slug==="quantum-max-fast-5u-pros" || article.slug==="zxi-ls-9-vs-10-5-pros" || article.slug==="g440-max-5w-pro-shafts";
+              const compactSpecs=article.slug==="qi4d-7w-9w-pros" || article.slug==="g440-k-9-loft-adjustment" || article.slug==="rtz-wedge-loft-gaps" || article.slug==="zxi7-zxi5-combo-irons" || article.slug==="g440-max-105-shaft-length" || article.slug==="qi4d-core-weight-settings" || article.slug==="xxio-14-5w-7w-or-hybrid" || article.slug==="quantum-max-fast-5u-pros" || article.slug==="zxi-ls-9-vs-10-5-pros" || article.slug==="g440-max-5w-pro-shafts";
               if (block.headers.length===3 && [block.headers,...block.rows].every(row=>row.length===3 && row.every(cell=>cell.length<=(compactSpecs ? 24 : 12) && !cell.includes('[')))) {
                 return <table key={blockIndex} className="w-full table-fixed overflow-hidden rounded-xl text-center text-sm leading-6 ring-1 ring-slate-200">
                   <thead className="bg-emerald-900 text-white"><tr>{block.headers.map((text,i)=>

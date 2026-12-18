@@ -52,6 +52,13 @@ export function driverVariant(club) {
 }
 
 export function bagComparison(c,player){
+  if(c.category==='Fairway Wood' && c.brand==='TaylorMade' && c.model==='Qi4D Fairway Wood' &&
+    ((['scottie-scheffler','kota-kaneko'].includes(player) && c.specLabel==='7W' && c.loft==='21°') ||
+      (player==='kota-kaneko' && c.specLabel==='9W' && c.loft==='24°')))
+    return {slug:'qi4d-7w-9w-pros',label:'Qi4Dの7Wに9Wも必要？シェフラーと金子駆大の比較'};
+  if(c.category==='Driver' && c.brand==='PING' && c.model==='G440 K Driver' &&
+    ((player==='lydia-ko' && c.loft==='7.5°') || (['ai-suzuki','viktor-hovland'].includes(player) && c.loft==='9°')))
+    return {slug:'g440-k-9-loft-adjustment',label:'G440 Kの7.5度は買える？9度と10.5度の調整範囲'};
   if(c.category==='Wedge' && ((c.brand==='Cleveland' && c.model==='RTZ Wedge') || (!c.brand && c.model==='RTZ ウェッジ')) &&
     ((player==='kohei-okada' && ['50°','56°','60°'].includes(c.loft)) ||
      (player==='suga-fuka' && ['48°','54°','58°'].includes(c.loft)) ||

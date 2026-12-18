@@ -14,6 +14,7 @@ import {ShopDisclosure} from './ShopDisclosure';
 // Static, reviewed Rakuten image-only snippets. Never pass profile or API HTML here.
 type PhotoGroup = {brand:string; category:'Driver'|'Ball'; photos:Record<string,string>};
 const groups = new Map<string,PhotoGroup>([
+  ['g440-k-9-loft-adjustment',{brand:'PING',category:'Driver',photos:{'G440 K':k}}],
   ['g440-max-105-shaft-length',{brand:'PING',category:'Driver',photos:{'G440 MAX':max}}],
   ['zxi-ls-9-vs-10-5-pros',{brand:'SRIXON',category:'Driver',photos:{'ZXi LS':ls}}],
   ['g440-max-vs-k-driver',{brand:'PING',category:'Driver',photos:{'G440 MAX':max,'G440 K':k}}],

@@ -105,7 +105,11 @@ for(const [slug,query,players] of [
 import {bagComparison} from '../src/lib/clubSearch.mjs';
 assert.equal(bagComparison({category:'Wedge',brand:'Cleveland',model:'RTZ Tour Rack',loft:'56°'},'kohei-okada'),undefined);
 assert.equal(bagComparison({category:'Iron',brand:'Srixon',model:'ZXi7 Iron',specLabel:'5I'},'kohei-okada'),undefined);
+assert.equal(bagComparison({category:'Driver',brand:'PING',model:'G440 K HL Driver',loft:'9°'},'ai-suzuki'),undefined);
+assert.equal(bagComparison({category:'Fairway Wood',brand:'TaylorMade',model:'Qi4D MAX Fairway Wood',specLabel:'7W',loft:'21°'},'kota-kaneko'),undefined);
 for (const [slug,query,players] of [
+  ['qi4d-7w-9w-pros','Qi4D 7W シェフラー',['scottie-scheffler','kota-kaneko']],
+  ['g440-k-9-loft-adjustment','G440 K 7.5度 リディア',['lydia-ko','ai-suzuki','viktor-hovland']],
   ['rtz-wedge-loft-gaps','RTZ 54度 菅楓華',['kohei-okada','suga-fuka','hibiki-iriya']],
   ['zxi7-zxi5-combo-irons','ZXi7 ZXi5 入谷響',['sakura-koiwai','miyuu-yamashita','hibiki-iriya']],
   ['g440-max-105-shaft-length','G440 10.5度 原江里菜',['erina-hara','kota-kaneko']],

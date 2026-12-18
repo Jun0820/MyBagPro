@@ -5,6 +5,14 @@ import editorialSource from '../../docs/editorial-articles-2026-12-06.json?raw';
 export const editorialArticles: PublicArticle[] = JSON.parse(editorialSource).articles;
 
 export const articleProducts: Record<string, { brand: string; model: string; spec: string; driver?: {model:string;loft:string} }[]> = {
+  'qi4d-7w-9w-pros': [
+    {brand:'テーラーメイド',model:'Qi4D フェアウェイウッド 7W 21度',spec:'シェフラーと金子駆大に共通する番手。標準モデルを確認。'},
+    {brand:'テーラーメイド',model:'Qi4D フェアウェイウッド 9W 24度',spec:'国内カタログではカスタムのみ。納期とクラブ長を確認。'},
+  ],
+  'g440-k-9-loft-adjustment': [
+    {brand:'PING',model:'G440 K ドライバー 9度',spec:'7.5度までロフトを減らしたい場合。通常モデルの刻印を確認。',driver:{model:'G440 K',loft:'9°'}},
+    {brand:'PING',model:'G440 K ドライバー 10.5度',spec:'9度から12度まで試したい場合。HLとの違いに注意。',driver:{model:'G440 K',loft:'10.5°'}},
+  ],
   'rtz-wedge-loft-gaps': [
     {brand:'クリーブランド',model:'RTZ ウェッジ 52度',spec:'入谷響の組み合わせ。48度から4度差。'},
     {brand:'クリーブランド',model:'RTZ ウェッジ 54度',spec:'菅楓華の組み合わせ。58度まで4度差。'},
