@@ -426,7 +426,7 @@ export const ArticleDetailPage = () => {
         <div className="reading-body mt-8 md:mt-10">
           {richBlocks.map((block, blockIndex) => {
             if (block.type === 'table') {
-              const compactSpecs=article.slug==="xxio-14-5w-7w-or-hybrid" || article.slug==="quantum-max-fast-5u-pros" || article.slug==="zxi-ls-9-vs-10-5-pros" || article.slug==="g440-max-5w-pro-shafts";
+              const compactSpecs=article.slug==="g440-max-105-shaft-length" || article.slug==="qi4d-core-weight-settings" || article.slug==="xxio-14-5w-7w-or-hybrid" || article.slug==="quantum-max-fast-5u-pros" || article.slug==="zxi-ls-9-vs-10-5-pros" || article.slug==="g440-max-5w-pro-shafts";
               if (block.headers.length===3 && [block.headers,...block.rows].every(row=>row.length===3 && row.every(cell=>cell.length<=(compactSpecs ? 24 : 12) && !cell.includes('[')))) {
                 return <table key={blockIndex} className="w-full table-fixed overflow-hidden rounded-xl text-center text-sm leading-6 ring-1 ring-slate-200">
                   <thead className="bg-emerald-900 text-white"><tr>{block.headers.map((text,i)=>
@@ -552,8 +552,8 @@ export const ArticleDetailPage = () => {
                 <h3 className="font-black text-trust-navy">{product.brand} {product.model}</h3>
                 <p className="mt-2 text-sm text-slate-600">{product.spec}</p>
                 <ComparisonItem term={product.brand+' '+product.model} article={article.slug}/>
-                {article.slug==='g440-max-vs-k-driver' && <DriverProductLink brand={product.brand}
-                  model={product.model.replace(/ ドライバー$/,'')} loft="10.5°"
+                {(product.driver || article.slug==='g440-max-vs-k-driver') && <DriverProductLink brand={product.brand}
+                  model={product.driver?.model ?? product.model.replace(/ ドライバー$/,'')} loft={product.driver?.loft ?? '10.5°'}
                   context={{source_page:'article_product_comparison',article_slug:article.slug}}/>}
                 <div className="mt-4 grid gap-2">
                   {AFFILIATE_SHOPS.filter((shop) => ['RAKUTEN', 'YAHOO', 'AMAZON'].includes(shop.id)).map((shop) => <a key={shop.id} href={getAffiliateUrl(product.brand, product.model, shop.id)} target="_blank" rel="sponsored noopener noreferrer" className="flex min-h-12 items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-golf-700" onClick={() => trackEvent('click_affiliate_shop', { source_page: 'article_product_comparison', destination_type: 'shop_search', article_slug: article.slug, product_name: `${product.brand} ${product.model}`, shop_id: shop.id, shop_name: shop.name })}>

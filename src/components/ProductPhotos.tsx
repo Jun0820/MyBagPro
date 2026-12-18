@@ -14,6 +14,7 @@ import {ShopDisclosure} from './ShopDisclosure';
 // Static, reviewed Rakuten image-only snippets. Never pass profile or API HTML here.
 type PhotoGroup = {brand:string; category:'Driver'|'Ball'; photos:Record<string,string>};
 const groups = new Map<string,PhotoGroup>([
+  ['g440-max-105-shaft-length',{brand:'PING',category:'Driver',photos:{'G440 MAX':max}}],
   ['zxi-ls-9-vs-10-5-pros',{brand:'SRIXON',category:'Driver',photos:{'ZXi LS':ls}}],
   ['g440-max-vs-k-driver',{brand:'PING',category:'Driver',photos:{'G440 MAX':max,'G440 K':k}}],
   ['srixon-zxi-vs-ls-driver-2024',{brand:'SRIXON',category:'Driver',photos:{ZXi:zxi,'ZXi LS':ls}}],
@@ -34,6 +35,7 @@ export function ProductPhotos({article,profile,model}:Props) {
   return <section className="my-4 bg-white" aria-label={brand+(ball?' ボールの側面写真':' ドライバーのソール写真')}>
     {!profile && <p className="text-right text-xs text-slate-600">写真　{shop}<ShopDisclosure/></p>}
     {article==='srixon-zxi-vs-ls-driver-2024' && <p className="text-xs leading-5 text-slate-600">写真はヘッド形状の比較用です。リンク先のZXi LSは確認時に9°のみ選択できました。10.5°は記事下の販売店検索をご利用ください。</p>}
+    {article==='g440-max-105-shaft-length' && <p className="text-center text-xs leading-5 text-slate-600">市販ヘッドの写真です。リンク先でロフトとシャフトを確認してください。</p>}
     {article==='zxi-ls-9-vs-10-5-pros' && <p className="text-center text-xs leading-5 text-slate-600">市販モデルのソール写真。ロフト別の検索は記事下にあります。</p>}
     <div className={profile || visible.length===1?'mx-auto max-w-[212px]':visible.length===3?'mx-auto grid grid-cols-3':'mx-auto grid max-w-[608px] grid-cols-2'}>
       {visible.map(name=><figure key={name} className="min-w-0 text-center">

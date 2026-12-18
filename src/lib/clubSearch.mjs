@@ -52,6 +52,11 @@ export function driverVariant(club) {
 }
 
 export function bagComparison(c){
+  const driver=driverVariant(c);
+  if(driver?.model==='G440 MAX' && c.loft==='10.5°')
+    return {slug:'g440-max-105-shaft-length',label:'G440 MAXの10.5°｜原江里菜と金子駆大のシャフト比較'};
+  if(driver?.model==='Qi4D')
+    return {slug:'qi4d-core-weight-settings',label:'Qi4D Coreのウエイト配置｜マキロイとコルダの違い'};
   if(c.category==='Fairway Wood' && ['5W','7W'].includes(c.specLabel) &&
     ((c.brand==='XXIO' && c.model==='14') || (!c.brand && c.model==='ゼクシオ 14 フェアウェイウッド')))
     return {slug:'xxio-14-5w-7w-or-hybrid',label:'ゼクシオ14の5Wの次は7WかUTか｜吉本ここねと小祝さくら'};

@@ -4,7 +4,14 @@ import editorialSource from '../../docs/editorial-articles-2026-12-06.json?raw';
 // Shared publication source for the site, sitemap and article metadata.
 export const editorialArticles: PublicArticle[] = JSON.parse(editorialSource).articles;
 
-export const articleProducts: Record<string, { brand: string; model: string; spec: string }[]> = {
+export const articleProducts: Record<string, { brand: string; model: string; spec: string; driver?: {model:string;loft:string} }[]> = {
+  'g440-max-105-shaft-length': [
+    {brand:'PING',model:'G440 MAX ドライバー 10.5度',spec:'市販のALTA J CB BLUEは標準46インチ。選手の装着シャフトと異なります。',driver:{model:'G440 MAX',loft:'10.5°'}},
+  ],
+  'qi4d-core-weight-settings': [
+    {brand:'TaylorMade',model:'Qi4D ドライバー 9度',spec:'マキロイの調整前のヘッド表記。LS・MAXを除き、4個のウエイトを確認。',driver:{model:'Qi4D',loft:'9°'}},
+    {brand:'TaylorMade',model:'Qi4D ドライバー 10.5度',spec:'コルダのヘッド表記。市販のウエイトやシャフトは選手仕様と異なります。',driver:{model:'Qi4D',loft:'10.5°'}},
+  ],
   'xxio-14-5w-7w-or-hybrid': [
     {brand:'ダンロップ',model:'ゼクシオ 14 フェアウェイウッド 5W',spec:'5番の単品。14＋やレディスと区別し、長さの測定方法も確認。'},
     {brand:'ダンロップ',model:'ゼクシオ 14 フェアウェイウッド 7W',spec:'7番の単品。60度法で42.5インチが目安。シャフト交換歴を確認。'},

@@ -104,6 +104,8 @@ for(const [slug,query,players] of [
 
 import {bagComparison} from '../src/lib/clubSearch.mjs';
 for (const [slug,query,players] of [
+  ['g440-max-105-shaft-length','G440 10.5度 原江里菜',['erina-hara','kota-kaneko']],
+  ['qi4d-core-weight-settings','Qi4D ウエイト コルダ',['rory-mcilroy','nelly-korda']],
   ['xxio-14-5w-7w-or-hybrid','XXIO 14 5W 吉本',['kokone-yoshimoto','sakura-koiwai']],
   ['quantum-max-fast-5u-pros','クアンタム MAX FAST 5H 青木',['kanako-aoki','yumeno-masada','momoka-miura']]
 ]){
@@ -112,8 +114,11 @@ for (const [slug,query,players] of [
   for(const player of players){
     assert.ok(a.body.includes('](/pros/'+player+')'));
     const clubs=profiles.find(x=>x.profile.slug===player).bagItems;
-    assert.ok(clubs.some(c=>bagComparison({category:c.category,brand:c.brand,model:c.model_name,specLabel:c.spec_label})?.slug===slug),player);
+    assert.ok(clubs.some(c=>bagComparison({category:c.category,brand:c.brand,model:c.model_name,specLabel:c.spec_label,loft:c.loft_label})?.slug===slug),player);
   }
 }
 assert.equal(bagComparison({category:'Fairway Wood',brand:'XXIO',model:'14＋',specLabel:'5W'}),undefined);
 assert.equal(bagComparison({category:'Utility',brand:'Callaway',model:'QUANTUM MAX Utility',specLabel:'5U'}),undefined);
+for(const [brand,model,loft] of [['PING','G440 K','10.5°'],['PING','G440 MAX','9°'],['TaylorMade','Qi4D LS','9°'],['TaylorMade','Qi4D MAX','10.5°']]){
+  assert.equal(bagComparison({category:'Driver',brand,model,loft}),undefined);
+}
