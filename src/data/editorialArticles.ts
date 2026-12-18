@@ -5,6 +5,14 @@ import editorialSource from '../../docs/editorial-articles-2026-12-06.json?raw';
 export const editorialArticles: PublicArticle[] = JSON.parse(editorialSource).articles;
 
 export const articleProducts: Record<string, { brand: string; model: string; spec: string; driver?: {model:string;loft:string} }[]> = {
+  'stealth-rescue-5u-6u-pros': [
+    {brand:'テーラーメイド',model:'ステルス レスキュー 6U 28度',spec:'原江里菜の記録にある番手。初代の6番と現在の長さを確認。'},
+    {brand:'テーラーメイド',model:'ステルス レスキュー 5U 25度',spec:'2人に共通の5番。ステルス2との取り違えに注意。'},
+  ],
+  'zxi-3w-5w-or-3h': [
+    {brand:'スリクソン',model:'ZXi フェアウェイウッド 5W 18度',spec:'2024年発売の5番。中古ではクラブ長の測り方も確認。'},
+    {brand:'スリクソン',model:'ZXi ハイブリッド 3番 19度',spec:'2024年発売の3番UT。比較表の長さはカーボン仕様。'},
+  ],
   'qi4d-7w-9w-pros': [
     {brand:'テーラーメイド',model:'Qi4D フェアウェイウッド 7W 21度',spec:'シェフラーと金子駆大に共通する番手。標準モデルを確認。'},
     {brand:'テーラーメイド',model:'Qi4D フェアウェイウッド 9W 24度',spec:'国内カタログではカスタムのみ。納期とクラブ長を確認。'},

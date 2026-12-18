@@ -26,6 +26,10 @@ function topics(a) {
 }
 const profile = a=>a.relatedProfileSlug || a.related_profile_slug;
 const comparisonFor = new Map([
+  ['yoshimoto-hikaru-verified-setting-update','stealth-rescue-5u-6u-pros'],
+  ['stealth-rescue-5u-6u-pros','erina-hara-2026-setting-update'],
+  ['minami-katsu-2026-setting-update','zxi-3w-5w-or-3h'],
+  ['zxi-3w-5w-or-3h','suga-fuka-2026-setting-update'],
   ['scottie-scheffler-2026-setting-update','qi4d-7w-9w-pros'],
   ['qi4d-7w-9w-pros','kota-kaneko-2026-setting-update'],
   ['viktor-hovland-2026-setting-update','g440-k-9-loft-adjustment'],
@@ -72,6 +76,8 @@ export function nextReads(article,articles) {
     if(a.slug==='zxi7-zxi5-combo-irons' && ['sakura-koiwai-2026-setting-update','hibiki-iriya-2026-setting-update'].includes(article.slug))return {a,score:85};
     if(a.slug==='qi4d-7w-9w-pros' && article.slug==='kota-kaneko-2026-setting-update')return {a,score:90};
     if(a.slug==='g440-k-9-loft-adjustment' && ['ai-suzuki-2026-setting-update','lydia-ko-2026-setting-update','g440-max-vs-k-driver'].includes(article.slug))return {a,score:85};
+    if(a.slug==='stealth-rescue-5u-6u-pros' && article.slug==='erina-hara-2026-setting-update')return {a,score:85};
+    if(a.slug==='zxi-3w-5w-or-3h' && ['kohei-okada-2026-setting-update','suga-fuka-2026-setting-update'].includes(article.slug))return {a,score:85};
     if(comparisonFor.get(article.slug)===a.slug) return {a,score:100};
     if(a.slug==='g440-max-105-shaft-length' && article.slug==='erina-hara-2026-setting-update')return {a,score:90};
     if(a.slug==='xxio-14-5w-7w-or-hybrid' && ['kokone-yoshimoto-2026-setting-update','sakura-koiwai-2026-setting-update'].includes(article.slug))return {a,score:90};

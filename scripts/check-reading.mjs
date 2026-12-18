@@ -107,7 +107,12 @@ assert.equal(bagComparison({category:'Wedge',brand:'Cleveland',model:'RTZ Tour R
 assert.equal(bagComparison({category:'Iron',brand:'Srixon',model:'ZXi7 Iron',specLabel:'5I'},'kohei-okada'),undefined);
 assert.equal(bagComparison({category:'Driver',brand:'PING',model:'G440 K HL Driver',loft:'9°'},'ai-suzuki'),undefined);
 assert.equal(bagComparison({category:'Fairway Wood',brand:'TaylorMade',model:'Qi4D MAX Fairway Wood',specLabel:'7W',loft:'21°'},'kota-kaneko'),undefined);
+assert.equal(bagComparison({category:'Utility',brand:'TaylorMade',model:'STEALTH 2 Rescue',specLabel:'6U',loft:'28°'},'erina-hara'),undefined);
+assert.equal(bagComparison({category:'Fairway Wood',brand:'Srixon',model:'ZXi Fairway Wood',specLabel:'3W',loft:'13.5°'},'hibiki-iriya'),undefined);
+assert.equal(bagComparison({category:'Utility',brand:'Dunlop',model:'Srixon ZXi Hybrid Utility',specLabel:'3UT',loft:'19°'},'suga-fuka')?.slug,'zxi-3w-5w-or-3h');
 for (const [slug,query,players] of [
+  ['stealth-rescue-5u-6u-pros','ステルス 6U 原江里菜',['erina-hara','yoshimoto-hikaru']],
+  ['zxi-3w-5w-or-3h','ZXi 5W 菅楓華',['kohei-okada','minami-katsu','suga-fuka']],
   ['qi4d-7w-9w-pros','Qi4D 7W シェフラー',['scottie-scheffler','kota-kaneko']],
   ['g440-k-9-loft-adjustment','G440 K 7.5度 リディア',['lydia-ko','ai-suzuki','viktor-hovland']],
   ['rtz-wedge-loft-gaps','RTZ 54度 菅楓華',['kohei-okada','suga-fuka','hibiki-iriya']],

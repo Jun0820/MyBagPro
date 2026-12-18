@@ -52,6 +52,18 @@ export function driverVariant(club) {
 }
 
 export function bagComparison(c,player){
+  if(c.category==='Utility' && c.brand==='TaylorMade' && /^STEALTH Rescue$/i.test(c.model) &&
+    ['erina-hara','yoshimoto-hikaru'].includes(player) &&
+    ((c.specLabel==='4U' && c.loft==='22°') || (c.specLabel==='5U' && c.loft==='25°') ||
+      (player==='erina-hara' && c.specLabel==='6U' && c.loft==='28°')))
+    return {slug:'stealth-rescue-5u-6u-pros',label:'ステルスの6Uと6番アイアンは両方必要？原江里菜と吉本ひかる'};
+  const zxiWood=c.category==='Fairway Wood' && (
+    (player==='kohei-okada' && c.brand==='Srixon' && c.model==='ZXi Fairway Wood' && ['3W','5W'].includes(c.specLabel)) ||
+    (['minami-katsu','suga-fuka'].includes(player) && c.brand==='Dunlop' && c.model==='Srixon ZXi Fairway Wood' &&
+      ((c.specLabel==='3W' && c.loft==='15°') || (player==='minami-katsu' && c.specLabel==='5W' && c.loft==='18°'))));
+  if(zxiWood || (player==='suga-fuka' && c.category==='Utility' && c.brand==='Dunlop' &&
+    c.model==='Srixon ZXi Hybrid Utility' && c.specLabel==='3UT' && c.loft==='19°'))
+    return {slug:'zxi-3w-5w-or-3h',label:'ZXiの3Wの次は5Wか3番UTか？岡田・勝・菅の番手比較'};
   if(c.category==='Fairway Wood' && c.brand==='TaylorMade' && c.model==='Qi4D Fairway Wood' &&
     ((['scottie-scheffler','kota-kaneko'].includes(player) && c.specLabel==='7W' && c.loft==='21°') ||
       (player==='kota-kaneko' && c.specLabel==='9W' && c.loft==='24°')))
