@@ -186,6 +186,10 @@ function reviewedQuery(slug,c){
 }
 
 export function retailNotice(slug,c){
+  if(slug==='tiger-woods' && c.category==='Fairway Wood' && c.specLabel==='3W' && c.model.includes('型名未確定'))
+    return 'GolfWRXはQi35 TOUR、GDOはQi10 TOURと記載。型名が一致しないため購入先は保留しています。';
+  if(slug==='tiger-woods' && /Proto/i.test(c.model))return '試作品と報じられているため、市販品へのリンクは掲載していません。';
+  if(slug==='nagai-kana' && c.model==='Spider TOUR V')return 'サイトラインとインサートは本人用の特注仕様です。通常品へのリンクは掲載していません。';
   if(slug==='wakimoto-hana' && c.model==='Newport 2 Circle T')
     return 'ツアー用のサークルTです。通常のニューポート2と仕様が異なるため、購入先は掲載していません。';
   if(slug==='kokone-yoshimoto' && c.category==='Utility' && /未確認|^レディス ハイブリッド$/.test(c.model))
@@ -196,6 +200,19 @@ export function retailNotice(slug,c){
 
 // Exact brand, category, model, recorded number and loft → retail family and optional filter.
 const retailSpecs={
+  'nagai-kana':[
+    ['TaylorMade','Driver','Qi4D LS Driver','1W','9°','Qi4D LS ドライバー','9°'],
+    ...['3W','5W'].map((n,i)=>['Callaway','Fairway Wood','ELYTE TITANIUM Fairway Wood',n,['15°','18°'][i],'ELYTE TITANIUM フェアウェイウッド',n])
+  ],
+  'mei-fukuda':[
+    ['Titleist','Driver','GTS2 Driver','1W','9°','GTS2 ドライバー','9°'],
+    ...['3U','4U'].map((n,i)=>['Titleist','Utility','GT2 Utility Metal',n,['18°','21°'][i],'GT2 ユーティリティ',['18°','21°'][i]])
+  ],
+  'reina-kato':[
+    ['Bridgestone','Driver','BX1LS Driver','1W','9°','BX1LS ドライバー','9°'],
+    ...['3W','5W'].map((n,i)=>['Bridgestone','Fairway Wood','BX1ST Fairway Wood',n,['15°','18°'][i],'BX1ST フェアウェイウッド',n]),
+    ...['4U','5U'].map((n,i)=>['Bridgestone','Utility','BX1ST Hybrid',n,['22°','25°'][i],'BX1ST ハイブリッド',['22°','25°'][i]])
+  ],
   'wakimoto-hana':[
     ['PING','Driver','G440 MAX Driver','1W','9°','G440 MAX ドライバー','9°'],
     ['PING','Fairway Wood','G425 MAX Fairway Wood','5W','17.5°','G425 MAX フェアウェイウッド','5W'],

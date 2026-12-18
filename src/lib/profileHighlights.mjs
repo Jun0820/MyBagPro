@@ -1,6 +1,14 @@
 // Only use these headlines for the reviewed source editions.
 import {december18} from './december18.mjs';
 const editions = {
+  'nagai-kana':['2026年10月2日公開のALBA取材に基づく永井花奈','Qi4D LSのシャフトとスパイダーの特注仕様',
+    '1WはQi4D LSの9°にATTAS RX PURE BLUE 5のR。パターはSpider TOUR Vで、赤いサイトラインと黒いインサートが特徴です。10月公開の取材にある14本を掲載しています。'],
+  'mei-fukuda':['2026年ゴルフ5レディスでGDOが取材した福田萌維','初優勝のGTS2とT250・T150の組み合わせ',
+    'ゴルフ5レディスでツアー初優勝を飾った福田萌維。GTS2の9°にTour AD UBのSを装着し、アイアンは5〜7番がT250、8番〜PWがT150です。いずれも2025年モデルです。'],
+  'reina-kato':['2026年大東建託・いい部屋ネットレディス優勝時の加藤麗奈','優勝時のBX1LSと241CB、ウェッジ3本',
+    'ドライバーはブリヂストン BX1LSの9°。BX1STは3W・5Wと4U・5Uに使い、6番からPWは241CB。ウェッジはBITING SPINの48°・52°・58°です。'],
+  'tiger-woods':['2026年12月のヒーローワールドチャレンジでの使用候補','復帰戦のQi35 LSとP770・P7TW',
+    '12月の復帰戦で報じられた1WはQi35 LS、5WはM3。3番アイアンはP770、4番からPWはP7TWとみられます。3WはGolfWRXとGDOで型名が異なり、表では未確定としています。'],
   'wakimoto-hana':['2026年10月20日公開のALBA取材の14本','G440 MAXとUT3本、パターはサークルT',
     '10月のALBA取材では、1WはG440 MAX（9°）にSPEEDER NX GOLD 50のS。4U・5UはG425、6UはG440で、22°・26°・30°と並びます。パターはニューポート2 サークルTです。'],
   'akira-yamaji':['2026年Vポイント×SMBCレディスでGDOが取材','Qi4D LSのロフトとパターの変更',

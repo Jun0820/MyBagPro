@@ -127,6 +127,8 @@ const metadataBySlug: Record<string, Partial<ProfileMetadata>> = {
   'hori-kotone': { category: 'japan_women', contractStatus: 'checking' },
   'mikashima-kana': { category: 'japan_women', contractStatus: 'checking' },
   'morita-haruka': { category: 'japan_women', contractStatus: 'checking' },
+  'mei-fukuda': { category: 'japan_women', contractStatus: 'checking' },
+  'reina-kato': { category: 'japan_women', contractStatus: 'checking' },
   'nagai-kana': { category: 'japan_women', contractStatus: 'checking' },
   'matsuda-rei': { category: 'japan_women', contractStatus: 'checking' },
   'kasa-ritsuko': { category: 'japan_women', contractStatus: 'checking' },
