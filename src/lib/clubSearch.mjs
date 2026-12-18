@@ -52,6 +52,15 @@ export function driverVariant(club) {
 }
 
 export function bagComparison(c,player){
+  if(c.brand==='PING' && c.category==='Iron' && c.model==='i240 Iron' &&
+    ((player==='sakuma-akari' && c.specLabel==='5I') ||
+     (player==='karen-fujita' && /^(#[5-9]|[5-9]I|PW)$/.test(c.specLabel)) ||
+     (player==='aihi-takano' && /^(#[7-9]|[7-9]I|PW)$/.test(c.specLabel))))
+    return {slug:'i240-single-iron-pros',label:'i240は単品かセットか？佐久間朱莉・藤田かれん・髙野愛姫を比較'};
+  if(c.brand==='PING' && c.category==='Utility' && /^G430 Hybrid$/i.test(c.model) &&
+    ((player==='sakuma-akari' && c.specLabel==='5H' && c.loft==='26°') ||
+     (player==='kaneda-kumiko' && ['4U:22°','5U:26°','6U:30°'].includes(c.specLabel+':'+c.loft))))
+    return {slug:'g430-hybrid-26-pros',label:'G430の5Uで何番を抜く？金田久美子と佐久間朱莉の26度'};
   if(c.category==='Utility' && c.brand==='TaylorMade' && /^STEALTH Rescue$/i.test(c.model) &&
     ['erina-hara','yoshimoto-hikaru'].includes(player) &&
     ((c.specLabel==='4U' && c.loft==='22°') || (c.specLabel==='5U' && c.loft==='25°') ||

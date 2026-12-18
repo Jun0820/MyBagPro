@@ -5,6 +5,15 @@ import editorialSource from '../../docs/editorial-articles-2026-12-06.json?raw';
 export const editorialArticles: PublicArticle[] = JSON.parse(editorialSource).articles;
 
 export const articleProducts: Record<string, { brand: string; model: string; spec: string; driver?: {model:string;loft:string} }[]> = {
+  'i240-single-iron-pros': [
+    {brand:'PING',model:'i240 アイアン 5番 単品',spec:'市販標準は25度。長い番手を1本補う場合の候補。'},
+    {brand:'PING',model:'i240 アイアン セット',spec:'開始番手とライ角のカラーコードを確認。'},
+    {brand:'PING',model:'i240 アイアン 4番 単品',spec:'市販標準は22度。佐久間朱莉の調整後とは異なります。'},
+  ],
+  'g430-hybrid-26-pros': [
+    {brand:'PING',model:'G430 ハイブリッド 5U 26度',spec:'2人に共通の5番。リシャフト歴と長さを確認。'},
+    {brand:'PING',model:'G430 ハイブリッド 6U 30度',spec:'金田久美子が7番アイアンの代わりに使った番手。'},
+  ],
   'stealth-rescue-5u-6u-pros': [
     {brand:'テーラーメイド',model:'ステルス レスキュー 6U 28度',spec:'原江里菜の記録にある番手。初代の6番と現在の長さを確認。'},
     {brand:'テーラーメイド',model:'ステルス レスキュー 5U 25度',spec:'2人に共通の5番。ステルス2との取り違えに注意。'},

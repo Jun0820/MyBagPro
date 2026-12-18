@@ -694,6 +694,13 @@ export const ProSettingDetailPage = () => {
       )}
 
       {setting.clubs.length > 0 && <section id="clubs" className="scroll-mt-24">
+        {setting.slug==='sakuma-akari' && setting.seasonYear===2026 && setting.summary?.includes('ダイキンオーキッド') && (
+          <aside className="mb-4 rounded-lg bg-emerald-50 p-4 text-sm leading-6 text-slate-800">
+            <strong>この表は3月のダイキンオーキッドレディス取材時の記録です。</strong>
+            <p>11月の優勝時はi240の5番から4番に替え、6番からPWはBLUEPRINT Tを使用。G430の5番ハイブリッドは残っています。</p>
+            {comparisonLink('i240-single-iron-pros','春と秋で変わったi240の番手とロフトを読む')}
+          </aside>
+        )}
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-black md:text-2xl">{setting.seasonYear ? setting.seasonYear+'年の' : ''}クラブセッティング</h2>

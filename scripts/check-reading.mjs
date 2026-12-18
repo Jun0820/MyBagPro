@@ -110,7 +110,12 @@ assert.equal(bagComparison({category:'Fairway Wood',brand:'TaylorMade',model:'Qi
 assert.equal(bagComparison({category:'Utility',brand:'TaylorMade',model:'STEALTH 2 Rescue',specLabel:'6U',loft:'28°'},'erina-hara'),undefined);
 assert.equal(bagComparison({category:'Fairway Wood',brand:'Srixon',model:'ZXi Fairway Wood',specLabel:'3W',loft:'13.5°'},'hibiki-iriya'),undefined);
 assert.equal(bagComparison({category:'Utility',brand:'Dunlop',model:'Srixon ZXi Hybrid Utility',specLabel:'3UT',loft:'19°'},'suga-fuka')?.slug,'zxi-3w-5w-or-3h');
+assert.equal(bagComparison({category:'Utility',brand:'PING',model:'G430 HL Hybrid',specLabel:'5H',loft:'26°'},'sakuma-akari'),undefined);
+assert.equal(bagComparison({category:'Iron',brand:'PING',model:'i240 Iron',specLabel:'5I'},'aihi-takano'),undefined);
+assert.equal(bagComparison({category:'Iron',brand:'PING',model:'i240 Iron',specLabel:'5I'},'karen-fujita')?.slug,'i240-single-iron-pros');
 for (const [slug,query,players] of [
+  ['i240-single-iron-pros','i240 単品 佐久間',['sakuma-akari','karen-fujita','aihi-takano']],
+  ['g430-hybrid-26-pros','G430 26度 金田',['kaneda-kumiko','sakuma-akari']],
   ['stealth-rescue-5u-6u-pros','ステルス 6U 原江里菜',['erina-hara','yoshimoto-hikaru']],
   ['zxi-3w-5w-or-3h','ZXi 5W 菅楓華',['kohei-okada','minami-katsu','suga-fuka']],
   ['qi4d-7w-9w-pros','Qi4D 7W シェフラー',['scottie-scheffler','kota-kaneko']],
