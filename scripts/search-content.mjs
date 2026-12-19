@@ -1,3 +1,4 @@
+import { featuredComparison } from '../src/lib/clubSearch.mjs';
 import {profileHighlight,bagLink} from '../src/lib/profileHighlights.mjs';
 import { clubLabel, shaftLabel, ballLabel } from '../src/lib/equipmentDisplay.mjs';
 import covers from '../src/data/articleCovers.json' with {type:'json'};
@@ -61,6 +62,10 @@ export function playerBody({profile:p,bagItems, sources=[]}) {
     html += `<table id="clubs"><caption>${esc(period)}クラブセッティング</caption><thead><tr><th>番手</th><th>モデル・ロフト</th><th>シャフトモデル ／ フレックス</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
     if (p.ball_name) html += '<p>'+esc(period+'ボール　'+ballLabel(p.ball_name))+'</p>';
   }
+  const guide=featuredComparison(p.slug,p.season_year,bagItems.map(c=>({
+    brand:c.brand,category:c.category,model:c.model_name,specLabel:c.spec_label,loft:c.loft_label
+  })));
+  if(guide)html+='<p>'+link('/articles/'+guide.article,guide.label)+'</p>';
   const other = refs.filter(s=>!observations.includes(s));
   if (other.length) html += '<h2>出典</h2>'+list(other.map(source));
   const related = articles.filter(a=>a.related_profile_slug===p.slug);

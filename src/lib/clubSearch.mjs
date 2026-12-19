@@ -120,6 +120,15 @@ export function equipmentArticle({brand,category,model,specLabel}) {
 // Keep the shortcut tied to the clubs in the displayed bag, including the season.
 export function featuredComparison(slug,season,clubs){
   const has=(article,spec)=>clubs.some(c=>equipmentArticle(c)===article && c.specLabel===spec);
+  if(season===2026 && ['shua-matsubara','ayumi-tokunaga'].includes(slug) &&
+    clubs.some(c=>c.brand==='PING' && c.category==='Fairway Wood' && c.model==='G440 MAX Fairway Wood' &&
+      c.specLabel===(slug==='shua-matsubara'?'4W':'5W')))
+    return {article:'g440-max-3w-4w-5w',label:'G440 MAX｜4Wを1本入れるか、3Wと5Wに分けるか'};
+  if(season===2026 && ['monami-tamura','reina-maeda'].includes(slug) && has('g440-max-vs-k-driver','1W'))
+    return {article:'g440-max-vs-k-driver',label:'G440 MAXとG440 Kのドライバーを比較する'};
+  if(season===2026 && slug==='misaki-miyazawa' && clubs.some(c=>
+    c.brand==='PING' && c.category==='Iron' && c.model==='i240 Iron' && c.specLabel==='6I'))
+    return {article:'i240-single-iron-pros',label:'i240を単品で使う選手とセットで使う選手を比較する'};
   if(slug==='momoka-miura' && season===2026 && has('quantum-max-fast-5w-4u','5W') && has('quantum-max-fast-5w-4u','4U'))
     return {article:'quantum-max-fast-5w-4u',label:'QUANTUM MAX FAST｜5Wと4Uの使い分け'};
   if(slug==='erina-hara' && season===2025 && ['3W','5W'].every((spec,i)=>clubs.some(c=>

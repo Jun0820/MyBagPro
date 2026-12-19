@@ -135,7 +135,10 @@ for(const {profile:p,bagItems} of profiles){
     }
   }
 }
-assert.deepEqual(featuredPages.sort(),['erina-hara','kohei-okada','momoka-miura']);
+assert.deepEqual(featuredPages.sort(),[
+  'ayumi-tokunaga','erina-hara','kohei-okada','misaki-miyazawa','momoka-miura',
+  'monami-tamura','reina-maeda','shua-matsubara'
+]);
 assert.deepEqual(shopRows,['momoka-miura 5W']);
 
 import {retailNotice} from '../src/lib/clubSearch.mjs';
