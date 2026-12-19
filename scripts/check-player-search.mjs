@@ -27,3 +27,11 @@ assert.equal(findPlayer(sample,'G440 4UT').match.specLabel,'4H');
 assert.equal(findPlayer(sample,'Pro V1x').ballMatch,true);
 assert.equal(findPlayer(sample,'G430 ドライバー'),null);
 console.log(entries.length,'names and UT categories checked; G440 7W:',entries.filter(e=>findPlayer(e,'G440 7W')).length);
+
+const shafts=indexPlayer({name:'テスト',slug:'shaft-test',clubs:[
+  {category:'Iron',specLabel:'7I',model:'Rors Proto',shaftModel:'Project X',shaftFlex:'7.0'},
+  {category:'Driver',specLabel:'1W',model:'Other',shaftModel:'Project X 60',shaftFlex:'X'}
+]});
+for(const q of ['Project X','PROJECT X 7.0','プロジェクトＸ','Project X 7I'])
+  assert.equal(findPlayer(shafts,q)?.match?.specLabel,'7I',q);
+assert.equal(findPlayer(shafts,'Project X 6.0'),null);

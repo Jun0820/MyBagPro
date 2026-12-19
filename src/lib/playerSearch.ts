@@ -40,12 +40,18 @@ export function findPlayer(index: ReturnType<typeof indexPlayer>, query: string)
   const full = normalizeSearchText(query);
   if (!full) return {rank: 0};
   if (!kinds.has(playerTermVariants(full)[0]) && names.some(name => name.includes(full))) return {rank: names.includes(full) ? 0 : 1};
-  const terms = query.normalize('NFKC').replace(/pro\s+v1(x?)/gi,'prov1$1').trim().split(/\s+/).filter(normalizeSearchText).map(playerTermVariants);
+  const phrase=query.normalize('NFKC').replace(/(?:project|プロジェクト)\s*x/gi,'projectx');
+  const rating=phrase.match(/projectx\s+([4-8]\.[05])(?:\s|$)/i)?.[1];
+  const terms = phrase.replace(/pro\s+v1(x?)/gi,'prov1$1').trim().split(/\s+/).filter(normalizeSearchText).map(playerTermVariants);
   const equipment = terms.filter(t => !includesTerm(facts,t));
   if (!equipment.length) return {rank: 2};
   const matches = (values: string[], kind: string) =>
     equipment.every(t => kinds.has(t[0]) ? t[0] === kind : includesTerm(values,t));
-  const position = clubs.findIndex((values,i) => matches(values,kindOf(setting.clubs[i])));
+  const position = clubs.findIndex((values,i) => {
+    const c=setting.clubs[i];
+    if(rating && shaftLabel(c).flex!==rating && !c.shaftModel?.split(/\s+/).includes(rating))return false;
+    return matches(values,kindOf(c));
+  });
   if (position >= 0) return {rank: 3, match: setting.clubs[position]};
   if (ball.length && matches(ball,'ball')) return {rank: 3, ballMatch: true};
   return null;

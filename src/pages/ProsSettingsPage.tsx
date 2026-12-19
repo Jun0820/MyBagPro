@@ -60,6 +60,7 @@ export const ProsSettingsPage = () => {
 
   const [searchParams, setSearchParams] = useSearchParams();
   const [profiles, setProfiles] = useState<PublicSettingProfile[]>([]);
+  const [retry,setRetry]=useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [searchText, setSearchText] = useState(searchParams.get('search') || '');
   const [expanded,setExpanded]=useState(false);
@@ -72,7 +73,7 @@ export const ProsSettingsPage = () => {
 
     const loadProfiles = async () => {
       setIsLoading(true);
-      const data = await fetchPublishedSettingProfiles();
+      const data = await fetchPublishedSettingProfiles().catch(()=>[]);
       if (isMounted) {
         setProfiles(data);
         setIsLoading(false);
@@ -84,7 +85,7 @@ export const ProsSettingsPage = () => {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [retry]);
 
   useEffect(() => {
     setSearchText(searchParams.get('search') || '');
@@ -214,7 +215,7 @@ export const ProsSettingsPage = () => {
             <div className="text-[11px] font-black tracking-[0.15em] text-slate-400">読み込みエラー</div>
             <h2 className="mt-3 text-2xl font-black text-trust-navy">プロフィールを取得できませんでした。</h2>
             <p className="mt-3 text-sm leading-7 text-slate-600">
-              一時的な通信エラーの可能性があります。少し時間を置いて再読み込みするか、トップページからもう一度アクセスしてください。
+              検索条件を残したまま、もう一度読み込めます。<button className="block min-h-11 font-bold text-emerald-800 underline" onClick={()=>setRetry(v=>v+1)}>再試行</button>
             </p>
           </div>
         )}

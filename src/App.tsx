@@ -1,7 +1,7 @@
 import { diagnosisDestination, hasDiagnosisPreview } from './lib/diagnosisEntry';
 import { DiagnosisEntry } from './components/DiagnosisEntry';
 import { MyBagNavigation } from './components/MyBagNavigation';
-import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { Component, Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell,
@@ -274,7 +274,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
   }
 
   return (
-    <div className="min-h-screen bg-[#f5f7f3] text-slate-900">
+    <div className={'min-h-screen text-slate-900 '+(brand.key==='mybagpro' && location.pathname==='/'?'bg-white':'bg-[#f5f7f3]')}>
       <div className="fixed inset-0 pointer-events-none opacity-[0.045]">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(22,101,52,0.08),transparent_24%),radial-gradient(circle_at_bottom_right,rgba(200,169,106,0.14),transparent_28%)]" />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.94),rgba(244,247,241,0.96))]" />
@@ -614,6 +614,19 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
+class PlayerListBoundary extends Component<{children:React.ReactNode}> {
+  state={failed:false};
+  static getDerivedStateFromError(){return {failed:true}}
+  componentDidCatch(){trackEvent('player_list_load_error',{source_page:'pros'})}
+  render(){
+    if(!this.state.failed)return this.props.children;
+    return <section role="alert" className="rounded-xl bg-white p-6">
+      <h1 className="font-bold">選手一覧を読み込めませんでした。</h1>
+      <button className="mt-4 min-h-11 rounded-lg bg-emerald-800 px-5 text-white" onClick={()=>window.location.reload()}>同じ条件で再試行</button>
+    </section>;
+  }
+}
+
 const ScrollToTop = () => {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -689,7 +702,7 @@ function App() {
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/rankings" element={<EquipmentRankingPage />} />
-              <Route path="/pros" element={<ProsSettingsPage />} />
+              <Route path="/pros" element={<PlayerListBoundary><ProsSettingsPage /></PlayerListBoundary>} />
               <Route path="/pros/:slug" element={<ProSettingDetailPage />} />
               <Route path="/explore" element={<UsersSettingsPage />} />
               <Route path="/settings/users" element={<UsersSettingsPage />} />

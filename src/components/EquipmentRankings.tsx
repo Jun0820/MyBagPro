@@ -1,6 +1,6 @@
 import {SaleGuide} from '../components/SaleGuide';
 import {useMemo,useState,useId,useRef,useEffect} from 'react';
-import {Link,useSearchParams} from 'react-router-dom';
+import {Link,useLocation,useSearchParams} from 'react-router-dom';
 import type {PublicSettingProfile} from '../lib/contentProfiles';
 import {officialProduct} from '../lib/partnerOffers.mjs';
 import {ShopDisclosure} from './ShopDisclosure';
@@ -49,12 +49,15 @@ export function EquipmentRankings({profiles}:{profiles:PublicSettingProfile[]}){
 const retailers=[['RAKUTEN','楽天市場'],['YAHOO','Yahoo!ショッピング'],['AMAZON','Amazon']] as const;
 
 function RankRow({name,list,kind,rank,peak}:{name:string;list:PublicSettingProfile[];kind:string;rank:number;peak:number}){
-  const [panel,setPanel]=useState<'players'|'shops'>();
+  const {state}=useLocation();
+  const [panel,setPanel]=useState<'players'|'shops'|undefined>(
+    kind==='Driver' && state?.rankingModel===name?'players':undefined
+  );
   const [option,setOption]=useState('');
   const id=useId();
   const row=useRef<HTMLDivElement>(null);
   useEffect(()=>{
-    if(panel==='shops')row.current?.scrollIntoView({block:'nearest'});
+    if(panel)row.current?.scrollIntoView({block:'nearest'});
   },[panel]);
   const search=useMemo(()=>rankingSearch(kind,name,list),[kind,name,list]);
   const official=panel==='shops'?officialProduct(window.location.hostname,kind,name,option):null;

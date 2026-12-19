@@ -444,7 +444,9 @@ const loadPublishedProfileFallback = async (): Promise<PublicSettingProfile[]> =
     }
   })();
 
-  return fallbackProfilesPromise;
+  const result=await fallbackProfilesPromise;
+  if(!result.length) fallbackProfilesPromise=null;
+  return result;
 };
 
 async function fetchAllSupabaseRows<T>(

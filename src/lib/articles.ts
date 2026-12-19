@@ -82,7 +82,9 @@ const loadPublishedArticlesFallback = async (): Promise<PublicArticle[]> => {
     }
   })();
 
-  return fallbackArticlesPromise;
+  const result=await fallbackArticlesPromise;
+  if(!result.length) fallbackArticlesPromise=null;
+  return result;
 };
 
 export const fetchPublishedArticles = async (

@@ -151,7 +151,7 @@ const homeLinks = [
   })
 ];
 saveShell(pages['/'],snapshot(myHome,'MyBagPro｜プロと自分のクラブセッティングを比較',
-  '<p>選手の番手表からモデルやシャフトを調べ、自分のバッグの飛距離の間隔やクラブ構成を見直せます。</p>'+navigation+'<ul>'+homeLinks.map(([path,label])=>'<li><a href="'+escapeHtml(path)+'">'+escapeHtml(label)+'</a></li>').join('')+'</ul>'));
+  '<p>プロのクラブを、番手ごとに見比べる。選手名・クラブ名・シャフト名から探し、ドライバーやボールの診断に進めます。</p>'+navigation+'<ul>'+homeLinks.map(([path,label])=>'<li><a href="'+escapeHtml(path)+'">'+escapeHtml(label)+'</a></li>').join('')+'</ul>'));
 saveShell(pages['/pros'],snapshot(readShell(pages['/pros']),'プロのクラブセッティング一覧',navigation+proList));
 saveShell(pages['/articles'],snapshot(readShell(pages['/articles']),'クラブセッティングとクラブ選びの記事',navigation+articleList));
 saveShell(golfPages['/'],snapshot(golfHome,'あなたのゴルフを、1ページで伝える。',
