@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {profiles} from './search-pages.mjs';
-import {clubLabel,shaftLabel,ballLabel,guideShaft} from '../src/lib/equipmentDisplay.mjs';
+import {clubLabel,shaftLabel,shaftSummary,ballLabel,guideShaft} from '../src/lib/equipmentDisplay.mjs';
 import {driverGuides} from '../src/lib/driverGuides.mjs';
 const driver=model=>clubLabel({model,category:'Driver'});
 for(const name of ['Quantum Triple Diamond S（9度）','QUANTUM ◆◆◆(トリプルダイヤモンド)ドライバー','Quantum Triple Diamond Driver']) {
@@ -12,7 +12,7 @@ assert.equal(driver('QUANTUM Triple Diamond MAX').model,'QUANTUM ◆◆◆ MAX')
 assert.equal(driver('TaylorMadeテーラーメイド Qi4Dコア').full,'TaylorMade Qi4D Core');
 assert.equal(driver('Qi4D LS Driver').model,'Qi4D LS');
 assert.equal(driver('G440 MAX Driver').brand,'PING');
-assert.deepEqual(shaftLabel({shaftModel:'26 VENTUS TR BLUE 7',shaftFlex:'X'}),{model:'26 VENTUS TR BLUE 7',flex:'X'});
+assert.deepEqual(shaftLabel({shaftModel:'26 VENTUS TR BLUE 7',shaftFlex:'X'}),{model:'26VENTUS TR BLUE 7',flex:'X'});
 assert.deepEqual(shaftLabel({shaftModel:'Dynamic Gold HT S200'}),{model:'Dynamic Gold HT',flex:'S200'});
 assert.equal(shaftLabel({shaftModel:'VENTUS BLACK',shaftWeight:'70g台'}).model,'VENTUS BLACK');
 assert.equal(ballLabel('PRO(プロ)V1x ボール＜2025年＞'),'Pro V1x 2025');
@@ -25,3 +25,15 @@ for(const {bagItems} of profiles)for(const c of bagItems){
   if(c.category==='Driver'){n++;assert.ok(label.brand);assert.doesNotMatch(label.model,/Driver|ドライバー|コア|Triple Diamond/i)}
 }
 console.log(n,'driver labels verified');
+
+assert.equal(shaftSummary({shaft_model:'26 VENTUS TR BLUE',shaft_flex:'5X'}).text,'26VENTUS TR BLUE 5 ／ X');
+assert.equal(shaftSummary({shaftModel:'26VENTUS TR BLUE 5S'}).text,'26VENTUS TR BLUE 5 ／ S');
+assert.equal(shaftSummary({shaftModel:'VENTUS BLACK',shaftWeight:'60g台'}).incomplete,true);
+assert.equal(shaftSummary({shaftModel:'Project X',shaftFlex:'6.5',shaftWeight:'125g'}).text,'Project X ／ 6.5 ／ 125g');
+import { reviewPackage } from '../src/lib/reviewedSettings.mjs';
+const sample={profile:{slug:'sample',season_year:2026},sources:[],bagItems:[
+  {shaft_model:'Diamana WB',shaft_flex:'SR',source_note:'Diamana WB 53 SR。'},
+  {shaft_model:'Diamana WB',shaft_flex:'S',source_note:'Diamana WB 53 SR。'},
+  {shaft_model:'Diamana WB',shaft_flex:'S',source_note:'Diamana WB 53 S、Diamana WB 63 S。'}
+]};
+assert.deepEqual(reviewPackage(sample).bagItems.map(c=>c.shaft_model),['Diamana WB 53','Diamana WB','Diamana WB']);

@@ -4,3 +4,4 @@ export function shaftLabel(c:Partial<PublicBagClub>):{model:string;flex:string};
 export function guideShaft(s:string):string;
 export function ballLabel(s?:string):string;
 export function catalogFields(c:Partial<PublicBagClub>):Record<'brand'|'title'|'model'|'loft'|'flex'|'shaft',string>;
+export function shaftSummary(c:Partial<PublicBagClub>):{model:string;flex:string;grams:string;incomplete:boolean;text:string};

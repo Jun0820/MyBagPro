@@ -51,7 +51,7 @@ export function shaftLabel(c){
  model=model.replace(/^(藤倉コンポジット|トゥルーテンパー|Fujikura)\s*/i,'')
  .replace(/ダイナミックゴールド/g,'Dynamic Gold').replace(/ツアーイシュー|TOUR ISSUE/gi,'Tour Issue').replace(/dynamic gold/gi,'Dynamic Gold')
  .replace(/speeder nx/gi,'SPEEDER NX').replace(/diamana/gi,'Diamana').replace(/tour ad/gi,'Tour AD')
- .replace(/ventus/gi,'VENTUS').replace(/\b(blue|red|black|tr)\b/gi,x=>x.toUpperCase())
+ .replace(/ventus/gi,'VENTUS').replace(/^26\s*VENTUS\s+TR\s+/i,'26VENTUS TR ').replace(/\b(blue|red|black|tr)\b/gi,x=>x.toUpperCase())
  .replace(/[（(]([^()（）]+)[）)]/g,(s,v)=>{
    if(/g台|インチ|スピーダー エヌエックス|ベンタス|ツアー エーディ|硬さ/.test(v)){
      flex ||= v.match(/(?:、|硬さ)([RSX]\d{3}|TX|SR|[RSX])$/)?.[1]||'';
@@ -67,6 +67,13 @@ export function shaftLabel(c){
  model=tidy(model).replace(/\b(\d{1,3})(TX|SR|[RSX])$/,(s,num,f)=>{if(flex && flex!==f)return s;flex=f;return num});
  if(model && flex && model.endsWith(' '+flex))model=model.slice(0,-flex.length).trim();
  return {model:model||brand,flex};
+}
+export function shaftSummary(c){
+ const {model,flex}=shaftLabel(c);
+ const weight=tidy(c.shaftWeight??c.shaft_weight);
+ const grams=/^\d+(?:\.\d+)?g$/i.test(weight)?weight:'';
+ const incomplete=/^(?:(?:24|26)\s*)?VENTUS(?: (?:TR|HB|BLUE|RED|BLACK|VeloCore\+))*$|^(?:.*ツアーAD|Tour AD) (?:[A-Z]{2}|Hybrid)$|^(?:Diamana|.*ディアマナ) [A-Z]{2}$|^SPEEDER NX(?: (?:GREEN|BLACK|BLUE|GOLD))?$/i.test(model);
+ return {model,flex,grams,incomplete,text:[model,flex,grams,incomplete?'モデル番号未確認':''].filter(Boolean).join(' ／ ')};
 }
 export function guideShaft(s){
  const base=s.replace(/\s*\d+(?:\.\d+)?g(?:台| class)?\s*/gi,' ').trim();

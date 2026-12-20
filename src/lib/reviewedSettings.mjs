@@ -242,7 +242,44 @@ GDOが取材した14本にフェアウェイウッドはなく、1Wと3UTの間�
     body: '資料年：'+year+'年。現在の使用クラブは未確認です。'+supplement+'\n\n'+dated(row.body) };
 }
 
+// Match the recorded setup, never derive a product number from a mass range.
+function documentedShafts(entry) {
+  const {profile,bagItems}=entry;
+  if (!bagItems?.length) return entry;
+  const mizuno='https://jpn.mizuno.com/players/golf/kokunai_men/sugiurayuta';
+  const items=bagItems.map(c=>{
+    const slot=c.spec_label || (c.category==='Driver'?'1W':'');
+    if (!c.shaft_model || !c.source_note) return c;
+    // Only accept a single, explicit model + number + matching flex in this club's note.
+    const base=c.shaft_model==='SPEEDER NX Gold'?'NXゴールド':c.shaft_model;
+    if (/^(Tour AD (FI|DI|HYBRID)|Diamana (WS|WB|Prototype)|NXゴールド|ALTA CB BLUE)$/i.test(base)) {
+      const matches=[...c.source_note.matchAll(new RegExp(base+'([ -][0-9]{1,3}) *(TX|SR|S|X|R)(?![A-Z0-9])','gi'))];
+      if (matches.length===1 && matches[0][2]===c.shaft_flex)
+        return {...c,shaft_model:c.shaft_model+matches[0][1]};
+    }
+    if (profile.season_year!==2026 || c.shaft_flex!=='X') return c;
+    if (profile.slug==='yuta-sugiura' && c.shaft_model==='26 VENTUS TR BLUE' && ['1W','3T'].includes(slot)) {
+      const model=c.shaft_model+(slot==='1W'?' 7':' 8');
+      if (c.source_note!=='2026年・アドベンドヘルス選手権のGDO取材' ||
+          c.model_name!==(slot==='1W'?'D-132':'JPX ONE') || (slot==='3T' && c.loft_label!=='15°')) return c;
+      return {...c,shaft_model:model,source_note:c.source_note+'。シャフト番号はミズノ公式（2026年8月23日現在）の'+(slot==='1W'?'1W':'3W・15°')+'の記載。'};
+    }
+    if (profile.slug==='rory-mcilroy' && c.shaft_model==='Ventus Black' && ['1W','3W','5W'].includes(slot)) {
+      if (!c.source_note?.includes('2026年マスターズ優勝WITB') ||
+          !entry.sources.some(s=>s.source_url.includes('/776282/'))) return c;
+      return {...c,shaft_model:c.shaft_model+' '+({'1W':6,'3W':8,'5W':9})[slot]};
+    }
+    return c;
+  });
+  if (items.every((c,i)=>c===bagItems[i])) return entry;
+  const sources=profile.slug==='yuta-sugiura' && !entry.sources.some(s=>s.source_url===mizuno)
+    ? [...entry.sources,{profile_id:profile.id,source_type:'article',source_title:'ミズノ公式 杉浦悠太 使用クラブ（2026年8月23日）',source_url:mizuno,checked_at:'2026-12-20T07:13:00Z',notes:'1Wと3Wのシャフト番号'}]
+    : entry.sources;
+  return {...entry,bagItems:items,sources};
+}
+
 export function reviewPackage(entry) {
+  entry=documentedShafts(entry);
   entry=datedBag(entry);
   const { profile } = entry;
   if(profile.slug==='nelly-korda' && profile.season_year===2026 && profile.summary?.startsWith('ネリー・コルダの2026年クラブセッティングを、2026年6月のTaylorMade公式'))return septemberKorda(entry);

@@ -1,6 +1,6 @@
 import {profileHighlight} from '../lib/profileHighlights.mjs';
 import {DriverProductLink} from '../components/DriverProductLink';
-import { clubLabel, shaftLabel, ballLabel } from '../lib/equipmentDisplay.mjs';
+import { clubLabel, shaftSummary, ballLabel } from '../lib/equipmentDisplay.mjs';
 import {ProductPhotos} from '../components/ProductPhotos';
 import {ShopDisclosure} from '../components/ShopDisclosure';
 import { EquipmentShops } from '../components/EquipmentShops';
@@ -311,7 +311,7 @@ export const ProSettingDetailPage = () => {
   const {state,hash} = useLocation();
   const listQuery = typeof state?.listQuery === 'string' ? state.listQuery : '';
   const listPath = listQuery ? '/pros?' + listQuery : '/pros';
-  const [showShafts,setShowShafts] = useState(false);
+  const [showShafts,setShowShafts] = useState(true);
   const { slug } = useParams<{ slug: string }>();
   const [setting, setSetting] = useState<PublicSettingProfile | null>(null);
   const [relatedArticles, setRelatedArticles] = useState<PublicArticle[]>([]);
@@ -769,7 +769,7 @@ export const ProSettingDetailPage = () => {
             <div className="divide-y divide-slate-200 bg-white">
               {setting.clubs.map((club, index) => {
                 const isDriver = club.category === 'Driver';
-                const shaft=shaftLabel(club), label=clubLabel(club);
+                const shaft=shaftSummary(club), label=clubLabel(club);
                 const clubKey = `${setting.slug}-${club.category}-${index}`;
                 const isExpanded = Boolean(expandedClubKeys[clubKey]);
                 const broad = Boolean(broadSearch[clubKey]);
@@ -826,11 +826,11 @@ export const ProSettingDetailPage = () => {
                           {club.specLabel==='6UT（レディス）' && !label.model.includes('レディス') ? 'レディス '+label.model : label.model}
                           {(featured || highlight) && label.loft && (isDriver || ['Fairway Wood','Utility'].includes(club.category)) &&
                             <span className="inline-block whitespace-nowrap text-xs font-medium text-slate-600 md:hidden">　{label.loft}</span>}
-                          {showShafts && <span className="mt-1 block text-xs font-medium leading-5 text-slate-700 md:hidden">
-                            {[shaft.model,shaft.flex].filter(Boolean).join(' ／ ')}
+                          {showShafts && <span className="mt-1 block [overflow-wrap:anywhere] text-xs font-medium leading-5 text-slate-700 md:hidden">
+                            {shaft.text}
                           </span>}
                         </span>
-                        <span className="hidden text-sm text-slate-700 md:block">{[shaft.model,shaft.flex].filter(Boolean).join(' ／ ') || EMPTY_LABEL}</span>
+                        <span className="hidden text-sm text-slate-700 md:block">{shaft.text || EMPTY_LABEL}</span>
                         <span className="hidden text-sm md:block">{label.loft || EMPTY_LABEL}</span>
                         <span className="text-right text-sm font-bold tabular-nums text-emerald-800">{hasDistance ?
 (useEstimates ? (club.sourceNote?.match(/^本人の飛距離目安 ([0-9〜]+yd)/)?.[1] || EMPTY_LABEL) : formatDistanceForMode(mode, club.category, club.carryDistance, club.totalDistance))
@@ -848,6 +848,8 @@ export const ProSettingDetailPage = () => {
                               <div className="text-xs font-black tracking-[0.14em] text-slate-600">シャフトモデル</div>
                               {club.shaftBrand && shaft.model!==club.shaftBrand && <div className="text-xs text-slate-600">{club.shaftBrand}</div>}
                               <div className="mt-0.5 font-bold leading-5 text-slate-600">{shaft.model || EMPTY_LABEL}</div>
+                              {shaft.incomplete && <div className="text-xs text-slate-600">モデル番号未確認</div>}
+                              {shaft.grams && <div className="text-xs text-slate-600">記載重量 {shaft.grams}</div>}
                             </div>
                             <div>
                               <div className="text-xs font-black tracking-[0.14em] text-slate-600">フレックス</div>
@@ -862,6 +864,12 @@ export const ProSettingDetailPage = () => {
                           </div>
 
                           {(label.variant || label.detail) && <p className="mt-2 text-sm">資料の表記　{label.model}{label.variant && ' '+label.variant}{label.detail && '（'+label.detail+'）'}</p>}
+                          {/^26VENTUS TR BLUE(?: [567])?$/.test(shaft.model) && (
+                            <p className="mt-3 text-xs leading-5 text-slate-600">
+                              <a className="underline" href="https://www.fujikurashaft.jp/material/ventus/26ventus_trbl/" target="_blank" rel="noopener noreferrer">26VENTUS TR BLUE のメーカー公称重量</a>
+                              （製品長46インチ）<br />5 は61.0g、6 は69.5g、7 は79.5g。装着後の実測値ではありません。
+                            </p>
+                          )}
                           {club.sourceNote ? (
                             <div className="mt-2 rounded-md bg-slate-50 px-3 py-2 text-xs font-bold leading-5 text-slate-500">
                               {setting.slug === 'kohei-okada' && club.specLabel === '4I' ? '過去の資料に基づく4番の参考値です。2026年4月9日の公式一覧に4番はありません。' : club.sourceNote.replace(/\d+(?:\.\d+)?g(?:台| class)\s*/gi,'')}
