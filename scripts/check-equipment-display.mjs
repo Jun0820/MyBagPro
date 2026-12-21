@@ -37,3 +37,7 @@ const sample={profile:{slug:'sample',season_year:2026},sources:[],bagItems:[
   {shaft_model:'Diamana WB',shaft_flex:'S',source_note:'Diamana WB 53 S、Diamana WB 63 S。'}
 ]};
 assert.deepEqual(reviewPackage(sample).bagItems.map(c=>c.shaft_model),['Diamana WB 53','Diamana WB','Diamana WB']);
+// A report can replace an older bag during the production build.
+const refreshed=reviewPackage({profile:{slug:'yuta-sugiura',season_year:2025},bagItems:[],sources:[]});
+assert.deepEqual(refreshed.bagItems.slice(0,2).map(c=>shaftSummary(c).text),['26VENTUS TR BLUE 7 ／ X','26VENTUS TR BLUE 8 ／ X']);
+assert.deepEqual(reviewPackage(refreshed),refreshed);

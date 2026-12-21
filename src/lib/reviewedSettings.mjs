@@ -279,7 +279,10 @@ function documentedShafts(entry) {
 }
 
 export function reviewPackage(entry) {
-  entry=documentedShafts(entry);
+  return documentedShafts(reviewSetting(entry));
+}
+
+function reviewSetting(entry) {
   entry=datedBag(entry);
   const { profile } = entry;
   if(profile.slug==='nelly-korda' && profile.season_year===2026 && profile.summary?.startsWith('ネリー・コルダの2026年クラブセッティングを、2026年6月のTaylorMade公式'))return septemberKorda(entry);
