@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import {reviewPackage,reviewArticle} from '../src/lib/reviewedSettings.mjs';
 
 import {december18} from '../src/lib/december18.mjs';
-const datedPlayers=[...Object.keys(december18),'max-homa'];
+const datedPlayers=[...Object.keys(december18),'max-homa','aoki-serena'];
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 export const profiles = read('public/published-profiles-fallback.json').profiles
   .map(entry=>[...datedPlayers,'nelly-korda','nozomi-uetake','karen-fujita','riki-kawamoto'].includes(entry.profile.slug)?reviewPackage(entry):entry)

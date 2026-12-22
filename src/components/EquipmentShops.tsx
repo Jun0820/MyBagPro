@@ -14,9 +14,9 @@ const shops=[
 
 export function EquipmentShops({slug,name,ball,club}:{slug:string;name:string;ball?:string;club?:PublicBagClub}) {
   const search=club?wedgeSearch(club):ballSearch(ball||'');
-  const [specific,setSpecific]=useState(Boolean(club));
+  const [specific,setSpecific]=useState(true);
   if (!search.term) return <p className="py-3 text-sm leading-6 text-slate-600">{search.note}</p>;
-  const spec=specific && search.option;
+  const spec=(!club || specific) && search.option;
   const query=spec?search.term+' '+spec:search.term;
   const fields={
     profile_slug:slug,profile_name:name,model_name:club?.model||ball,
@@ -27,14 +27,14 @@ export function EquipmentShops({slug,name,ball,club}:{slug:string;name:string;ba
   return <section className="mt-3 rounded-xl border border-slate-200 bg-white p-3 text-left">
     <h3 className="text-sm font-bold text-slate-900">{club?'ウェッジ':'ボール'}の購入前に</h3>
     <p className="mt-1 text-sm leading-6 text-slate-600">{search.note} 同じ仕様の在庫は未確認です。</p>
-    {search.option && <div className="mt-3 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1" role="group" aria-label="検索条件">
+    {club && search.option && <div className="mt-3 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1" role="group" aria-label="検索条件">
       {[false,true].map(choice=><button key={String(choice)} type="button" aria-pressed={specific===choice}
         className="min-h-11 rounded-lg px-1 text-sm font-bold text-slate-700 aria-pressed:bg-emerald-800 aria-pressed:text-white"
         onClick={()=>{
           if(choice===specific)return;
           setSpecific(choice);
-          trackEvent('change_club_search',{...fields,next_search_mode:choice?(club?'spec':'dozen'):'model'});
-        }}>{choice?search.option+'で探す':club?'ロフト指定なし':'個数指定なし'}</button>)}
+          trackEvent('change_club_search',{...fields,next_search_mode:choice?'spec':'model'});
+        }}>{choice?search.option+'で探す':'ロフト指定なし'}</button>)}
     </div>}
     <p className="mt-3 text-xs text-slate-600">販売店の検索語<ShopDisclosure/></p>
     <p aria-live="polite" className="my-1 break-words text-sm font-bold text-slate-900">{query}</p>

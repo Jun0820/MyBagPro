@@ -580,14 +580,15 @@ export const ProSettingDetailPage = () => {
     { label: '出身地', value: formatBirthplace(setting.birthplace, setting.nationality) },
     { label: '契約', value: setting.contractDisplay },
   ];
+  const tourAverage = setting.slug==='hideki-matsuyama' && setting.headSpeedMps===51.5;
   const statCards = [
-    { label: 'ヘッドスピード', value: formatStatLabel(setting.headSpeed) },
+    { label: tourAverage ? 'ヘッドスピード（2026年平均）' : 'ヘッドスピード', value: formatStatLabel(setting.headSpeed) },
     { label: '平均スコア', value: formatStatLabel(setting.averageScore) },
     { label: 'ベストスコア', value: formatStatLabel(setting.bestScore) },
   ];
   const dataFreshnessItems = buildDataFreshnessItems(setting);
   const datedHeadline = /^20\d{2}年/.test(setting.strengths[0]) && setting.strengths[2]?.endsWith('本掲載')
-    ? setting.strengths.join('｜') : undefined;
+    ? setting.strengths.slice(1).join('｜') : undefined;
   const compactTagline = observations.length ? (setting.clubs.length ? '用具別の記録と'+setting.seasonYear+'年の番手表' : '用具別の記録') : !setting.clubs.length ? '使用クラブ確認中' :
     setting.seasonYear && setting.seasonYear < new Date().getFullYear()
       ? setting.seasonYear + '年の記録｜現在の使用クラブは未確認です' : datedHeadline ?? shortenTagline(setting.tagline);
@@ -640,11 +641,11 @@ export const ProSettingDetailPage = () => {
           <EquipmentShops slug={setting.slug} name={setting.name} ball={setting.ball}/>
         </details>
       )}
-      <details key={setting.slug} className="my-2 border-b border-slate-200">
-        <summary className="cursor-pointer py-3 text-sm font-bold text-emerald-800">プロフィール・スコア</summary>
+      <section className="my-2 border-b border-slate-200">
+        <h2 className="pt-3 text-sm font-bold text-emerald-800">プロフィール・スコア</h2>
         <div className="mb-3 rounded-xl bg-white p-4">
           <p className="text-sm text-slate-600">{setting.kanaName}　{setting.type} {setting.age ? setting.age+'歳' : ''}</p>
-          {!!setting.clubs.length && <p className="mt-2 text-sm leading-6">{setting.summary}</p>}
+          {!!setting.clubs.length && setting.summary !== highlight?.text && <p className="mt-2 text-sm leading-6">{setting.summary}</p>}
           <dl className="mt-3 grid grid-cols-2 gap-2 md:mt-4 md:grid-cols-3">
             {profileFacts.map((fact) => (
               <div key={fact.label} className="rounded-[1rem] border border-slate-100 bg-slate-50 px-3 py-2.5 md:rounded-2xl">
@@ -657,6 +658,7 @@ export const ProSettingDetailPage = () => {
           <dl className="mt-3 flex flex-wrap gap-4">
             {statCards.map(card=><div key={card.label}><dt className="text-xs text-slate-600">{card.label}</dt><dd className="font-bold">{card.value}</dd></div>)}
           </dl>
+          {tourAverage && <a className="mt-2 inline-block text-xs text-emerald-800 underline" href="https://www.pgatour.com/stats/detail/02401?year=2026" target="_blank" rel="noopener noreferrer">PGA TOUR｜413回の平均 115.11 mph</a>}
           <div className="mt-3 flex flex-wrap gap-2 md:mt-4">
             <button
               onClick={() => navigate(`/pros?category=${setting.category}`)}
@@ -681,7 +683,7 @@ export const ProSettingDetailPage = () => {
           </div>
         </div>
 
-      </details>
+      </section>
       {observations.length > 0 && (
         <details className="mb-3 rounded-lg bg-emerald-50 px-3 text-emerald-950" open={!setting.clubs.length}>
           <summary className="cursor-pointer py-3 text-sm font-bold">{setting.clubs.length?'番手表とは別の用具記録':'用具別の記録'}（{observations.length}件）</summary>
@@ -883,7 +885,7 @@ export const ProSettingDetailPage = () => {
                         <span className="min-w-0 text-sm font-bold leading-5 md:text-base">
                           {label.brand && <span className="block text-xs font-medium text-slate-600">{label.brand}</span>}
                           {club.specLabel==='6UT（レディス）' && !label.model.includes('レディス') ? 'レディス '+label.model : label.model}
-                          {(featured || highlight) && label.loft && (isDriver || ['Fairway Wood','Utility'].includes(club.category)) &&
+                          {label.loft &&
                             <span className="inline-block whitespace-nowrap text-xs font-medium text-slate-600 md:hidden">　{label.loft}</span>}
                           {showShafts && <span className="mt-1 block [overflow-wrap:anywhere] text-xs font-medium leading-5 text-slate-700 md:hidden">
                             {shaft.text}
@@ -902,26 +904,9 @@ export const ProSettingDetailPage = () => {
 
                       {isExpanded ? (
                         <div className="border-t border-slate-100 px-3 pb-3 pt-3">
-                          <div className={compact ? "grid grid-cols-[minmax(0,1fr)_5rem_3.5rem] gap-1 text-sm [overflow-wrap:anywhere] md:grid-cols-3" : "grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-2 text-sm"}>
-                            <div>
-                              <div className="text-xs font-black tracking-[0.14em] text-slate-600">シャフトモデル</div>
-                              {club.shaftBrand && shaft.model!==club.shaftBrand && <div className="text-xs text-slate-600">{club.shaftBrand}</div>}
-                              <div className="mt-0.5 font-bold leading-5 text-slate-600">{shaft.model || EMPTY_LABEL}</div>
-                              {shaft.incomplete && <div className="text-xs text-slate-600">モデル番号未確認</div>}
-                              {shaft.grams && <div className="text-xs text-slate-600">記載重量 {shaft.grams}</div>}
-                            </div>
-                            <div>
-                              <div className="text-xs font-black text-slate-600">フレックス</div>
-                              <div className="mt-0.5 font-bold leading-5 text-slate-600">{shaft.flex || EMPTY_LABEL}</div>
-                            </div>
-                            <div>
-                              <div className="text-xs font-black tracking-[0.14em] text-slate-600">ロフト</div>
-                              <div className="mt-0.5 font-bold leading-5 text-slate-600">
-                                {label.loft || EMPTY_LABEL}
-                              </div>
-                            </div>
-                          </div>
-
+                          {club.shaftBrand && !shaft.model?.toLowerCase().includes(club.shaftBrand.toLowerCase()) &&
+                            <p className="text-xs text-slate-600">シャフトメーカー　{club.shaftBrand}</p>}
+                          {!showShafts && shaft.text && <p className="text-sm md:hidden">シャフト　{shaft.text}</p>}
                           {(label.variant || label.detail) && <p className="mt-2 text-sm">資料の表記　{label.model}{label.variant && ' '+label.variant}{label.detail && '（'+label.detail+'）'}</p>}
                           {/^26VENTUS TR BLUE(?: [567])?$/.test(shaft.model) && (
                             <p className="mt-3 text-xs leading-5 text-slate-600">

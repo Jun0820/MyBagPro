@@ -207,15 +207,17 @@ export function retailNotice(slug,c){
     return 'ツアー用のサークルTです。通常のニューポート2と仕様が異なるため、購入先は掲載していません。';
   if(slug==='kokone-yoshimoto' && c.category==='Utility' && /未確認|^レディス ハイブリッド$/.test(c.model))
     return '公式一覧ではハイブリッドの世代を特定できません。H6は通常仕様とレディス仕様の両方が掲載されています。';
-  if(['katsumasa-miyamoto','riki-kawamoto','nelly-korda','max-homa'].includes(slug) && /プロトタイプ|試作|Proto/i.test(c.model))
+  if(['aoki-serena','katsumasa-miyamoto','riki-kawamoto','nelly-korda','max-homa'].includes(slug) && /プロトタイプ|試作|Proto/i.test(c.model))
     return '試作品です。同名の市販品とは仕様が異なる可能性があるため、購入先は掲載していません。';
 }
 
 // Exact brand, category, model, recorded number and loft → retail family and optional filter.
 const retailSpecs={
   'aoki-serena':[
-    ['XXIO','Driver','14＋','1W','9°','14＋ ドライバー','9°'],
-    ...['5W','7W','9W'].map(n=>['XXIO','Fairway Wood','14＋',n,'','14＋ フェアウェイウッド',n])
+    ['XXIO','Driver','14＋','1W','10.5°','14＋ ドライバー','10.5°'],
+    ...['15°','18°','20°','23°'].map((loft,i)=>['XXIO','Fairway Wood','14＋',(3+2*i)+'W',loft,'14＋ フェアウェイウッド',(3+2*i)+'W']),
+    ...['25°','28°'].map((loft,i)=>['SRIXON','Utility','Z H65',(5+i)+'UT',loft,'Z H65 ハイブリッド',loft]),
+    ['SRIXON','Utility','ZX ハイブリッド','7UT','30°','ZX ハイブリッド','30°']
   ],
   'arimura-chie':[
     ['Yamaha','Driver','RMX 116 Driver','1W','10.5°','RMX 116 ドライバー','10.5°'],

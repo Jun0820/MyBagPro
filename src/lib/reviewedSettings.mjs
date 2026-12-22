@@ -192,6 +192,9 @@ export function reviewProfile(row) {
 }
 
 export function reviewArticle(row) {
+  if(row.slug==='aoki-serena-2026-setting-update' && row.title==='青木瀬令奈の使用クラブ｜5Wから9Wまでゼクシオ14＋を採用'){
+    return reportArticle({...row,published_at:'2026-04-20'},'aoki-serena');
+  }
   const revision=datedArticle(row) || revisedBagArticle(row);
   if(revision)return revision;
   if(row.slug==='riki-kawamoto-2026-setting-update' && row.title==='河本 力の2026年クラブセッティングを更新しました'){
@@ -285,6 +288,13 @@ export function reviewPackage(entry) {
 
 function reviewSetting(entry) {
   entry=datedBag(entry);
+  if(entry.profile.slug==='hideki-matsuyama' && entry.profile.summary?.startsWith('2026年3月28日公開のみんなのゴルフダイジェスト記事を主ソースに') &&
+      entry.bagItems[0]?.shaft_model==='Tour AD FI 80'){
+    return {...entry,profile:{...entry.profile,feature_1:'2026年',feature_2:'WMフェニックス指定練習日',
+      feature_3:entry.bagItems.length+'本掲載',summary:'2021年マスターズ優勝。長年使用したドライバーシャフトをTour AD DIからFIに変更しました。'},
+      bagItems:entry.bagItems.map(c=>c.spec_label==='1W' && c.source_note?.endsWith('シルバーフェースのZXi LSプロト、Tour AD FI 80TX。')
+        ? {...c,source_note:'シルバーフェース仕様。みんなのゴルフダイジェスト（2026年3月28日公開）。'} : c)};
+  }
   const { profile } = entry;
   if(profile.slug==='nelly-korda' && profile.season_year===2026 && profile.summary?.startsWith('ネリー・コルダの2026年クラブセッティングを、2026年6月のTaylorMade公式'))return septemberKorda(entry);
   if(profile.slug==='riki-kawamoto' && profile.season_year===2026 && profile.summary?.startsWith('東建ホームメイトカップ時点で確認できた河本 力')){

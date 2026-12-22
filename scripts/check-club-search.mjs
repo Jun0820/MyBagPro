@@ -222,7 +222,7 @@ if(masada.profile.summary.startsWith('政田夢乃の番手表は2026年ダイ�
 
 // Only compare known specifications. Broader queries retain the model and category.
 const mobileBags = {
-  'aoki-serena':4,'asuka-kashiwabara':2,'arimura-chie':4,'ayako-kimura':4,
+  'aoki-serena':8,'asuka-kashiwabara':2,'arimura-chie':4,'ayako-kimura':4,
   'in-gee-chun':4,'kanazawa-shina':6,'nanoko-hayashi':5,'shiho-kawasaki':3,'nelly-korda':3,
 };
 for(const [player,count] of Object.entries(mobileBags)){
@@ -245,7 +245,7 @@ for(const [player,count] of Object.entries(mobileBags)){
   }
 }
 const serena=reviewedRows('aoki-serena');
-assert.deepEqual([0,2,3,4].map(i=>clubSearch('aoki-serena',serena[i]).term),
- ['14＋ ドライバー 9','14＋ フェアウェイウッド 5W','14＋ フェアウェイウッド 7W','14＋ フェアウェイウッド 9W']);
-for(const i of [1,5,6])assert.ok(retailNotice('aoki-serena',serena[i]));
-console.log('Checked 35 club rows on 9 profiles and excluded 3 unconfirmed models');
+assert.deepEqual([0,1,2,3,4,5,6,7].map(i=>clubSearch('aoki-serena',serena[i]).term),
+ ['14＋ ドライバー 10.5',...[3,5,7,9].map(n=>'14＋ フェアウェイウッド '+n+'W'),'Z H65 ハイブリッド 25','Z H65 ハイブリッド 28','ZX ハイブリッド 30']);
+for(const i of [11,12,13])assert.ok(retailNotice('aoki-serena',serena[i]));
+console.log('Checked 39 club rows on 9 profiles and excluded 3 prototypes');

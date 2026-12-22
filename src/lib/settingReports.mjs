@@ -84,7 +84,7 @@ export function applyReport(entry) {
   if (!r || x.summary===r.summary || [x.verified_at,x.updated_at].some(date => Date.parse(date)>=Date.parse(verified))) return entry;
   return {
     profile:{...x,season_year:r.year ?? 2026,summary:r.summary,feature_1:r.period,feature_2:r.event,feature_3:r.clubs.length+'本掲載',ball_name:r.ball,verified_at:verified},
-    bagItems:r.clubs.map((club,i)=>({...club,profile_id:x.id,slot_order:i+1,source_note:r.period+'・'+r.event})),
+    bagItems:r.clubs.map((club,i)=>({...club,profile_id:x.id,slot_order:i+1,source_note:r.clubNotes?.[club.spec_label] ?? (r.period+'・'+r.event)})),
     sources:r.sources.map(([source_type,source_title,source_url],i)=>({profile_id:x.id,source_type,source_title,source_url,checked_at:verified,notes:i?null:r.period+'・'+r.event}))
   };
 }
