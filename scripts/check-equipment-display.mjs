@@ -61,3 +61,11 @@ assert.equal(shaftSummary(arakiBag.bagItems[0]).text,'SPEEDER NX GOLD 50 ／ S')
 assert.equal(arakiBag.sources.filter(s=>s.source_url.includes('alba.co.jp')).length,1);
 assert.deepEqual(applyShaftReport(arakiBag),arakiBag);
 assert.equal(applyShaftReport({...araki,bagItems:[{...araki.bagItems[0],shaft_model:'Updated shaft'}]}).bagItems[0].shaft_model,'Updated shaft');
+const sunagawa={profile:{slug:'kosuke-sunagawa',season_year:2026},
+  sources:[{source_url:'https://news.golfdigest.co.jp/news/winnersbag/jgto/article/195004/1/'}],
+  bagItems:[{spec_label:'1W',model_name:'Qi4D Driver',loft_label:'10.5°',shaft_model:'SPEEDER NX GOLD',shaft_flex:'S'},
+    {spec_label:'3W',model_name:'Qi4D Fairway Wood',loft_label:'15°',shaft_model:'SPEEDER NX GREEN',shaft_flex:'S'}]};
+const shinhan=applyShaftReport(sunagawa);
+assert.equal(shinhan.bagItems[0].shaft_model,'SPEEDER NX GOLD 60');
+assert.equal(shinhan.bagItems[1],sunagawa.bagItems[1]); // Reports disagree about 3W flex.
+assert.deepEqual(applyShaftReport(shinhan),shinhan);

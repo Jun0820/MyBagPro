@@ -1,9 +1,82 @@
 // Numbers transcribed from the linked reports. Require the same bag, head and flex.
 const reports = {
+  'mei-fukuda': {
+    year: 2026,
+    source: 'https://news.golfdigest.co.jp/players/setting/19170/2026/1/',
+    reference: 'https://store.alpen-group.jp/Page/Feature/golf_260909_02.aspx',
+    publisher: 'Alpen Group Magazine',
+    checkedAt: '2026-12-22T01:50:58Z',
+    event: 'ゴルフ5レディス',
+    clubs: [
+      ["1W","GTS2 Driver","9°","Tour AD UB","S","Tour AD UB 6"],
+      ["3W","PARADYM Ai SMOKE MAX Fairway Wood","15°","Tour AD UB","S","Tour AD UB 6"],
+      ["3U","GT2 Utility Metal","18°","Tour AD HY","S","Tour AD HY 75"],
+      ["4U","GT2 Utility Metal","21°","Tour AD HY","S","Tour AD HY 75"],
+    ],
+  },
+  'kosuke-sunagawa': {
+    year: 2026,
+    source: 'https://news.golfdigest.co.jp/news/winnersbag/jgto/article/195004/1/',
+    reference: 'https://www.alba.co.jp/tour/club-setting/1daqhz3ls9l/',
+    publisher: 'ALBA Net',
+    checkedAt: '2026-12-22T01:50:58Z',
+    event: 'Shinhan Donghae Open',
+    clubs: [
+      ["1W","Qi4D Driver","10.5°","SPEEDER NX GOLD","S","SPEEDER NX GOLD 60"],
+      ["5W","Qi4D Fairway Wood","18°","SPEEDER NX GREEN","X","SPEEDER NX GREEN 70"],
+    ],
+  },
+  'shiho-kuwaki': {
+    year: 2026,
+    source: 'https://news.golfdigest.co.jp/news/winnersbag/jlpga/article/197245/1/',
+    reference: 'https://www.alba.co.jp/tour/club-setting/lm_mbkfysm/',
+    publisher: 'ALBA Net',
+    checkedAt: '2026-12-22T01:50:58Z',
+    event: '伊藤園レディス',
+    clubs: [
+      ["3W","B1ST","15°","Diamana WB","S","Diamana WB 53"],
+    ],
+  },
+  'jj-spaun': {
+    year: 2026,
+    source: 'https://news.golfdigest.co.jp/news/winnersbag/jgto/article/197503/1/',
+    reference: 'https://www.alba.co.jp/tour/club-setting/sxvkx0qoo/',
+    publisher: 'ALBA Net',
+    checkedAt: '2026-12-22T01:50:58Z',
+    event: 'ダンロップフェニックス',
+    clubs: [
+      ["1W","GTS3 Driver","9°","24 VENTUS BLACK","X","24 VENTUS BLACK 6"],
+      ["3W","Qi10 Fairway Wood","15°","Diamana PD","TX","Diamana PD 70"],
+      ["7W","Qi10 Fairway Wood","21°","Diamana PD","TX","Diamana PD 80"],
+    ],
+  },
+  'kasa-ritsuko': {
+    year: 2026,
+    source: 'https://news.golfdigest.co.jp/players/setting/434/2026/1/',
+    reference: 'https://www.alba.co.jp/articles/category/tour/jlpga/post/6qi3lokdr/',
+    publisher: 'ALBA Net',
+    checkedAt: '2026-12-22T01:50:58Z',
+    event: 'Vポイント×SMBCレディス',
+    clubs: [
+      ["3W","G440 MAX Fairway Wood","15°","Tour AD DI","SR","Tour AD DI 6"],
+    ],
+  },
+  'yuuka-yasuda': {
+    year: 2026,
+    source: 'https://news.golfdigest.co.jp/players/setting/17793/2026/1/',
+    reference: 'https://www.golfdigest-minna.jp/_ct/17881729',
+    publisher: 'みんなのゴルフダイジェスト',
+    checkedAt: '2026-12-22T01:50:58Z',
+    event: 'NEC軽井沢72',
+    clubs: [
+      ["1W","ZXi","10.5°","SPEEDER NX GOLD","S","SPEEDER NX GOLD 50"],
+    ],
+  },
   'nana-suganuma': {
     year: 2026,
     source: 'https://news.golfdigest.co.jp/news/winnersbag/jlpga/article/190767/1/',
-    alba: 'https://www.alba.co.jp/articles/category/tour/jlpga/post/4m6bt9ag-2/',
+    publisher: 'ALBA Net',
+    reference: 'https://www.alba.co.jp/articles/category/tour/jlpga/post/4m6bt9ag-2/',
     event: 'NTTドコモビジネスレディス',
     clubs: [
       ["1W","XXIO 14+ Driver","8°","TOUR AD PT","S","TOUR AD PT 5"],
@@ -14,7 +87,8 @@ const reports = {
   'yui-kawamoto': {
     year: 2026,
     source: 'https://news.golfdigest.co.jp/players/setting/12505/2026/1/',
-    alba: 'https://www.alba.co.jp/articles/category/tour/jlpga/post/ulxs6v4_864/',
+    publisher: 'ALBA Net',
+    reference: 'https://www.alba.co.jp/articles/category/tour/jlpga/post/ulxs6v4_864/',
     event: 'サロンパスカップ',
     clubs: [
       ["1W","QUANTUM ◆◆◆(トリプルダイヤモンド)MAX ドライバー","9°","SPEEDER NX GOLD(長さ45.5インチ、、)","S","SPEEDER NX GOLD 50"],
@@ -24,7 +98,8 @@ const reports = {
   'mikumu-horikawa': {
     year: 2026,
     source: 'https://news.golfdigest.co.jp/players/setting/9890/2026/1/',
-    alba: 'https://www.alba.co.jp/articles/category/tour/jgto/post/v4miapkz8i/',
+    publisher: 'ALBA Net',
+    reference: 'https://www.alba.co.jp/articles/category/tour/jgto/post/v4miapkz8i/',
     event: '中日クラウンズ',
     clubs: [
       ["1W","Paradym Triple Diamond Driver","9°+","Tour AD GC","X","Tour AD GC 6"],
@@ -33,7 +108,8 @@ const reports = {
   'hiroshi-iwata': {
     year: 2026,
     source: 'https://news.golfdigest.co.jp/players/setting/93/2026/1/',
-    alba: 'https://www.alba.co.jp/articles/category/tour/jgto/post/g5q-7rsno/',
+    publisher: 'ALBA Net',
+    reference: 'https://www.alba.co.jp/articles/category/tour/jgto/post/g5q-7rsno/',
     event: '日本ゴルフツアー選手権',
     clubs: [
       ["1W","GTS3 Driver","9°","Tour AD PT","X","Tour AD PT 7"],
@@ -44,7 +120,8 @@ const reports = {
   'yoshinori-fujimoto': {
     year: 2026,
     source: 'https://news.golfdigest.co.jp/players/setting/1123/2026/1/',
-    alba: 'https://www.alba.co.jp/articles/category/tour/jgto/post/6spgxp-p-sn/',
+    publisher: 'ALBA Net',
+    reference: 'https://www.alba.co.jp/articles/category/tour/jgto/post/6spgxp-p-sn/',
     event: '関西オープン',
     clubs: [
       ["3W","Qi10 Fairway Wood","15°","Diamana RF","X","Diamana RF 80"],
@@ -54,7 +131,8 @@ const reports = {
   'ryo-katsumata': {
     year: 2026,
     source: 'https://news.golfdigest.co.jp/news/winnersbag/jgto/article/197843/1/',
-    alba: 'https://www.alba.co.jp/articles/category/tour/jgto/post/zcu2u13zrh/',
+    publisher: 'ALBA Net',
+    reference: 'https://www.alba.co.jp/articles/category/tour/jgto/post/zcu2u13zrh/',
     event: 'ゴルフ日本シリーズJTカップ',
     clubs: [
       ["3W","RS JUST Fairway Wood","15°","VENTUS BLUE","X","VENTUS BLUE 7"],
@@ -63,7 +141,8 @@ const reports = {
   'yuna-araki': {
     year: 2026,
     source: 'https://news.golfdigest.co.jp/players/setting/18499/2026/2/',
-    alba: 'https://www.alba.co.jp/tour/club-setting/q1n48xsac37/',
+    publisher: 'ALBA Net',
+    reference: 'https://www.alba.co.jp/tour/club-setting/q1n48xsac37/',
     event: '大王製紙エリエールレディス',
     clubs: [
       ["1W","QUANTUM Triple Diamond MAX","9°","SPEEDER NX GOLD","S","SPEEDER NX GOLD 50"],
@@ -152,14 +231,14 @@ export function applyShaftReport(entry) {
       !sources?.some(s=>s.source_url===report.source)) return entry;
 
   const matt=profile.slug==='matt-mccarty';
-  const publication=report.alba?'ALBA Net':(matt || report.source.includes('golfwrx.com'))?'GolfWRX':'Golf Monthly';
+  const publication=report.publisher ?? ((matt || report.source.includes('golfwrx.com'))?'GolfWRX':'Golf Monthly');
   const items=bagItems.map(c=>{
     const slot=c.spec_label || (c.category==='Driver'?'1W':'');
     const found=report.clubs.find(([label,head,loft,model,flex])=>
       label===slot && head===c.model_name && loft===c.loft_label &&
       model===c.shaft_model && flex===c.shaft_flex);
     if (!found) return c;
-    const shaft_model=report.alba ? found[5] : c.shaft_model+' '+found[5];
+    const shaft_model=report.reference ? found[5] : c.shaft_model+' '+found[5];
     // The Hong Kong report lists 16.5° on the HL and 18° on the standard Triple Diamond.
     const rahm=profile.slug==='jon-rahm';
     const correction=rahm && slot==='3W' ? {loft_label:'16.5°'} :
@@ -168,12 +247,12 @@ export function applyShaftReport(entry) {
       source_note:[c.source_note,c.shaft_model?.includes('長さ45.5インチ')?'長さ45.5インチ。':'',publication+'の'+slot+'の記録でシャフト番号を確認。'].filter(Boolean).join(' ')};
   });
   if (items.every((c,i)=>c===bagItems[i])) return entry;
-  const refs=sources.map(s=>!report.alba && !matt && s.source_url===report.source ? {...s,checked_at:checked} : s);
-  if (report.alba && !refs.some(s=>s.source_url===report.alba)) {
+  const refs=sources.map(s=>!report.reference && !matt && s.source_url===report.source ? {...s,checked_at:checked} : s);
+  if (report.reference && !refs.some(s=>s.source_url===report.reference)) {
     const verified=items.flatMap((c,i)=>c===bagItems[i]?[]:[c.spec_label || '1W']);
     refs.push({profile_id:profile.id,source_type:'article',
-      source_title:'ALBA Net｜2026年'+report.event+' 優勝時のクラブ',
-      source_url:report.alba,checked_at:'2026-12-22T00:39:00Z',
+      source_title:publication+'｜2026年'+report.event+' 優勝時のクラブ',
+      source_url:report.reference,checked_at:report.checkedAt ?? '2026-12-22T00:39:00Z',
       notes:verified.join('・')+'のシャフトモデルとフレックスを照合。'});
   }
   if (matt && !refs.some(s=>s.source_url===blackDesert)) refs.push({
