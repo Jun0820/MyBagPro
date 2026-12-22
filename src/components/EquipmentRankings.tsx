@@ -5,7 +5,7 @@ import type {PublicSettingProfile} from '../lib/contentProfiles';
 import {officialProduct} from '../lib/partnerOffers.mjs';
 import {ShopDisclosure} from './ShopDisclosure';
 import {getAffiliateUrl} from '../utils/affiliate';
-import {trackEvent} from '../lib/analytics';
+import { trackEvent, trackShopLink } from '../lib/analytics';
 import {usageRanking,rankingSearch} from '../lib/usageRanking.mjs';
 
 const shops=[
@@ -95,7 +95,7 @@ function RankRow({name,list,kind,rank,peak}:{name:string;list:PublicSettingProfi
         {official && <div className="mt-3 border-b border-slate-200 pb-3">
           <a className="flex min-h-11 items-center justify-center rounded-lg border border-emerald-800 bg-white p-2 text-center font-bold text-emerald-900 hover:underline"
             href={official.href} target="_blank" rel="sponsored nofollow noopener"
-            onClick={()=>trackEvent('click_affiliate_shop',{...fields,shop_id:official.shop,shop_name:official.label,destination_type:'product',club_spec:option||'unspecified'})}>
+            onClick={e=>trackShopLink(e.currentTarget,{...fields,shop_id:official.shop,shop_name:official.label,destination_type:'product',club_spec:option||'unspecified'})}>
             <img src={official.pixel} width="0" height="1" alt=""/>
             <span>テーラーメイド公式で<wbr/>{official.title}を見る ↗</span>
           </a>
@@ -105,7 +105,7 @@ function RankRow({name,list,kind,rank,peak}:{name:string;list:PublicSettingProfi
         <div className="grid gap-2 md:grid-cols-3">{retailers.map(([shop,label])=>
           <a key={shop} className="flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-1 text-center font-bold text-emerald-900 hover:underline"
             href={getAffiliateUrl('',query,shop)} target="_blank" rel="sponsored noopener noreferrer"
-            onClick={()=>trackEvent('click_affiliate_shop',{...fields,shop_id:shop,shop_name:label,destination_type:'shop_search',search_mode:option?'spec':'model',club_spec:option||'unspecified'})}>
+            onClick={e=>trackShopLink(e.currentTarget,{...fields,shop_id:shop,shop_name:label,destination_type:'shop_search',search_mode:option?'spec':'model',club_spec:option||'unspecified'})}>
             {label}で検索 ↗</a>)}</div>
       <SaleGuide model={name} kind={kind}/>
       </section>}

@@ -13,7 +13,7 @@ import { ArrowLeft, ArrowRight, CalendarDays, FileText } from 'lucide-react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { getBrandConfigByKey } from '../config/brand';
 import { fetchPublishedArticleBySlug, fetchPublishedArticles, type PublicArticle } from '../lib/articles';
-import { trackEvent } from '../lib/analytics';
+import { trackEvent, trackShopLink } from '../lib/analytics';
 import { articleCover, getArticleVisual, isGenericArticleImage } from '../lib/articleVisuals';
 import { fetchPublishedSettingProfileBySlug, type PublicSettingProfile } from '../lib/contentProfiles';
 import { saveRecentlyViewed } from '../lib/recentlyViewed';
@@ -556,7 +556,7 @@ export const ArticleDetailPage = () => {
                   model={product.driver?.model ?? product.model.replace(/ ドライバー$/,'')} loft={product.driver?.loft ?? '10.5°'}
                   context={{source_page:'article_product_comparison',article_slug:article.slug}}/>}
                 <div className="mt-4 grid gap-2">
-                  {AFFILIATE_SHOPS.filter((shop) => ['RAKUTEN', 'YAHOO', 'AMAZON'].includes(shop.id)).map((shop) => <a key={shop.id} href={getAffiliateUrl(product.brand, product.model, shop.id)} target="_blank" rel="sponsored noopener noreferrer" className="flex min-h-12 items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-golf-700" onClick={() => trackEvent('click_affiliate_shop', { source_page: 'article_product_comparison', destination_type: 'shop_search', article_slug: article.slug, product_name: `${product.brand} ${product.model}`, shop_id: shop.id, shop_name: shop.name })}>
+                  {AFFILIATE_SHOPS.filter((shop) => ['RAKUTEN', 'YAHOO', 'AMAZON'].includes(shop.id)).map((shop) => <a key={shop.id} href={getAffiliateUrl(product.brand, product.model, shop.id)} target="_blank" rel="sponsored noopener noreferrer" className="flex min-h-12 items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-golf-700" onClick={e=>trackShopLink(e.currentTarget, { source_page: 'article_product_comparison', destination_type: 'shop_search', article_slug: article.slug, product_name: `${product.brand} ${product.model}`, shop_id: shop.id, shop_name: shop.name })}>
                     {shop.name}で検索 <ArrowRight size={16} className="shrink-0" />
                   </a>)}
                 </div>

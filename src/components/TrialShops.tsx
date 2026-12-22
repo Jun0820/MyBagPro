@@ -1,6 +1,6 @@
 import {ShopDisclosure} from './ShopDisclosure';
 import {getAffiliateUrl} from '../utils/affiliate';
-import {trackEvent} from '../lib/analytics';
+import { trackEvent, trackShopLink } from '../lib/analytics';
 
 const stores=[['RAKUTEN','楽天市場','bg-red-700'],['AMAZON','Amazon','bg-slate-800'],['YAHOO','Yahoo!ショッピング','bg-orange-700']] as const;
 
@@ -16,7 +16,7 @@ export function TrialShops({brand,model,ball=false,rank=1}:{brand:string;model:s
     <div className="grid gap-2 pb-3">{stores.map(([id,name,color])=>
       <a key={id} className={'flex min-h-11 items-center justify-center rounded-lg px-2 text-sm font-bold text-white '+color}
         href={getAffiliateUrl(brand,term,id)} target="_blank" rel="sponsored noopener noreferrer"
-        onClick={()=>trackEvent('click_affiliate_shop',{source_page:'diagnosis_result',shop_id:id,shop_name:name,diagnosis_category:category,brand,model_name:model,destination_type:'shop_search',candidate_rank:rank})}>
+        onClick={e=>trackShopLink(e.currentTarget,{source_page:'diagnosis_result',shop_id:id,shop_name:name,diagnosis_category:category,brand,model_name:model,destination_type:'shop_search',candidate_rank:rank})}>
         {name}で検索 ↗</a>)}</div>
   </details>;
 }

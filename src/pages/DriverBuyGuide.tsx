@@ -3,7 +3,7 @@ import {ShopDisclosure} from '../components/ShopDisclosure';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import guide from '../data/qi4d-buy.json';
-import { trackEvent } from '../lib/analytics';
+import { trackShopLink } from '../lib/analytics';
 import { getAffiliateUrl } from '../utils/affiliate';
 
 const shops = [['RAKUTEN','楽天市場'],['YAHOO','Yahoo!ショッピング'],['AMAZON','Amazon']];
@@ -79,7 +79,7 @@ export function DriverBuyGuide() {
     <div className="grid gap-2 sm:grid-cols-3">{shops.map(([id,name])=>
       <a key={id} href={getAffiliateUrl('テーラーメイド',term,id)} target="_blank" rel="sponsored noopener noreferrer"
         className="rounded-xl bg-emerald-800 p-3 text-center text-sm font-bold text-white"
-        onClick={()=>trackEvent('click_affiliate_shop',{source_page:'driver_buy_guide',shop_id:id,shop_name:name,
+        onClick={e=>trackShopLink(e.currentTarget,{source_page:'driver_buy_guide',shop_id:id,shop_name:name,
           brand:'テーラーメイド',model_name:'Qi4D',club_category:'Driver',club_loft:'9°',
           destination_type:'shop_search',item_condition:condition})}>{name} ↗</a>)}</div>
   </article>;

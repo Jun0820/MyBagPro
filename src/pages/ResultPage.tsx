@@ -11,7 +11,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { INITIAL_PROFILE, TargetCategory } from '../types/golf';
 import { AiResponseDisplay } from '../components/AiResponseDisplay';
 import { BagShareCard } from '../features/share/BagShareCard';
-import { trackEvent } from '../lib/analytics';
+import { trackEvent, trackShopLink } from '../lib/analytics';
 import { saveDiagnosisRankingsToCompare } from '../lib/diagnosisCompare';
 
 const generateClubId = () => {
@@ -1178,6 +1178,10 @@ export const ResultPage = () => {
                                                 <a
                                                     key={shop.id}
                                                     href={getAffiliateUrl(item.brand, item.modelName, shop.id)}
+                                                    onClick={e=>trackShopLink(e.currentTarget,{
+                                                        source_page:'diagnosis_ranking',shop_id:shop.id,shop_name:shop.name,
+                                                        destination_type:'shop_search'
+                                                    })}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                     className={`flex items-center justify-center gap-2 py-3 rounded-xl text-white font-bold text-xs md:text-sm shadow-md hover:scale-[1.02] active:scale-95 transition-all ${shop.color}`}

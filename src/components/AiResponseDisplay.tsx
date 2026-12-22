@@ -1,3 +1,4 @@
+import {trackShopLink} from '../lib/analytics';
 import React from 'react';
 import { Target, Trophy, Clock, Lightbulb, ShoppingCart, Search } from 'lucide-react';
 import { getAffiliateUrl } from '../utils/affiliate';
@@ -99,7 +100,8 @@ export const AiResponseDisplay: React.FC<AiResponseDisplayProps> = ({ responseTe
 
                         {/* アフィリエイトボタン群 */}
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            <a href={getAffiliateUrl('', bestMatch.items['ヘッド'], 'AMAZON')} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 bg-[#FF9900] hover:bg-[#FF9900]/90 text-white font-bold py-3 px-4 rounded-xl transition-all shadow-lg shadow-[#FF9900]/20 active:scale-95 text-[10px] md:text-xs">
+                            <a href={getAffiliateUrl('', bestMatch.items['ヘッド'], 'AMAZON')}
+                              onClick={e=>trackShopLink(e.currentTarget,{shop_id:'AMAZON',shop_name:'Amazon',source_page:'diagnosis_ai_head',destination_type:'shop_search'})} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 bg-[#FF9900] hover:bg-[#FF9900]/90 text-white font-bold py-3 px-4 rounded-xl transition-all shadow-lg shadow-[#FF9900]/20 active:scale-95 text-[10px] md:text-xs">
                                 <ShoppingCart size={16} />
                                 Amazon
                             </a>
@@ -149,7 +151,8 @@ export const AiResponseDisplay: React.FC<AiResponseDisplayProps> = ({ responseTe
                                 <Search size={18} />
                                 Golf Partner 中古在庫
                             </a>
-                            <a href={getAffiliateUrl('', vintageMatch.items['ヘッド'], 'AMAZON')} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 text-white font-bold py-3.5 px-4 rounded-xl transition-all active:scale-95 text-xs shadow-md">
+                            <a href={getAffiliateUrl('', vintageMatch.items['ヘッド'], 'AMAZON')}
+                              onClick={e=>trackShopLink(e.currentTarget,{shop_id:'AMAZON',shop_name:'Amazon',source_page:'diagnosis_ai_used',destination_type:'shop_search'})} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 text-white font-bold py-3.5 px-4 rounded-xl transition-all active:scale-95 text-xs shadow-md">
                                 <ShoppingCart size={18} />
                                 Amazonで中古を探す
                             </a>

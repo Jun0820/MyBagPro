@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { trackEvent } from '../lib/analytics';
+import { trackEvent, trackShopLink } from '../lib/analytics';
 import { getAffiliateUrl } from '../utils/affiliate';
 
 const shops = [
@@ -42,7 +42,7 @@ export function ClubShopLinks({ brand, term, compact, fields }: Props) {
       <a key={id} href={getAffiliateUrl(brand, term, id)}
         target="_blank" rel="sponsored noopener noreferrer"
         aria-label={name+'で検索（'+brand+' '+term+'）'}
-        onClick={() => trackEvent('click_affiliate_shop', {
+        onClick={e=>trackShopLink(e.currentTarget, {
           ...fields, source_page: placement(), shop_id: id, shop_name: name,
         })}
         className={'inline-flex min-h-12 items-center justify-center rounded-lg text-xs font-bold ' +

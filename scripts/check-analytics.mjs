@@ -77,3 +77,26 @@ const failed=await seoFixture('/pros/example',async()=>{throw Error('offline')})
 let resolve;
 const stale=await seoFixture('/articles/old',()=>new Promise(r=>{resolve=r})); stale.cleanup(); resolve({title:'Old article'}); await stale.flush(); assert.equal(stale.sends.length,0); assert.equal(stale.timers.size,0);
 console.log('PASS: hostname separation, one manual pageview, back navigation, shop attribution, preview exclusion, production debug off, URL sanitization, dynamic title, failure fallback, stale route cancellation.');
+
+// Simulated clicks only: no network requests or navigation.
+for (const [host, expected] of [['www.mybagpro.jp','mybagprojp-22'],['mybagpro.jp','mybagprojp-22'],
+  ['www.golfid.jp','golfidjp-22'],['golfid.jp','golfidjp-22']]) {
+  const {api,calls}=loadAnalytics(host);
+  const base='https://www.amazon.co.jp/s?k=private-query';
+  for(const [href,status] of [
+    [base+'&tag='+expected,'match'],[base,'missing'],[base+'&tag=','missing'],
+    [base+'&tag=funrecipe02-22','legacy'],[base+'&tag=unexpected-value','mismatch'],
+    [base+'&tag='+expected+'&tag='+expected,'duplicate'],
+    [base.replace('co.jp','co.jp.example.org')+'&tag='+expected,'invalid'],['bad-url','invalid']
+  ]){
+    calls.length=0;
+    api.trackShopLink({href},{shop_id:'AMAZON',source_page:'test'});
+    assert.deepEqual(calls.map(c=>c[1]),['click_affiliate_shop','amazon_tag_'+status]);
+    assert.equal(calls[0][2].amazon_tag_status,status);
+    assert.doesNotMatch(JSON.stringify(calls),/private-query|unexpected-value|amazon\.co\.jp/);
+  }
+  calls.length=0;
+  api.trackShopLink({href:'https://example.org/'},{shop_id:'YAHOO'});
+  assert.deepEqual(calls.map(c=>c[1]),['click_affiliate_shop']);
+}
+console.log('PASS: Amazon link status on four hosts, single shop click, no URL disclosure');

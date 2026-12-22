@@ -1,7 +1,7 @@
 import {ComparisonItem} from './ComparisonItem';
 import {ShopDisclosure} from './ShopDisclosure';
 import {useState} from 'react';
-import {trackEvent} from '../lib/analytics';
+import { trackEvent, trackShopLink } from '../lib/analytics';
 import {getAffiliateUrl} from '../utils/affiliate';
 import {ballSearch,wedgeSearch} from '../lib/equipmentSearch.mjs';
 import type {PublicBagClub} from '../lib/contentProfiles';
@@ -41,7 +41,7 @@ export function EquipmentShops({slug,name,ball,club}:{slug:string;name:string;ba
     {!club && spec && <ComparisonItem term={search.term} profile={slug}/>}
     <div className="mt-3 grid gap-2 md:grid-cols-3">{shops.map(([id,label,color])=>
       <a key={id} href={getAffiliateUrl('',query,id)} target="_blank" rel="sponsored noopener noreferrer"
-        onClick={()=>trackEvent('click_affiliate_shop',{...fields,shop_id:id,shop_name:label,
+        onClick={e=>trackShopLink(e.currentTarget,{...fields,shop_id:id,shop_name:label,
           source_page:club?(window.matchMedia('(min-width:768px)').matches?'pro_setting_detail_club_table':'pro_setting_detail_club_card'):'pro_setting_detail_ball_fact'})}
         className={'inline-flex min-h-11 items-center justify-center rounded-lg px-2 py-2 text-sm font-bold text-white '+color}>
         {label}で検索 ↗</a>)}</div>

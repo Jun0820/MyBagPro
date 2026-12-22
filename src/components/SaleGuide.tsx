@@ -2,7 +2,7 @@ import {useEffect,useState} from 'react';
 import {useSearchParams} from 'react-router-dom';
 import {campaignUrl} from '../utils/affiliate';
 import {membershipNote,saleCalendar} from '../lib/saleCalendar.mjs';
-import {trackEvent} from '../lib/analytics';
+import { trackEvent, trackShopLink } from '../lib/analytics';
 import {partnerOffers,type PartnerOffer} from '../lib/partnerOffers.mjs';
 import {ShopDisclosure} from './ShopDisclosure';
 
@@ -27,7 +27,7 @@ export function SaleGuide({model,kind}:{model?:string;kind?:string}){
   const partners=open?partnerOffers(window.location.hostname):null;
   function partnerLink(item:PartnerOffer){
     return <a href={item.href} className={linkStyle} target="_blank" rel="nofollow sponsored noopener"
-      onClick={()=>trackEvent('click_affiliate_shop',{...context,shop_id:item.shop,shop_name:item.label,
+      onClick={e=>trackShopLink(e.currentTarget,{...context,shop_id:item.shop,shop_name:item.label,
         destination_type:'campaign',offer_id:item.offer})}>
       <span><img src={item.pixel} width="0" height="1" alt="" className="inline border-0"/>{item.label}｜{item.title}</span>
       <span aria-hidden="true">↗</span>
@@ -35,7 +35,7 @@ export function SaleGuide({model,kind}:{model?:string;kind?:string}){
   }
   function marketLink(shop:'RAKUTEN'|'YAHOO'|'AMAZON',label:string,offer:string,text:string){
     return <a href={campaignUrl(shop)} className={linkStyle} target="_blank" rel="sponsored noopener noreferrer"
-      onClick={()=>trackEvent('click_affiliate_shop',{...context,shop_id:shop,shop_name:label,destination_type:'campaign',offer_id:offer})}>
+      onClick={e=>trackShopLink(e.currentTarget,{...context,shop_id:shop,shop_name:label,destination_type:'campaign',offer_id:offer})}>
       {text}<span aria-hidden="true">↗</span></a>;
   }
   return <details className={model?'mt-2 text-sm':'mb-4 border-y border-emerald-900/20 bg-emerald-50/60 px-3 text-sm'} open={open}

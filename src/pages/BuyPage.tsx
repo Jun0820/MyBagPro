@@ -1,7 +1,7 @@
 import { ArrowLeft, Check, ShoppingCart } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { getDriverDetailBySlug } from '../data/featuredSettings';
-import { trackEvent } from '../lib/analytics';
+import { trackShopLink } from '../lib/analytics';
 import { AFFILIATE_SHOPS, getAffiliateUrl } from '../utils/affiliate';
 
 export const BuyPage = () => {
@@ -91,8 +91,7 @@ export const BuyPage = () => {
               <a
                 key={shop.id}
                 href={getAffiliateUrl(driver.brand, driver.name, shop.id)}
-                onClick={() =>
-                  trackEvent('click_affiliate_shop', {
+                onClick={e=>trackShopLink(e.currentTarget, {
                     source_page: 'buy_page',
                     category: category ?? 'drivers',
                     product_slug: driver.slug,

@@ -77,3 +77,33 @@ export const trackEvent = (eventName: string, params: AnalyticsParams = {}) => {
     ...commonParams(),
   });
 };
+
+// Inspect the rendered link at activation. This is not an Amazon receipt.
+// Never forward link URLs, search terms or unrecognised tag values to GA.
+function amazonTagStatus(href: string) {
+  let url: URL;
+  try { url = new URL(href); } catch { return 'invalid'; }
+  if (url.origin !== 'https://www.amazon.co.jp') return 'invalid';
+  const tags = url.searchParams.getAll('tag');
+  if (tags.length > 1) return 'duplicate';
+  if (!tags[0]) return 'missing';
+  const expected = siteBrand === 'mybagpro' ? 'mybagprojp-22'
+    : siteBrand === 'golfid' ? 'golfidjp-22' : null;
+  if (tags[0] === expected) return 'match';
+  if (tags[0] === 'funrecipe02-22') return 'legacy';
+  return 'mismatch';
+}
+
+export function trackShopLink(link: HTMLAnchorElement, fields: AnalyticsParams) {
+  if (fields.shop_id !== 'AMAZON') {
+    trackEvent('click_affiliate_shop', fields);
+    return;
+  }
+  const status = amazonTagStatus(link.href);
+  trackEvent('click_affiliate_shop', { ...fields, amazon_tag_status: status });
+  // Fixed event names make the check visible even without a custom dimension.
+  trackEvent('amazon_tag_' + status, {
+    source_page: fields.source_page,
+    destination_type: fields.destination_type,
+  });
+}
