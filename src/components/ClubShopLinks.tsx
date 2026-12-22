@@ -36,7 +36,7 @@ export function ClubShopLinks({ brand, term, compact, fields }: Props) {
     return () => observer.disconnect();
   }, [fields]);
 
-  return <div ref={group} role="group" aria-label="販売店で検索"
+  return <div ref={group} data-club-shops="" role="group" aria-label="販売店で検索"
     className={compact ? 'mt-2 grid grid-cols-3 gap-1.5' : 'mt-3 grid gap-2 sm:grid-cols-3'}>
     {shops.map(([id, name, color]) => (
       <a key={id} href={getAffiliateUrl(brand, term, id)}

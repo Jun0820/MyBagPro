@@ -219,3 +219,33 @@ if(masada.profile.summary.startsWith('政田夢乃の番手表は2026年ダイ�
   assert.ok(!masada.bagItems.some(c=>c.spec_label==='11W'));
   assert.match(articles.find(a=>a.slug==='yumeno-masada-2026-setting-update').body,/練習日で15本/);
 }
+
+// Only compare known specifications. Broader queries retain the model and category.
+const mobileBags = {
+  'aoki-serena':4,'asuka-kashiwabara':2,'arimura-chie':4,'ayako-kimura':4,
+  'in-gee-chun':4,'kanazawa-shina':6,'nanoko-hayashi':5,'shiho-kawasaki':3,'nelly-korda':3,
+};
+for(const [player,count] of Object.entries(mobileBags)){
+  const clubs=reviewedRows(player).filter(c=>['Driver','Fairway Wood','Utility'].includes(c.category) &&
+    clubSearch(player,c).params.search_trial==='category_20261217');
+  assert.equal(clubs.length,count,player);
+  for(const c of clubs){
+    const exact=clubSearch(player,c),wide=clubSearch(player,c,true);
+    assert.match(wide.term,/ドライバー|フェアウェイウッド|ハイブリッド|ユーティリティ/);
+    assert.equal(exact.term,wide.term+(exact.spec?' '+exact.spec.replace('°',''):''));
+    if (player==='shiho-kawasaki') assert.equal(exact.spec,'');
+    else assert.ok(exact.spec);
+    for(const shop of ['AMAZON','RAKUTEN','YAHOO']){
+      const link=new URL(getAffiliateUrl(c.brand,exact.term,shop));
+      const keyword=shop==='AMAZON'?link.searchParams.get('k'):shop==='YAHOO'?
+        new URL(link.searchParams.get('vc_url')).searchParams.get('p'):
+        decodeURIComponent(new URL(link.searchParams.get('pc')).pathname.split('/').at(-1));
+      assert.equal(keyword,c.brand+' '+exact.term);
+    }
+  }
+}
+const serena=reviewedRows('aoki-serena');
+assert.deepEqual([0,2,3,4].map(i=>clubSearch('aoki-serena',serena[i]).term),
+ ['14＋ ドライバー 9','14＋ フェアウェイウッド 5W','14＋ フェアウェイウッド 7W','14＋ フェアウェイウッド 9W']);
+for(const i of [1,5,6])assert.ok(retailNotice('aoki-serena',serena[i]));
+console.log('Checked 35 club rows on 9 profiles and excluded 3 unconfirmed models');

@@ -784,9 +784,13 @@ export const ProSettingDetailPage = () => {
                 const useReviewedTerm = search.params.search_trial==='category_20261217';
                 const shopBrand = (useReviewedTerm ? club.brand : variant?.brand || club.brand) || '';
                 const term = useReviewedTerm ? search.term : variant?.term || search.term;
-                const compact = !notice && club.category !== 'Wedge' &&
-                  ['momoka-miura','erina-hara','katsumasa-miyamoto'].includes(setting.slug);
-                const layout = compact ? 'spec_first_20261222' : 'standard';
+                const numberSearch = !notice && useReviewedTerm &&
+                  ['Driver','Fairway Wood','Utility'].includes(club.category) &&
+                  ['aoki-serena','shiho-kawasaki','arimura-chie','asuka-kashiwabara','ayako-kimura',
+                    'in-gee-chun','kanazawa-shina','nanoko-hayashi','nelly-korda'].includes(setting.slug);
+                const compact = numberSearch || (!notice && club.category !== 'Wedge' &&
+                  ['momoka-miura','erina-hara','katsumasa-miyamoto'].includes(setting.slug));
+                const layout = numberSearch ? 'number_choice_20261222' : compact ? 'spec_first_20261222' : 'standard';
                 const products = isExpanded && <>
                   {equipmentSlug==='g440-max-vs-k-driver' && variant &&
                     <ProductPhotos key={variant.model} profile={setting.slug} model={variant.model}/>}
@@ -847,8 +851,20 @@ export const ProSettingDetailPage = () => {
                     <div>
                       <button
                         type="button"
-                        onClick={() => {
+                        onClick={event => {
+                          const row = event.currentTarget;
                           toggleClubDetails(clubKey);
+                          if (!isExpanded && numberSearch && window.matchMedia('(max-width:767px)').matches) {
+                            // Keep the selected row below the header and the shop choices above the bottom nav.
+                            requestAnimationFrame(() => {
+                              if (row.getAttribute('aria-expanded') !== 'true') return;
+                              const shops = row.nextElementSibling?.querySelector('[data-club-shops]');
+                              if (!shops) return;
+                              const overflow = shops.getBoundingClientRect().bottom + 88 - window.innerHeight;
+                              const shift = Math.min(overflow, row.getBoundingClientRect().top - 80);
+                              if (shift > 0) window.scrollBy({top:shift,behavior:'instant'});
+                            });
+                          }
                           if (!isExpanded) trackEvent('open_club_details', {
                             shop_layout: layout,
                             ...search.params,
@@ -877,7 +893,7 @@ export const ProSettingDetailPage = () => {
                         <span className="hidden text-sm md:block">{label.loft || EMPTY_LABEL}</span>
                         <span className="text-right text-sm font-bold tabular-nums text-emerald-800">{hasDistance ?
 (useEstimates ? (club.sourceNote?.match(/^本人の飛距離目安 ([0-9〜]+yd)/)?.[1] || EMPTY_LABEL) : formatDistanceForMode(mode, club.category, club.carryDistance, club.totalDistance))
-                          : isExpanded ? '閉じる' : '開く'}</span>
+                          : isExpanded ? '閉じる' : numberSearch ? <span className="text-xs">仕様と<br/>購入先</span> : '開く'}</span>
                         <ChevronDown
                           size={16}
                           className={`justify-self-end text-slate-600 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
@@ -925,20 +941,33 @@ export const ProSettingDetailPage = () => {
                             <EquipmentShops slug={setting.slug} name={setting.name} club={club}/>
                           ) : <>
                           <p className="mt-3 text-sm font-bold text-slate-800">{compact ? '市販モデルの価格・在庫を探す' : '販売店で検索'}<ShopDisclosure/></p>
+                          {numberSearch && !search.spec && <p className="mt-1 text-xs text-slate-600">モデル名で検索します。販売店で番手やロフトを選んでください。</p>}
                           {(compact || variant) && !search.spec && <p className="mt-1 text-sm">{shopBrand} {term}</p>}
                           <p className="mt-1 text-xs leading-5 text-slate-600">同じ仕様の在庫は未確認です。番手・左右・ロフト・シャフトと硬さ、ヘッド単体かをご確認ください。</p>
                           {!compact && products}
-                          {search.params.search_trial==='category_20261217' && !search.spec &&
+                          {useReviewedTerm && club.category==='Iron' && !search.spec &&
                             <p className="mt-2 text-sm leading-6">アイアンセットの検索です。{club.specLabel}が含まれるか、単品かセットかを確認してください。</p>}
                           {setting.slug==='max-homa' && club.brand==='Cobra' && search.spec && useReviewedTerm &&
                             <p className="mt-2 text-sm leading-6">ヘッド表記は{search.spec}、選手の調整後は{club.loft}。販売店ではヘッド表記で探します。</p>}
+                          {numberSearch && search.spec && (
+                            <div role="group" aria-label="販売店の検索条件" className="mt-2 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">
+                              {[false,true].map(all=><button key={String(all)} type="button" aria-pressed={all===broad}
+                                className="min-h-11 rounded-lg px-1 text-sm font-bold text-slate-700 aria-pressed:bg-emerald-800 aria-pressed:text-white"
+                                onClick={()=>{
+                                  if(all===broad)return;
+                                  setBroadSearch(prev=>({...prev,[clubKey]:all}));
+                                  trackEvent('change_club_search',{...search.params,profile_slug:setting.slug,model_name:club.model,
+                                    shop_layout:layout,next_search_mode:all?'model':'spec'});
+                                }}>{all?'モデル全体':search.spec+'で探す'}</button>)}
+                            </div>
+                          )}
                           {compact && search.spec && <p aria-live="polite" className="mt-1 text-xs font-bold leading-5 text-golf-700">検索語　{shopBrand} {term}</p>}
                           {!compact && searchChoice}
                           <ClubShopLinks compact={compact} brand={shopBrand} term={term}
                             fields={{...search.params, shop_layout:layout, profile_slug:setting.slug,
                               profile_name:setting.name, brand:club.brand || '', model_name:club.model,
                               club_category:club.category}}/>
-                          {compact && searchChoice}
+                          {compact && !numberSearch && searchChoice}
                           {compact && products}
                           {!broad && miuraFairway(setting.slug,club) && <div className="my-3 border-y py-2">
                             <p className="text-sm leading-6">三浦選手の{club.specLabel}はDiamana WB 53。市販例はメンズ右用のSPDSTAR 40です。商品ページで{club.specLabel==='3W'?'#3（16°）':'#5（19°）'}の取り扱いをご確認ください。</p>

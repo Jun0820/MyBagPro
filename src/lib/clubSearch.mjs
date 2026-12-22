@@ -195,6 +195,8 @@ function reviewedQuery(slug,c){
 }
 
 export function retailNotice(slug,c){
+  if(slug==='aoki-serena' && c.brand==='SRIXON' && c.model.includes('型番未確認'))
+    return '型番を確認できていないため、購入先の掲載を保留しています。';
   if(slug==='ko-kurabayashi' && c.category==='Wedge' && c.specLabel==='58°')return 'バウンスを本人用に調整したため、市販品へのリンクは掲載していません。';
   if(slug==='jj-spaun' && /TOUR RACK/.test(c.model))return 'TOUR RACK仕様です。通常モデルへのリンクは掲載していません。';
   if(slug==='tiger-woods' && c.category==='Fairway Wood' && c.specLabel==='3W' && c.model.includes('型名未確定'))
@@ -211,6 +213,44 @@ export function retailNotice(slug,c){
 
 // Exact brand, category, model, recorded number and loft → retail family and optional filter.
 const retailSpecs={
+  'aoki-serena':[
+    ['XXIO','Driver','14＋','1W','9°','14＋ ドライバー','9°'],
+    ...['5W','7W','9W'].map(n=>['XXIO','Fairway Wood','14＋',n,'','14＋ フェアウェイウッド',n])
+  ],
+  'arimura-chie':[
+    ['Yamaha','Driver','RMX 116 Driver','1W','10.5°','RMX 116 ドライバー','10.5°'],
+    ['Yamaha','Fairway Wood','RMX VD Fairway Wood','5W','18°','RMX VD フェアウェイウッド','5W'],
+    ['Yamaha','Fairway Wood','RMX Fairway Wood','7W','20°','RMX フェアウェイウッド','7W'],
+    ['Yamaha','Utility','RMX VD Utility','5UT','24°','RMX VD ユーティリティ','24°']
+  ],
+  'asuka-kashiwabara':[
+    ...['3UW','4UW'].map((n,i)=>['Callaway','Utility','APEX UW 2023',n,['19°','23°'][i],'APEX UW 2023 ユーティリティ',['19°','23°'][i]])
+  ],
+  'ayako-kimura':[
+    ['Callaway','Driver','ELYTE Triple Diamond MAX Driver','','9°','ELYTE トリプルダイヤモンド MAX ドライバー','9°'],
+    ['Callaway','Fairway Wood','ELYTE Fairway Wood','3W','15°','ELYTE フェアウェイウッド','3W'],
+    ...['4U','5U'].map((n,i)=>['PING','Utility','G425 Hybrid',n,['22°','26°'][i],'G425 ハイブリッド',['22°','26°'][i]])
+  ],
+  'in-gee-chun':[
+    ['PING','Driver','G430 LST','','10.5°','G430 LST ドライバー','10.5°'],
+    ['PING','Fairway Wood','G430 MAX','3W','15°','G430 MAX フェアウェイウッド','3W'],
+    ...['3U','4U'].map((n,i)=>['PING','Utility','G430 Hybrid',n,['19°','22°'][i],'G430 ハイブリッド',['19°','22°'][i]])
+  ],
+  'kanazawa-shina':[
+    ['HONMA','Driver','TOUR WORLD TR20 460 Driver','1W','9.5°','TR20 460 ドライバー','9.5°'],
+    ...['3W','5W','7W'].map((n,i)=>['HONMA','Fairway Wood','TOUR WORLD GS Fairway Wood',n,['15°','18°','21°'][i],'TOUR WORLD GS フェアウェイウッド',n]),
+    ...['5UT','6UT'].map((n,i)=>['HONMA','Utility','TW717 Utility',n,['25°','28°'][i],'TW717 ユーティリティ',['25°','28°'][i]])
+  ],
+  'nanoko-hayashi':[
+    ['Honma','Driver','TW GS Driver','','10.5度','TW GS ドライバー','10.5°'],
+    ...['3W','5W','7W'].map((n,i)=>['Honma','Fairway Wood','TR21 Fairway Wood',n,['15度','18度','21度'][i],'TR21 フェアウェイウッド',n]),
+    ['Honma','Utility','TR21 Utility','4UT','24°','TR21 ユーティリティ','24°']
+  ],
+  'shiho-kawasaki':[
+    ['Bridgestone','Driver','BRIDGESTONE GOLF TOUR B B2 Driver','','','TOUR B B2 ドライバー',''],
+    ['Bridgestone','Fairway Wood','BX BX1ST Fairway Wood','','','BX1ST フェアウェイウッド',''],
+    ['Ping','Utility','G440 Hybrid','','','G440 ハイブリッド','']
+  ],
   'nagai-kana':[
     ['TaylorMade','Driver','Qi4D LS Driver','1W','9°','Qi4D LS ドライバー','9°'],
     ...['3W','5W'].map((n,i)=>['Callaway','Fairway Wood','ELYTE TITANIUM Fairway Wood',n,['15°','18°'][i],'ELYTE TITANIUM フェアウェイウッド',n])
