@@ -1,3 +1,4 @@
+import { applyShaftReport } from './shaftReports.mjs';
 import {datedArticle,datedBag} from './december18.mjs';
 import {septemberKorda,revisedBagArticle} from './confirmedBags.mjs';
 import { equipmentNotes, observedArticle, observedPackage } from './equipmentNotes.mjs';
@@ -279,7 +280,7 @@ function documentedShafts(entry) {
 }
 
 export function reviewPackage(entry) {
-  return documentedShafts(reviewSetting(entry));
+  return applyShaftReport(documentedShafts(reviewSetting(entry)));
 }
 
 function reviewSetting(entry) {

@@ -41,3 +41,14 @@ assert.deepEqual(reviewPackage(sample).bagItems.map(c=>c.shaft_model),['Diamana 
 const refreshed=reviewPackage({profile:{slug:'yuta-sugiura',season_year:2025},bagItems:[],sources:[]});
 assert.deepEqual(refreshed.bagItems.slice(0,2).map(c=>shaftSummary(c).text),['26VENTUS TR BLUE 7 ／ X','26VENTUS TR BLUE 8 ／ X']);
 assert.deepEqual(reviewPackage(refreshed),refreshed);
+const amex={profile:{slug:'scottie-scheffler',season_year:2026},
+  sources:[{source_url:'https://www.golfwrx.com/772379/scotties-scheffler-winning-witb-the-2026-american-express/'}],
+  bagItems:[{category:'Driver',model_name:'Qi10 Driver',loft_label:'8°',shaft_model:'Ventus Black',shaft_flex:'X'}]};
+const updatedBag=reviewPackage(amex);
+assert.equal(shaftSummary(updatedBag.bagItems[0]).text,'VENTUS BLACK 7 ／ X');
+assert.deepEqual(reviewPackage(updatedBag),updatedBag);
+for(const patch of [{shaft_flex:'S'},{model_name:'Qi4D Driver'},{loft_label:'9°'}]){
+  const item={...amex.bagItems[0],...patch};
+  assert.equal(reviewPackage({...amex,bagItems:[item]}).bagItems[0].shaft_model,'Ventus Black');
+}
+assert.equal(reviewPackage({...amex,sources:[]}).bagItems[0].shaft_model,'Ventus Black');
