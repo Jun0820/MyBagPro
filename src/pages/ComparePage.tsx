@@ -10,11 +10,6 @@ import { getCompareShortlist } from '../lib/diagnosisCompare';
 import { saveFavoriteClub } from '../lib/favoriteClubs';
 import { AFFILIATE_SHOPS, getAffiliateUrl } from '../utils/affiliate';
 
-const parseHeadSpeedValue = (value: string) => {
-  const match = value.match(/\d+/);
-  return match ? Number(match[0]) : null;
-};
-
 const categoryToDiagnosisPath = (category?: string | null) => {
   switch (category) {
     case 'Driver':
@@ -399,7 +394,7 @@ export const ComparePage = () => {
 
   const currentBag = profile.myBag?.clubs ?? [];
   const currentHeadSpeed = profile.headSpeed || null;
-  const targetHeadSpeed = parseHeadSpeedValue(targetSetting.headSpeed);
+
   const currentBall = profile.myBag?.ball || '未登録';
   const currentBagCount = currentBag.length;
   const currentDistanceCount = currentBag.filter((club) => String(club.distance || '').trim() !== '').length;
@@ -734,17 +729,15 @@ export const ComparePage = () => {
             <div className="mt-1 text-sm text-slate-600">全 {comparisonRows.length} カテゴリ中</div>
           </div>
           <div className="rounded-[1.5rem] bg-slate-50 p-5">
-            <div className="text-xs font-black text-slate-400">参考のヘッドスピード</div>
-            <div className="mt-2 text-base font-black text-trust-navy">{targetSetting.headSpeed}</div>
+            <div className="text-xs font-black text-slate-400">選手のヘッドスピード（MAX）</div>
+            <div className="mt-2 text-base font-black text-trust-navy">{targetSetting.speedRecord ? targetSetting.headSpeed : '未確認'}</div>
+            {targetSetting.speedRecord && <a className="text-xs underline" href={targetSetting.speedRecord.url} target="_blank" rel="noopener noreferrer">{targetSetting.speedRecord.context}</a>}
           </div>
           <div className="rounded-[1.5rem] bg-slate-50 p-5">
             <div className="text-xs font-black text-slate-400">自分のヘッドスピード</div>
             <div className="mt-2 text-base font-black text-trust-navy">
               {currentHeadSpeed ? `${currentHeadSpeed} m/s` : '未入力'}
             </div>
-            {targetHeadSpeed && currentHeadSpeed && (
-              <div className="mt-1 text-sm text-slate-600">差: {Math.abs(targetHeadSpeed - currentHeadSpeed)} m/s</div>
-            )}
           </div>
         </div>
       </section>

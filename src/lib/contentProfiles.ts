@@ -46,6 +46,7 @@ export interface PublicSettingProfile {
   nationality?: string | null;
   headSpeedMps?: number | null;
   headSpeed: string;
+  speedRecord?: SpeedRecord;
   averageScore: string;
   bestScore?: string;
   style: string;
@@ -205,7 +206,16 @@ const typeLabelMap: Record<SettingProfileRow['profile_type'], PublicSettingProfi
   legend: 'Legend',
 };
 
-const formatHeadSpeed = (value: number | null) => (value ? `${value.toFixed(1)} m/s` : EMPTY_LABEL);
+// A tour average or an unqualified legacy head_speed_mps is not a measured peak.
+type SpeedRecord = { mps: number; context: string; url: string };
+const speedRecords = new Map<string, SpeedRecord>([
+  // The video shows 130.3 mph. Fernandes reported 131.4 mph two swings later.
+  ['hideki-matsuyama', {
+    mps: Number((131.4 * 0.44704).toFixed(1)),
+    context: '2022年7月公開・練習時（投稿者報告）',
+    url: 'https://www.golfdigest-minna.jp/_ct/17559600',
+  }],
+]);
 const formatAverageScore = (value: number | null) => (value ? `${value}` : EMPTY_LABEL);
 const formatBestScore = (value: number | null) => (value ? `${value}` : undefined);
 const normalizeOptionalText = (value: string | null | undefined) => {
@@ -262,6 +272,7 @@ const buildProfiles = (
       bagItems: bagItems.filter(item => item.profile_id === rawProfile.id),
       sources: sourceRows.filter(source => source.profile_id === rawProfile.id && source.source_url),
     });
+    const speedRecord = speedRecords.get(profile.slug);
     const clubs = rows
       .sort((a, b) => a.slot_order - b.slot_order)
       .map((item) => ({
@@ -328,8 +339,9 @@ const buildProfiles = (
       genderLabel: getGenderLabel(category),
       birthplace: normalizeOptionalText(profile.birthplace) || null,
       nationality: profile.nationality,
-      headSpeedMps: profile.head_speed_mps,
-      headSpeed: formatHeadSpeed(profile.head_speed_mps),
+      speedRecord,
+      headSpeedMps: speedRecord?.mps ?? null,
+      headSpeed: speedRecord ? speedRecord.mps.toFixed(1) + " m/s" : EMPTY_LABEL,
       averageScore: formatAverageScore(profile.average_score),
       bestScore: formatBestScore(profile.best_score),
       style: inferStyle(strengths),

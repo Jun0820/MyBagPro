@@ -580,9 +580,7 @@ export const ProSettingDetailPage = () => {
     { label: '出身地', value: formatBirthplace(setting.birthplace, setting.nationality) },
     { label: '契約', value: setting.contractDisplay },
   ];
-  const tourAverage = setting.slug==='hideki-matsuyama' && setting.headSpeedMps===51.5;
   const statCards = [
-    { label: tourAverage ? 'ヘッドスピード（2026年平均）' : 'ヘッドスピード', value: formatStatLabel(setting.headSpeed) },
     { label: '平均スコア', value: formatStatLabel(setting.averageScore) },
     { label: 'ベストスコア', value: formatStatLabel(setting.bestScore) },
   ];
@@ -656,9 +654,13 @@ export const ProSettingDetailPage = () => {
           </dl>
 
           <dl className="mt-3 flex flex-wrap gap-4">
+            {setting.speedRecord && <div>
+              <dt className="text-xs text-slate-600">ヘッドスピード（MAX）</dt>
+              <dd className="font-bold">{setting.headSpeed}</dd>
+              <dd><a className="text-xs text-emerald-800 underline" href={setting.speedRecord.url} target="_blank" rel="noopener noreferrer">{setting.speedRecord.context}</a></dd>
+            </div>}
             {statCards.map(card=><div key={card.label}><dt className="text-xs text-slate-600">{card.label}</dt><dd className="font-bold">{card.value}</dd></div>)}
           </dl>
-          {tourAverage && <a className="mt-2 inline-block text-xs text-emerald-800 underline" href="https://www.pgatour.com/stats/detail/02401?year=2026" target="_blank" rel="noopener noreferrer">PGA TOUR｜413回の平均 115.11 mph</a>}
           <div className="mt-3 flex flex-wrap gap-2 md:mt-4">
             <button
               onClick={() => navigate(`/pros?category=${setting.category}`)}

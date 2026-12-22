@@ -148,7 +148,9 @@ export const ProsSettingsPage = () => {
   const options = [
     {key:'category',label:'カテゴリ',items:profileCategories},
     {key:'kana',label:'フリガナ',items:kanaGroups},
-    {key:'headSpeed',label:'ヘッドスピード',items:headSpeedGroups},
+    {key:'headSpeed',label:'ヘッドスピード（MAX）',items:headSpeedGroups.filter(group=>
+      group.id==='all' || group.id===activeHeadSpeed || profiles.some(({headSpeedMps:v})=>v!=null &&
+        (!('min' in group) || v>=group.min) && (!('max' in group) || v<group.max)))},
   ] as const;
   const hasFilters=[activeCategory,activeKana,activeHeadSpeed].some(v=>v!=='all');
   const reset=()=>{setSearchText('');applyFilters({});};
@@ -192,6 +194,7 @@ export const ProsSettingsPage = () => {
               </label>
             ))}
           </div>
+          <p className="mt-2 text-xs text-slate-600">MAXは練習を含む公開記録の最高値です。速度を指定すると記録を確認できた選手だけを表示します。</p>
           <button onClick={()=>setExpanded(false)} className="mt-3 min-h-11 w-full rounded-lg bg-emerald-800 font-bold text-white">{filteredProfiles.length}件の結果を見る</button>
         </div>
         {!expanded && hasFilters && <div className="flex flex-wrap gap-2">
