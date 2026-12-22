@@ -126,7 +126,7 @@ for(const {profile:p,bagItems} of profiles){
   for(const c of clubs){
     if(miuraFairway(p.slug,c)){
       shopRows.push(p.slug+' '+c.specLabel);
-      assert.equal(miuraFairway(p.slug,{...c,specLabel:'3W'}),false);
+      assert.equal(miuraFairway(p.slug,{...c,specLabel:'7W'}),false);
       assert.equal(miuraFairway(p.slug,{...c,shaftModel:''}),false);
     }
     if(p.slug==='kohei-okada' && c.category==='Driver'){
@@ -139,7 +139,7 @@ assert.deepEqual(featuredPages.sort(),[
   'ayumi-tokunaga','erina-hara','kohei-okada','misaki-miyazawa','momoka-miura',
   'monami-tamura','reina-maeda','shua-matsubara'
 ]);
-assert.deepEqual(shopRows,['momoka-miura 5W']);
+assert.deepEqual(shopRows,['momoka-miura 3W','momoka-miura 5W']);
 
 import {retailNotice} from '../src/lib/clubSearch.mjs';
 const reviewedRows=slug=>profiles.find(x=>x.profile.slug===slug).bagItems.map(c=>({

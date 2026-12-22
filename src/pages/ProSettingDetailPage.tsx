@@ -17,7 +17,8 @@ import { fetchPublishedSettingProfileBySlug, type PublicSettingProfile } from '.
 import { getProfileVisuals } from '../lib/profileVisuals';
 import { saveRecentlyViewed } from '../lib/recentlyViewed';
 import { applySeo, getSeoPath, removeStructuredData, setStructuredData, toAbsoluteUrl } from '../lib/seo';
-import { getAffiliateUrl, getRakutenAffiliateUrl } from '../utils/affiliate';
+import { ClubShopLinks } from '../components/ClubShopLinks';
+import { getRakutenAffiliateUrl } from '../utils/affiliate';
 
 const EMPTY_LABEL = '-';
 
@@ -783,9 +784,50 @@ export const ProSettingDetailPage = () => {
                 const useReviewedTerm = search.params.search_trial==='category_20261217';
                 const shopBrand = (useReviewedTerm ? club.brand : variant?.brand || club.brand) || '';
                 const term = useReviewedTerm ? search.term : variant?.term || search.term;
+                const compact = !notice && club.category !== 'Wedge' &&
+                  ['momoka-miura','erina-hara','katsumasa-miyamoto'].includes(setting.slug);
+                const layout = compact ? 'spec_first_20261222' : 'standard';
+                const products = isExpanded && <>
+                  {equipmentSlug==='g440-max-vs-k-driver' && variant &&
+                    <ProductPhotos key={variant.model} profile={setting.slug} model={variant.model}/>}
+                  {variant && club.brand && <DriverProductLink brand={variant.brand} model={variant.model}
+                    loft={club.loft||''} context={{profile_slug:setting.slug,
+                      source_page:window.matchMedia('(min-width:768px)').matches?'pro_setting_detail_club_table':'pro_setting_detail_club_card'}}/>}
+                </>;
+                const comparisons = isExpanded && <>
+                  {bagGuide && comparisonLink(bagGuide.slug,bagGuide.label)}
+                  {equipmentSlug==='srixon-zxi-vs-ls-driver-2024' && /ZXi LS/i.test(club.model) &&
+                    comparisonLink('zxi-ls-9-vs-10-5-pros','ZXi LSの9°と10.5°｜小祝さくら・岡田晃平を比較')}
+                  {equipmentSlug==='g440-lst-max-5w' && /G440 MAX/i.test(club.model) &&
+                    comparisonLink('g440-max-5w-pro-shafts','G440 MAXの5W｜3人のシャフトと次のUTを比較')}
+                  {equipmentSlug && comparisonLink(equipmentSlug, {
+                    'g440-lst-max-5w': 'G440の5WはLSTとMAXでどう違う？',
+                    'quantum-max-fast-5w-4u': 'QUANTUM MAX FASTの5Wと4Uを比較',
+                    'g440-max-vs-k-driver': 'G440 MAXとKのドライバーを打点別に比較',
+                    'srixon-zxi-vs-ls-driver-2024': 'ZXiとZXi LSのドライバーを比較｜中古の確認点',
+                  }[equipmentSlug])}
+                  {club.category==='Fairway Wood' && /^G440 MAX(?: Fairway Wood| フェアウェイウッド|（17度）)?$/i.test(club.model)
+                    && /^(3|4|5|7)W$/.test(club.specLabel||'')
+                    && comparisonLink('g440-max-3w-4w-5w','G440 MAXの3W・4W・5W・7Wを長さとロフトで比較')}
+                  {guide && examples && (
+                    <div className="mt-3 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-950">
+                      <p className="font-bold">{guide.model==='Qi4D'?'Qi4D Core':guide.model} のロフト別使用例</p>
+                      <p className="mt-1 text-xs leading-5">2026年の比較対象{guide.rows.length}人から、ロフトごとに1人を表示</p>
+                      <ul className="my-2 divide-y divide-emerald-900/10">
+                        {examples.map(row=><li key={row.slug} className="flex flex-wrap justify-between gap-1 py-2">
+                          <span>{row.name}</span><strong>{loftLabel(row)}</strong>
+                        </li>)}
+                      </ul>
+                      <a href={guide.path} className="inline-flex min-h-11 items-center font-bold underline underline-offset-4"
+                        onClick={()=>trackEvent('pro_driver_compare',{profile_slug:setting.slug,model_name:guide.model,source_page:'club_specs'})}>
+                        {guide.rows.length}人のロフトとシャフトを比較 →
+                      </a>
+                    </div>
+                  )}
+                </>;
                 const searchChoice = search.spec ? (
                   <div className="mt-2 text-xs leading-5 text-slate-600">
-                    <div className="font-bold text-golf-700">検索語　{club.brand} {search.term}</div>
+                    {!compact && <div className="font-bold text-golf-700">検索語　{shopBrand} {term}</div>}
                     <button type="button" className="min-h-12 py-2 text-left font-bold underline underline-offset-4"
                       onClick={()=>{
                         setBroadSearch(prev=>({...prev,[clubKey]:!broad}));
@@ -808,6 +850,7 @@ export const ProSettingDetailPage = () => {
                         onClick={() => {
                           toggleClubDetails(clubKey);
                           if (!isExpanded) trackEvent('open_club_details', {
+                            shop_layout: layout,
                             ...search.params,
                             source_page: window.matchMedia('(min-width:768px)').matches ? 'pro_setting_detail_club_table' : 'pro_setting_detail_club_card',
                             profile_slug: setting.slug,
@@ -843,7 +886,7 @@ export const ProSettingDetailPage = () => {
 
                       {isExpanded ? (
                         <div className="border-t border-slate-100 px-3 pb-3 pt-3">
-                          <div className="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-2 text-sm">
+                          <div className={compact ? "grid grid-cols-[minmax(0,1fr)_5rem_3.5rem] gap-1 text-sm [overflow-wrap:anywhere] md:grid-cols-3" : "grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-2 text-sm"}>
                             <div>
                               <div className="text-xs font-black tracking-[0.14em] text-slate-600">シャフトモデル</div>
                               {club.shaftBrand && shaft.model!==club.shaftBrand && <div className="text-xs text-slate-600">{club.shaftBrand}</div>}
@@ -852,7 +895,7 @@ export const ProSettingDetailPage = () => {
                               {shaft.grams && <div className="text-xs text-slate-600">記載重量 {shaft.grams}</div>}
                             </div>
                             <div>
-                              <div className="text-xs font-black tracking-[0.14em] text-slate-600">フレックス</div>
+                              <div className="text-xs font-black text-slate-600">フレックス</div>
                               <div className="mt-0.5 font-bold leading-5 text-slate-600">{shaft.flex || EMPTY_LABEL}</div>
                             </div>
                             <div>
@@ -871,132 +914,43 @@ export const ProSettingDetailPage = () => {
                             </p>
                           )}
                           {club.sourceNote ? (
-                            <div className="mt-2 rounded-md bg-slate-50 px-3 py-2 text-xs font-bold leading-5 text-slate-500">
+                            <div className={compact ? "mt-1 text-xs leading-5 text-slate-600" : "mt-2 rounded-md bg-slate-50 px-3 py-2 text-xs font-bold leading-5 text-slate-500"}>
                               {setting.slug === 'kohei-okada' && club.specLabel === '4I' ? '過去の資料に基づく4番の参考値です。2026年4月9日の公式一覧に4番はありません。' : club.sourceNote.replace(/\d+(?:\.\d+)?g(?:台| class)\s*/gi,'')}
                             </div>
                           ) : null}
 
 
-                          {bagGuide && comparisonLink(bagGuide.slug,bagGuide.label)}
-                          {equipmentSlug==='srixon-zxi-vs-ls-driver-2024' && /ZXi LS/i.test(club.model) &&
-                            comparisonLink('zxi-ls-9-vs-10-5-pros','ZXi LSの9°と10.5°｜小祝さくら・岡田晃平を比較')}
-                          {equipmentSlug==='g440-lst-max-5w' && /G440 MAX/i.test(club.model) &&
-                            comparisonLink('g440-max-5w-pro-shafts','G440 MAXの5W｜3人のシャフトと次のUTを比較')}
-                          {equipmentSlug && comparisonLink(equipmentSlug, {
-                            'g440-lst-max-5w': 'G440の5WはLSTとMAXでどう違う？',
-                            'quantum-max-fast-5w-4u': 'QUANTUM MAX FASTの5Wと4Uを比較',
-                            'g440-max-vs-k-driver': 'G440 MAXとKのドライバーを打点別に比較',
-                            'srixon-zxi-vs-ls-driver-2024': 'ZXiとZXi LSのドライバーを比較｜中古の確認点',
-                          }[equipmentSlug])}
-                          {club.category==='Fairway Wood' && /^G440 MAX(?: Fairway Wood| フェアウェイウッド|（17度）)?$/i.test(club.model)
-                            && /^(3|4|5|7)W$/.test(club.specLabel||'')
-                            && comparisonLink('g440-max-3w-4w-5w','G440 MAXの3W・4W・5W・7Wを長さとロフトで比較')}
-                          {guide && examples && (
-                            <div className="mt-3 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-950">
-                              <p className="font-bold">{guide.model==='Qi4D'?'Qi4D Core':guide.model} のロフト別使用例</p>
-                              <p className="mt-1 text-xs leading-5">2026年の比較対象{guide.rows.length}人から、ロフトごとに1人を表示</p>
-                              <ul className="my-2 divide-y divide-emerald-900/10">
-                                {examples.map(row=><li key={row.slug} className="flex flex-wrap justify-between gap-1 py-2">
-                                  <span>{row.name}</span><strong>{loftLabel(row)}</strong>
-                                </li>)}
-                              </ul>
-                              <a href={guide.path} className="inline-flex min-h-11 items-center font-bold underline underline-offset-4"
-                                onClick={()=>trackEvent('pro_driver_compare',{profile_slug:setting.slug,model_name:guide.model,source_page:'club_specs'})}>
-                                {guide.rows.length}人のロフトとシャフトを比較 →
-                              </a>
-                            </div>
-                          )}
+                          {!compact && comparisons}
                           {notice ? <p className="mt-3 text-sm leading-6 text-slate-700">{notice}</p> : club.category === 'Wedge' ? (
                             <EquipmentShops slug={setting.slug} name={setting.name} club={club}/>
                           ) : <>
-                          <p className="mt-3 text-sm font-bold text-slate-800">販売店で検索<ShopDisclosure/></p>
-                          {variant && !search.spec && <p className="mt-1 text-sm">{shopBrand} {term}</p>}
-                          <p className="mt-1 text-xs leading-5 text-slate-600">同じ仕様の在庫は未確認です。別の番手やヘッド単体も含まれるため、左右・ロフト・シャフトモデル・フレックスをご確認ください。</p>
-                          {equipmentSlug==='g440-max-vs-k-driver' && variant &&
-                            <ProductPhotos key={variant.model} profile={setting.slug} model={variant.model}/>}
-                          {variant && club.brand && <DriverProductLink brand={variant.brand} model={variant.model}
-                            loft={club.loft||''} context={{profile_slug:setting.slug,
-                              source_page:window.matchMedia('(min-width:768px)').matches?'pro_setting_detail_club_table':'pro_setting_detail_club_card'}}/>}
-                          {!broad && miuraFairway(setting.slug,club) && <div className="my-3 border-y py-2">
-                            <p className="text-sm leading-6">三浦選手の5WはDiamana WB 53。市販例はメンズ右用のSPDSTAR 40です。商品ページでは「#5」（19°）を選んでください。</p>
-                            <a href={getRakutenAffiliateUrl('https://item.rakuten.co.jp/callawaygolf/bp_011728_ss40/')}
-                              target="_blank" rel="sponsored nofollow noopener noreferrer"
-                              className="flex min-h-12 items-center text-sm font-bold text-emerald-900 underline underline-offset-4"
-                              onClick={()=>trackEvent('click_affiliate_shop',{...search.params,profile_slug:setting.slug,
-                                source_page:'pro_setting_detail_fairway',shop_id:'RAKUTEN',shop_name:'楽天市場',
-                                model_name:club.model,club_category:club.category,destination_type:'product'})}>
-                              キャロウェイ公式 楽天市場店で5Wを見る ↗
-                            </a>
-                          </div>}
+                          <p className="mt-3 text-sm font-bold text-slate-800">{compact ? '市販モデルの価格・在庫を探す' : '販売店で検索'}<ShopDisclosure/></p>
+                          {(compact || variant) && !search.spec && <p className="mt-1 text-sm">{shopBrand} {term}</p>}
+                          <p className="mt-1 text-xs leading-5 text-slate-600">同じ仕様の在庫は未確認です。番手・左右・ロフト・シャフトと硬さ、ヘッド単体かをご確認ください。</p>
+                          {!compact && products}
                           {search.params.search_trial==='category_20261217' && !search.spec &&
                             <p className="mt-2 text-sm leading-6">アイアンセットの検索です。{club.specLabel}が含まれるか、単品かセットかを確認してください。</p>}
                           {setting.slug==='max-homa' && club.brand==='Cobra' && search.spec && useReviewedTerm &&
                             <p className="mt-2 text-sm leading-6">ヘッド表記は{search.spec}、選手の調整後は{club.loft}。販売店ではヘッド表記で探します。</p>}
-                          {searchChoice}
-                          <div className="mt-3 grid gap-2 sm:grid-cols-3">
-                            <a
-                              href={getAffiliateUrl(shopBrand, term, 'RAKUTEN')}
-                              target="_blank"
-                              rel="sponsored noopener noreferrer"
-                              onClick={() => {
-                                trackEvent('click_affiliate_shop', {
-                                  ...search.params,
-                                  source_page: window.matchMedia('(min-width:768px)').matches ? 'pro_setting_detail_club_table' : 'pro_setting_detail_club_card',
-                                  profile_slug: setting.slug,
-                                  profile_name: setting.name,
-                                  shop_id: 'RAKUTEN',
-                                  shop_name: '楽天市場',
-                                  brand: club.brand || '',
-                                  model_name: club.model,
-                                  club_category: club.category,
-                                });
-                              }}
-                              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#bf0000] px-4 py-2.5 text-xs font-black text-white"
-                            >
-                              楽天市場で検索
+                          {compact && search.spec && <p aria-live="polite" className="mt-1 text-xs font-bold leading-5 text-golf-700">検索語　{shopBrand} {term}</p>}
+                          {!compact && searchChoice}
+                          <ClubShopLinks compact={compact} brand={shopBrand} term={term}
+                            fields={{...search.params, shop_layout:layout, profile_slug:setting.slug,
+                              profile_name:setting.name, brand:club.brand || '', model_name:club.model,
+                              club_category:club.category}}/>
+                          {compact && searchChoice}
+                          {compact && products}
+                          {!broad && miuraFairway(setting.slug,club) && <div className="my-3 border-y py-2">
+                            <p className="text-sm leading-6">三浦選手の{club.specLabel}はDiamana WB 53。市販例はメンズ右用のSPDSTAR 40です。商品ページで{club.specLabel==='3W'?'#3（16°）':'#5（19°）'}の取り扱いをご確認ください。</p>
+                            <a href={getRakutenAffiliateUrl('https://item.rakuten.co.jp/callawaygolf/bp_011728_ss40/')}
+                              target="_blank" rel="sponsored nofollow noopener noreferrer"
+                              className="flex min-h-12 items-center text-sm font-bold text-emerald-900 underline underline-offset-4"
+                              onClick={()=>trackEvent('click_affiliate_shop',{...search.params,profile_slug:setting.slug,
+                                shop_layout:layout,source_page:'pro_setting_detail_fairway',shop_id:'RAKUTEN',shop_name:'楽天市場',
+                                model_name:club.model,club_category:club.category,destination_type:'product'})}>
+                              キャロウェイ公式 楽天市場店で{club.specLabel}を見る ↗
                             </a>
-                            <a
-                              href={getAffiliateUrl(shopBrand, term, 'AMAZON')}
-                              target="_blank"
-                              rel="sponsored noopener noreferrer"
-                              onClick={() => {
-                                trackEvent('click_affiliate_shop', {
-                                  ...search.params,
-                                  source_page: window.matchMedia('(min-width:768px)').matches ? 'pro_setting_detail_club_table' : 'pro_setting_detail_club_card',
-                                  profile_slug: setting.slug,
-                                  profile_name: setting.name,
-                                  shop_id: 'AMAZON',
-                                  shop_name: 'Amazon',
-                                  brand: club.brand || '',
-                                  model_name: club.model,
-                                  club_category: club.category,
-                                });
-                              }}
-                              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-slate-800 px-4 py-2.5 text-xs font-black text-white"
-                            >
-                              Amazonで検索
-                            </a>
-                            <a
-                              href={getAffiliateUrl(shopBrand, term, 'YAHOO')}
-                              target="_blank"
-                              rel="sponsored noopener noreferrer"
-                              onClick={() => {
-                                trackEvent('click_affiliate_shop', {
-                                  ...search.params,
-                                  source_page: window.matchMedia('(min-width:768px)').matches ? 'pro_setting_detail_club_table' : 'pro_setting_detail_club_card',
-                                  profile_slug: setting.slug,
-                                  profile_name: setting.name,
-                                  shop_id: 'YAHOO',
-                                  shop_name: 'Yahoo!ショッピング',
-                                  brand: club.brand || '',
-                                  model_name: club.model,
-                                  club_category: club.category,
-                                });
-                              }}
-                              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-orange-700 px-2 py-2.5 text-xs font-black text-white"
-                            >
-                              Yahoo!ショッピングで検索
-                            </a>
+                          </div>}
                             {isDriver && club === driverClub && driverDetail ? (
                               <button
                                 onClick={() => {
@@ -1015,8 +969,8 @@ export const ProSettingDetailPage = () => {
                                 詳細
                               </button>
                             ) : null}
-                          </div>
                           </>}
+                          {compact && comparisons}
                         </div>
                       ) : null}
 

@@ -144,7 +144,7 @@ function okadaDriver(slug,c){
 }
 export function miuraFairway(slug,c){
   return slug==='momoka-miura' && c.brand==='Callaway' && c.category==='Fairway Wood' &&
-    c.model==='QUANTUM MAX FAST Fairway Wood' && c.specLabel==='5W' && c.shaftModel==='Diamana WB 53';
+    c.model==='QUANTUM MAX FAST Fairway Wood' && (c.specLabel==='3W' || c.specLabel==='5W') && c.shaftModel==='Diamana WB 53';
 }
 
 // A model shared by different categories needs a category even after removing the spec.
