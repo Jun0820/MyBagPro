@@ -1,3 +1,4 @@
+import { applyShaftReport } from '../src/lib/shaftReports.mjs';
 import assert from 'node:assert/strict';
 import {profiles} from './search-pages.mjs';
 import {clubLabel,shaftLabel,shaftSummary,ballLabel,guideShaft} from '../src/lib/equipmentDisplay.mjs';
@@ -52,3 +53,11 @@ for(const patch of [{shaft_flex:'S'},{model_name:'Qi4D Driver'},{loft_label:'9°
   assert.equal(reviewPackage({...amex,bagItems:[item]}).bagItems[0].shaft_model,'Ventus Black');
 }
 assert.equal(reviewPackage({...amex,sources:[]}).bagItems[0].shaft_model,'Ventus Black');
+const araki={profile:{slug:'yuna-araki',season_year:2026},
+  sources:[{source_url:'https://news.golfdigest.co.jp/players/setting/18499/2026/2/'}],
+  bagItems:[{spec_label:'3HL',model_name:'QUANTUM Ti',loft_label:'16.5°',shaft_model:null,shaft_flex:'S'}]};
+const arakiBag=applyShaftReport(araki);
+assert.equal(shaftSummary(arakiBag.bagItems[0]).text,'SPEEDER NX GOLD 50 ／ S');
+assert.equal(arakiBag.sources.filter(s=>s.source_url.includes('alba.co.jp')).length,1);
+assert.deepEqual(applyShaftReport(arakiBag),arakiBag);
+assert.equal(applyShaftReport({...araki,bagItems:[{...araki.bagItems[0],shaft_model:'Updated shaft'}]}).bagItems[0].shaft_model,'Updated shaft');
