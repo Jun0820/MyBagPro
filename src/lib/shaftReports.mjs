@@ -1,6 +1,17 @@
-// Numbers transcribed from the linked reports. Require the same bag, head and flex.
+// Numbers transcribed from the linked reports. Match the original bag exactly. Leave disputed flex unset.
 const reviewedAt='2026-12-22T02:06:36Z';
+const fourthReview='2026-12-22T02:37:00Z';
 const reports = {
+  'reina-kato': {
+    year: 2026, publisher: 'ALBA Net', checkedAt: fourthReview,
+    source: 'https://news.golfdigest.co.jp/news/winnersbag/jlpga/article/193507/1/',
+    reference: 'https://www.alba.co.jp/tour/club-setting/l6h-ea0f4_l/',
+    event: '大東建託・いい部屋ネットレディス',
+    clubs: [
+      ['1W','BX1LS Driver','9°','SPEEDER NX WHITE','S','SPEEDER NX WHITE 50'],
+      ['3W','BX1ST Fairway Wood','15°','SPEEDER NX GREEN','S','SPEEDER NX GREEN 50'],
+    ],
+  },
   'ayako-kimura': {
     year: 2025,
     source: 'https://news.golfdigest.co.jp/players/setting/17038/2025/1/',
@@ -32,7 +43,10 @@ const reports = {
     reference: 'https://www.golfdigest-minna.jp/_ct/17843914',
     publisher: 'みんなのゴルフダイジェスト', checkedAt: reviewedAt, event: '東建ホームメイトカップ',
     title: '2026年東建ホームメイトカップ撮影時のクラブ',
+    reviewNote: '1Wは東建で撮影した記事にTour AD PT 6（X）と記載。GDOはSのため硬さは保留。3W・5Wは番号と硬さを確認。',
     clubs: [
+      ['1W','GT2 ドライバー','10°','Tour AD(ツアー エーディ)PT','S','Tour AD PT 6',
+        {shaft_flex:null,source_note:'みんなのゴルフダイジェストの東建撮影記事でPT 6を確認。硬さは同記事がX、GDOがS。'}],
       ['3W','コブラ KING LTDx LS','15°','Tour AD(ツアー エーディ)PT','X','Tour AD PT 7'],
       ['5W','M5 フェアウェイウッド','19°','Tour AD(ツアー エーディ)TP','X','Tour AD TP 8'],
     ],
@@ -58,7 +72,10 @@ const reports = {
     publisher: 'ALBA Net',
     checkedAt: '2026-12-22T01:50:58Z',
     event: 'Shinhan Donghae Open',
+    reviewNote: '3WはALBA NetでSPEEDER NX GREEN 60（X）。GDOはSのため硬さは保留。1W・5Wは番号と硬さを確認。',
     clubs: [
+      ['3W','Qi4D Fairway Wood','15°','SPEEDER NX GREEN','S','SPEEDER NX GREEN 60',
+        {shaft_flex:null,source_note:'ALBA Netの優勝時の記録でGREEN 60を確認。硬さは同記事がX、GDOがS。'}],
       ["1W","Qi4D Driver","10.5°","SPEEDER NX GOLD","S","SPEEDER NX GOLD 60"],
       ["5W","Qi4D Fairway Wood","18°","SPEEDER NX GREEN","X","SPEEDER NX GREEN 70"],
     ],
@@ -94,7 +111,15 @@ const reports = {
     publisher: 'ALBA Net',
     checkedAt: '2026-12-22T01:50:58Z',
     event: 'Vポイント×SMBCレディス',
+    supporting: {
+      checked_at: fourthReview, source_title:'ゴルフのニュース｜2026年Vポイント×SMBCレディス',
+      source_url:'https://egolf.jp/gear/231581/2/',
+      notes:'1Wはパラダイム ◆◆◆の10.5°。GDOの10°と異なり、ALBA Netと一致。',
+    },
+    reviewNote: '1WはTour AD TP 6（SR）、3WはTour AD DI 6（SR）。1WのロフトはGDOの10°と異なり、ゴルフのニュースと一致する10.5°を掲載。',
     clubs: [
+      ['1W','Paradym Triple Diamond Driver','10°','Tour AD TP','SR','Tour AD TP 6',
+        {loft_label:'10.5°',source_note:'ALBA Netで1WのTour AD TP 6（SR）を確認。ロフトはGDOの10°と異なり、ALBA Netとゴルフのニュースで一致した10.5°を掲載。'}],
       ["3W","G440 MAX Fairway Wood","15°","Tour AD DI","SR","Tour AD DI 6"],
     ],
   },
@@ -115,7 +140,15 @@ const reports = {
     publisher: 'ALBA Net',
     reference: 'https://www.alba.co.jp/articles/category/tour/jlpga/post/4m6bt9ag-2/',
     event: 'NTTドコモビジネスレディス',
+    supporting: {
+      checked_at: fourthReview, source_title:'ダンロップ公式｜2026年NTTドコモビジネスレディス',
+      source_url:'https://sports.dunlop.co.jp/golf/updates/detail/20260507094823.html',
+      notes:'5番ハイブリッドはゼクシオ 14+。GDOの14と異なり、ALBA Netと一致。',
+    },
+    reviewNote: '1W・3W・7Wに加え、5U（23°）はTour AD HY 65（S）と確認。ヘッドはダンロップ公式と一致する14+を掲載。',
     clubs: [
+      ['5H','XXIO 14 Hybrid','23°','TOUR AD HY','S','Tour AD HY 65',
+        {model_name:'XXIO 14+ Hybrid',source_note:'ALBA Netで5U（23°）のTour AD HY 65（S）を確認。ヘッドはダンロップ公式と一致する14+。'}],
       ["1W","XXIO 14+ Driver","8°","TOUR AD PT","S","TOUR AD PT 5"],
       ["3W","XXIO 14+ Fairway Wood","15°","TOUR AD PT","S","TOUR AD PT 5"],
       ["7W","XXIO 14+ Fairway Wood","20°","TOUR AD PT","S","TOUR AD PT 5"],
@@ -280,12 +313,28 @@ export function applyShaftReport(entry) {
       notes:'8月公開の取材では、1WのG440 MAXはVENTUS TR BLUE 6（X）。Qi4Dの3HLはVENTUS TR BLUE 7（X）、7Wと9WはVENTUS TR BLUE 9（X）です。東建ホームメイトカップでの番号は未確認です。',
     }]};
   }
+  // Keep records from other dates separate from the Daikin tournament bag.
+  const separate={
+    'ai-suzuki':['6807','https://www.golfdigest-minna.jp/_ct/17840907','5月23日公開・みんなのゴルフダイジェスト',
+      '5月公開の取材では1WのG440 K（9°）にVENTUS BLUE 5（R）。'],
+    'yumeno-masada':['15109','https://www.alba.co.jp/articles/category/tour/jlpga/post/tymyhqpsf9qt/','2月28日公開・ALBA Net',
+      '開幕前の取材では1WのQUANTUM ◆◆◆に24 VENTUS BLUE 5（R）、5WのQUANTUM MAXに24 VENTUS BLUE 6（R）。7Wの24 VENTUS BLUE 6（R）はテスト時の記録。'],
+  }[profile.slug];
+  if (separate && profile.season_year===2026 &&
+      sources?.some(s=>s.source_url==='https://news.golfdigest.co.jp/players/setting/'+separate[0]+'/2026/1/') &&
+      !sources.some(s=>s.source_url===separate[1])) {
+    return {...entry,sources:[...sources,{
+      profile_id:profile.id,source_type:'article',source_url:separate[1],checked_at:fourthReview,
+      source_title:'用具別記録｜2026年'+separate[2],notes:separate[3]+'ダイキンでの番号は未確認です。',
+    }]};
+  }
   const report=reports[profile.slug];
   if (!report || profile.season_year!==report.year ||
       !sources?.some(s=>s.source_url===report.source)) return entry;
 
   const matt=profile.slug==='matt-mccarty';
   const publication=report.publisher ?? ((matt || report.source.includes('golfwrx.com'))?'GolfWRX':'Golf Monthly');
+  let revised=false;
   const items=bagItems.map(c=>{
     const slot=c.spec_label || (c.category==='Driver'?'1W':'');
     const found=report.clubs.find(([label,head,loft,model,flex])=>
@@ -293,6 +342,7 @@ export function applyShaftReport(entry) {
       model===c.shaft_model && flex===c.shaft_flex);
     if (!found) return c;
     const shaft_model=report.reference ? found[5] : c.shaft_model+' '+found[5];
+    if (report.reviewNote && found[6]) revised=true;
     if (found[6]) return {...c,shaft_model,...found[6]};
     // The Hong Kong report lists 16.5° on the HL and 18° on the standard Triple Diamond.
     const rahm=profile.slug==='jon-rahm';
@@ -310,7 +360,12 @@ export function applyShaftReport(entry) {
       source_url:report.reference,checked_at:report.checkedAt ?? '2026-12-22T00:39:00Z',
       notes:verified.join('・')+'のシャフトモデルとフレックスを照合。'});
   }
-  if (report.supporting && !refs.some(s=>s.source_url===report.supporting.source_url)) {
+  if (revised) {
+    const index=refs.findIndex(s=>s.source_url===report.reference);
+    refs[index]={...refs[index],source_title:'用具別記録｜'+report.year+'年'+report.event+'｜'+publication,
+      notes:report.reviewNote,checked_at:fourthReview};
+  }
+  if (report.supporting && (!report.reviewNote || revised) && !refs.some(s=>s.source_url===report.supporting.source_url)) {
     refs.push({profile_id:profile.id,source_type:'article',checked_at:reviewedAt,...report.supporting});
   }
   if (matt && !refs.some(s=>s.source_url===blackDesert)) refs.push({

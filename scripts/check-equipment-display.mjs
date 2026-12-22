@@ -67,7 +67,9 @@ const sunagawa={profile:{slug:'kosuke-sunagawa',season_year:2026},
     {spec_label:'3W',model_name:'Qi4D Fairway Wood',loft_label:'15°',shaft_model:'SPEEDER NX GREEN',shaft_flex:'S'}]};
 const shinhan=applyShaftReport(sunagawa);
 assert.equal(shinhan.bagItems[0].shaft_model,'SPEEDER NX GOLD 60');
-assert.equal(shinhan.bagItems[1],sunagawa.bagItems[1]); // Reports disagree about 3W flex.
+assert.equal(shaftSummary(shinhan.bagItems[1]).text,'SPEEDER NX GREEN 60');
+assert.match(shinhan.sources.at(-1).notes,/硬さは保留/);
+assert.equal(shinhan.bagItems[1].shaft_flex,null); // Reports disagree about 3W flex.
 assert.deepEqual(applyShaftReport(shinhan),shinhan);
 const japanPro={profile:{slug:'yusaku-hosono',season_year:2026},
   sources:[{source_url:'https://news.golfdigest.co.jp/players/setting/18615/2026/1/'}],
