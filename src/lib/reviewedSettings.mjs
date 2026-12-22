@@ -288,12 +288,16 @@ export function reviewPackage(entry) {
 
 function reviewSetting(entry) {
   entry=datedBag(entry);
-  if(entry.profile.slug==='hideki-matsuyama' && entry.profile.summary?.startsWith('2026年3月28日公開のみんなのゴルフダイジェスト記事を主ソースに') &&
-      entry.bagItems[0]?.shaft_model==='Tour AD FI 80'){
+  if(entry.profile.slug==='hideki-matsuyama' && entry.profile.ball_name==='Srixon Z-STAR XV' &&
+      (entry.profile.summary?.startsWith('2026年3月28日公開のみんなのゴルフダイジェスト記事を主ソースに') ||
+       entry.profile.summary==='2021年マスターズ優勝。長年使用したドライバーシャフトをTour AD DIからFIに変更しました。') &&
+      entry.bagItems.some(c=>c.spec_label==='1W' && c.shaft_model==='Tour AD FI 80')){
+    const clubs=entry.bagItems.filter(c=>!(c.category==='Ball' && c.model_name==='Z-STAR XV'));
+    const notes={'1W':'シルバーフェース仕様。','3I':'コースに応じて入れ替える候補。','LW':'60°のヘッドを2°寝かせて使用。'};
     return {...entry,profile:{...entry.profile,feature_1:'2026年',feature_2:'WMフェニックス指定練習日',
-      feature_3:entry.bagItems.length+'本掲載',summary:'2021年マスターズ優勝。長年使用したドライバーシャフトをTour AD DIからFIに変更しました。'},
-      bagItems:entry.bagItems.map(c=>c.spec_label==='1W' && c.source_note?.endsWith('シルバーフェースのZXi LSプロト、Tour AD FI 80TX。')
-        ? {...c,source_note:'シルバーフェース仕様。みんなのゴルフダイジェスト（2026年3月28日公開）。'} : c)};
+      feature_3:clubs.length+'本掲載',summary:'練習日に撮影された入れ替え候補を含みます。ドライバーは長年使ったTour AD DIからFIに変更しました。'},
+      bagItems:clubs.map(c=>c.source_note?.startsWith('みんなのゴルフダイジェスト2026年3月28日公開記事で確認。WMフェニックス指定練習日')
+        ? {...c,source_note:notes[c.spec_label] ?? null} : c)};
   }
   const { profile } = entry;
   if(profile.slug==='nelly-korda' && profile.season_year===2026 && profile.summary?.startsWith('ネリー・コルダの2026年クラブセッティングを、2026年6月のTaylorMade公式'))return septemberKorda(entry);
