@@ -1,5 +1,42 @@
 // Numbers transcribed from the linked reports. Require the same bag, head and flex.
+const reviewedAt='2026-12-22T02:06:36Z';
 const reports = {
+  'ayako-kimura': {
+    year: 2025,
+    source: 'https://news.golfdigest.co.jp/players/setting/17038/2025/1/',
+    reference: 'https://www.alba.co.jp/articles/category/tour/jlpga/post/wz9-r--tir/',
+    publisher: 'ALBA Net', checkedAt: reviewedAt, event: '富士通レディース',
+    clubs: [
+      ['1W','ELYTE Triple Diamond MAX Driver','9°','SPEEDER NX BLACK','S','SPEEDER NX BLACK 50'],
+      ['3W','ELYTE Fairway Wood','15°','SPEEDER NX BLACK','S','SPEEDER NX BLACK 50'],
+      ['5W','ELYTE Tour Version Fairway Wood','18°','SPEEDER NX VIOLET','S','SPEEDER NX VIOLET 50'],
+    ],
+  },
+  'yusaku-hosono': {
+    year: 2026,
+    source: 'https://news.golfdigest.co.jp/players/setting/18615/2026/1/',
+    reference: 'https://www.alba.co.jp/articles/category/tour/jgto/post/nh43sjegzgyk/',
+    publisher: 'ALBA Net', checkedAt: reviewedAt, event: '日本プロゴルフ選手権',
+    clubs: [
+      ['1W','G440 LST Driver','10.5°','Tour AD GC','TX','Tour AD GC 6',
+        {loft_label:'10.5°→11.5°',source_note:'長さ44.75インチ。表示ロフト10.5°を1°寝かせ、11.5°に調整。日本プロでのALBA Netの取材で確認。'}],
+      ['4W','G440 MAX Fairway Wood','17°','Tour AD GC','X','Tour AD GC 7',
+        {shaft_flex:'TX',source_note:'日本プロの4W。GDOとALBA Netの両記事で硬さはTX。'}],
+      ['7W','G440 MAX Fairway Wood','21°','Tour AD GC','X','Tour AD GC 8',
+        {shaft_flex:'TX',source_note:'日本プロの7W。GDOとALBA Netの両記事で硬さはTX。'}],
+    ],
+  },
+  'shugo-imahira': {
+    year: 2026,
+    source: 'https://news.golfdigest.co.jp/players/setting/6535/2026/1/',
+    reference: 'https://www.golfdigest-minna.jp/_ct/17843914',
+    publisher: 'みんなのゴルフダイジェスト', checkedAt: reviewedAt, event: '東建ホームメイトカップ',
+    title: '2026年東建ホームメイトカップ撮影時のクラブ',
+    clubs: [
+      ['3W','コブラ KING LTDx LS','15°','Tour AD(ツアー エーディ)PT','X','Tour AD PT 7'],
+      ['5W','M5 フェアウェイウッド','19°','Tour AD(ツアー エーディ)TP','X','Tour AD TP 8'],
+    ],
+  },
   'mei-fukuda': {
     year: 2026,
     source: 'https://news.golfdigest.co.jp/players/setting/19170/2026/1/',
@@ -123,7 +160,14 @@ const reports = {
     publisher: 'ALBA Net',
     reference: 'https://www.alba.co.jp/articles/category/tour/jgto/post/6spgxp-p-sn/',
     event: '関西オープン',
+    supporting: {
+      source_title: 'Pro’s Choice Golf Shafts｜2026年関西オープン優勝者のシャフト',
+      source_url: 'https://proschoicegolfshafts.com/winner-of-the-japan-mens-jgto-kansai-open-golf-championship-was-playing-graphite-design/',
+      notes: '1WはTour AD GC 7（TX）、5WはTour AD DI 9（X）。',
+    },
     clubs: [
+      ['1W','GT3 Driver','9°','Tour AD GC','XXX','Tour AD GC 7',
+        {shaft_flex:'TX',source_note:'GDOはトリプルXと記載。関西オープン優勝時のALBA Netの取材と、5月19日のPro’s Choice Golf Shaftsの発表が一致するTXを採用。'}],
       ["3W","Qi10 Fairway Wood","15°","Diamana RF","X","Diamana RF 80"],
       ["5W","M5 Fairway Wood","19°","Tour AD DI","X","Tour AD DI 9"],
     ],
@@ -226,6 +270,16 @@ const checked = '2026-12-22T00:31:20Z';
 
 export function applyShaftReport(entry) {
   const {profile,bagItems,sources}=entry;
+  // The later interview does not establish April's tournament specifications.
+  if (profile.slug==='kota-kaneko' && profile.season_year===2026 &&
+      sources?.some(s=>s.source_url==='https://news.golfdigest.co.jp/players/setting/18407/2026/1/')) {
+    const url='https://www.golfdigest-minna.jp/_ct/17859516';
+    if (!sources.some(s=>s.source_url===url)) return {...entry,sources:[...sources,{
+      profile_id:profile.id,source_type:'article',source_url:url,checked_at:reviewedAt,
+      source_title:'用具別記録｜2026年8月22日公開・みんなのゴルフダイジェスト',
+      notes:'8月公開の取材では、1WのG440 MAXはVENTUS TR BLUE 6（X）。Qi4Dの3HLはVENTUS TR BLUE 7（X）、7Wと9WはVENTUS TR BLUE 9（X）です。東建ホームメイトカップでの番号は未確認です。',
+    }]};
+  }
   const report=reports[profile.slug];
   if (!report || profile.season_year!==report.year ||
       !sources?.some(s=>s.source_url===report.source)) return entry;
@@ -239,6 +293,7 @@ export function applyShaftReport(entry) {
       model===c.shaft_model && flex===c.shaft_flex);
     if (!found) return c;
     const shaft_model=report.reference ? found[5] : c.shaft_model+' '+found[5];
+    if (found[6]) return {...c,shaft_model,...found[6]};
     // The Hong Kong report lists 16.5° on the HL and 18° on the standard Triple Diamond.
     const rahm=profile.slug==='jon-rahm';
     const correction=rahm && slot==='3W' ? {loft_label:'16.5°'} :
@@ -251,9 +306,12 @@ export function applyShaftReport(entry) {
   if (report.reference && !refs.some(s=>s.source_url===report.reference)) {
     const verified=items.flatMap((c,i)=>c===bagItems[i]?[]:[c.spec_label || '1W']);
     refs.push({profile_id:profile.id,source_type:'article',
-      source_title:publication+'｜2026年'+report.event+' 優勝時のクラブ',
+      source_title:publication+'｜'+(report.title || report.year+'年'+report.event+' 優勝時のクラブ'),
       source_url:report.reference,checked_at:report.checkedAt ?? '2026-12-22T00:39:00Z',
       notes:verified.join('・')+'のシャフトモデルとフレックスを照合。'});
+  }
+  if (report.supporting && !refs.some(s=>s.source_url===report.supporting.source_url)) {
+    refs.push({profile_id:profile.id,source_type:'article',checked_at:reviewedAt,...report.supporting});
   }
   if (matt && !refs.some(s=>s.source_url===blackDesert)) refs.push({
     profile_id:profile.id,source_type:'article',source_title:'GolfWRX｜2024年ブラックデザート選手権 優勝時の用具',

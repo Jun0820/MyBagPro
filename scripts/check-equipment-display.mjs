@@ -69,3 +69,17 @@ const shinhan=applyShaftReport(sunagawa);
 assert.equal(shinhan.bagItems[0].shaft_model,'SPEEDER NX GOLD 60');
 assert.equal(shinhan.bagItems[1],sunagawa.bagItems[1]); // Reports disagree about 3W flex.
 assert.deepEqual(applyShaftReport(shinhan),shinhan);
+const japanPro={profile:{slug:'yusaku-hosono',season_year:2026},
+  sources:[{source_url:'https://news.golfdigest.co.jp/players/setting/18615/2026/1/'}],
+  bagItems:[{spec_label:'4W',model_name:'G440 MAX Fairway Wood',loft_label:'17°',shaft_model:'Tour AD GC',shaft_flex:'X'}]};
+const hosono=applyShaftReport(japanPro);
+assert.equal(shaftSummary(hosono.bagItems[0]).text,'Tour AD GC 7 ／ TX');
+assert.deepEqual(applyShaftReport(hosono),hosono);
+const differentEvent={...japanPro,sources:[]};
+assert.equal(applyShaftReport(differentEvent),differentEvent);
+const kaneko={profile:{slug:'kota-kaneko',season_year:2026},
+  sources:[{source_url:'https://news.golfdigest.co.jp/players/setting/18407/2026/1/'}],bagItems:[]};
+const august=applyShaftReport(kaneko);
+assert.equal(august.bagItems,kaneko.bagItems);
+assert.equal(august.sources.length,2);
+assert.deepEqual(applyShaftReport(august),august);
