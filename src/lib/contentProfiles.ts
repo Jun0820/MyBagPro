@@ -208,10 +208,26 @@ const typeLabelMap: Record<SettingProfileRow['profile_type'], PublicSettingProfi
 
 // A tour average or an unqualified legacy head_speed_mps is not a measured peak.
 type SpeedRecord = { mps: number; context: string; url: string };
+const mphToMps = (mph: number) => Number((mph * 0.44704).toFixed(1));
 const speedRecords = new Map<string, SpeedRecord>([
+  ['taiga-semikawa', {
+    mps: 56,
+    context: '2022年・JGAナショナルチームの練習時',
+    url: 'https://www.golfpartner.jp/shop/t/t189048/',
+  }],
+  ['cameron-young', {
+    mps: mphToMps(130.04),
+    context: '2022年3月時点・PGAツアー計測（タイトリスト公表）',
+    url: 'https://www.titleist.com/teamtitleist/sea/b/blog/posts/cameron-young-tsi-driver-success',
+  }],
+  ['tiger-woods', {
+    mps: mphToMps(129.2),
+    context: '2018年3月・バルスパー選手権 第3日14番',
+    url: 'https://www.golfchannel.com/news/tt-postscript-swinging-fast-and-moving',
+  }],
   // The video shows 130.3 mph. Fernandes reported 131.4 mph two swings later.
   ['hideki-matsuyama', {
-    mps: Number((131.4 * 0.44704).toFixed(1)),
+    mps: mphToMps(131.4),
     context: '2022年7月公開・練習時（投稿者報告）',
     url: 'https://www.golfdigest-minna.jp/_ct/17559600',
   }],
