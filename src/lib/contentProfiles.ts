@@ -215,6 +215,16 @@ const speedRecords = new Map<string, SpeedRecord>([
     context: '2022年1月公開・本人の練習動画内の最高値（14分17秒）',
     url: 'https://www.youtube.com/watch?v=Z2kaPMK86EE&t=857s',
   }],
+  ['shun-niimura', {
+    mps: 55.1,
+    context: '2026年1月公開・Qi4D試打動画内の最高値（5分57秒）',
+    url: 'https://www.youtube.com/watch?v=XPjfc0qRYdM&t=357s',
+  }],
+  ['ayaka-furue', {
+    mps: 40.6,
+    context: '2024年3月公開・B3 SD試打動画内の最高値（3分6秒）',
+    url: 'https://www.youtube.com/watch?v=M5PjbUpJX7I&t=186s',
+  }],
   ['tony-finau', {
     mps: mphToMps(138),
     context: '2020年4月公開・過去1年の通常長ドライバー（本人談）',

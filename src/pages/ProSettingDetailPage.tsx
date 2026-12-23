@@ -202,7 +202,7 @@ const shortenTagline = (tagline: string) =>
   tagline
     .replace(/^\d{4}年取材・/, '')
     .replace(/^\d{4}年掲載・/, '')
-    .replace(/注目セッティング/g, '注目')
+    .replace(/が際立つ(?:注目|発信者)セッティング$/, '')
     .trim();
 
 const formatBirthplace = (birthplace?: string | null, nationality?: string | null) => {
@@ -579,11 +579,11 @@ export const ProSettingDetailPage = () => {
     { label: '生年月日', value: setting.birthDate || EMPTY_LABEL },
     { label: '出身地', value: formatBirthplace(setting.birthplace, setting.nationality) },
     { label: '契約', value: setting.contractDisplay },
-  ];
+  ].filter(fact => fact.value && fact.value !== EMPTY_LABEL);
   const statCards = [
     { label: '平均スコア', value: formatStatLabel(setting.averageScore) },
     { label: 'ベストスコア', value: formatStatLabel(setting.bestScore) },
-  ];
+  ].filter(stat => stat.value !== EMPTY_LABEL);
   const dataFreshnessItems = buildDataFreshnessItems(setting);
   const datedHeadline = /^20\d{2}年/.test(setting.strengths[0]) && setting.strengths[2]?.endsWith('本掲載')
     ? setting.strengths.slice(1).join('｜') : undefined;
@@ -613,16 +613,18 @@ export const ProSettingDetailPage = () => {
   const distanceTitle = useEstimates ? '目安' : mode==='carry' ? 'キャリー' : '総距離';
   return (
     <div className="mx-auto min-h-screen max-w-6xl pb-12 [overflow-wrap:anywhere]">
-      <nav className="mb-2 flex items-center justify-between text-sm font-bold text-emerald-800">
+      <nav className="mb-2 flex flex-wrap items-center justify-between gap-1 text-sm font-bold text-emerald-800 max-[360px]:text-xs">
         <Link to={listPath} replace={Boolean(listQuery)} className="flex min-h-11 items-center gap-1"><ArrowLeft size={16}/>{listQuery?'検索結果に戻る':'選手一覧'}</Link>
-        {setting.sources.length>0 && <a href="#sources" className="flex min-h-11 items-center">出典を見る ↓</a>}
+        {setting.clubs.length>0 && <a href="#clubs" className="inline-flex min-h-11 items-center rounded-lg bg-emerald-800 px-3 text-white hover:bg-emerald-900"
+          onClick={()=>trackEvent('jump_to_clubs',{profile_slug:setting.slug,source_page:'pro_setting_detail'})}>番手表へ ↓</a>}
+        {setting.sources.length>0 && <a href="#sources" className="flex min-h-11 items-center">出典へ ↓</a>}
       </nav>
       <header className="flex items-center gap-3 sm:gap-5">
         {visuals.portraitMedia && <img className="h-16 w-16 shrink-0 rounded-full bg-slate-100 object-cover object-top md:h-20 md:w-20"
           src={visuals.portraitMedia.src} alt={visuals.portraitMedia.alt}
           onError={e=>{e.currentTarget.hidden=true;}}/>}
         <div className="min-w-0">
-          <div className="text-xs font-bold text-emerald-800">{setting.categoryLabel}　{dataFreshnessItems[0].value}</div>
+          <div className="text-xs font-bold text-emerald-800"><Link className="underline underline-offset-2" to={`/pros?category=${setting.category}`}>{setting.categoryLabel}</Link>　{dataFreshnessItems[0].value}</div>
           <h1 className="my-1 text-2xl font-black leading-tight tracking-tight md:text-4xl">{setting.name}</h1>
           <p className="text-sm font-bold leading-5 text-slate-700">{compactTagline}</p>
         </div>
@@ -639,52 +641,28 @@ export const ProSettingDetailPage = () => {
           <EquipmentShops slug={setting.slug} name={setting.name} ball={setting.ball}/>
         </details>
       )}
-      <section className="my-2 border-b border-slate-200">
-        <h2 className="pt-3 text-sm font-bold text-emerald-800">プロフィール・スコア</h2>
-        <div className="mb-3 rounded-xl bg-white p-4">
-          <p className="text-sm text-slate-600">{setting.kanaName}　{setting.type} {setting.age ? setting.age+'歳' : ''}</p>
-          {!!setting.clubs.length && setting.summary !== highlight?.text && <p className="mt-2 text-sm leading-6">{setting.summary}</p>}
-          <dl className="mt-3 grid grid-cols-2 gap-2 md:mt-4 md:grid-cols-3">
-            {profileFacts.map((fact) => (
-              <div key={fact.label} className="rounded-[1rem] border border-slate-100 bg-slate-50 px-3 py-2.5 md:rounded-2xl">
-                <dt className="text-[10px] font-black tracking-[0.14em] text-slate-600">{fact.label}</dt>
-                <dd className="mt-1 text-sm font-black leading-5 text-slate-900">{fact.value}</dd>
-              </div>
-            ))}
-          </dl>
-
-          <dl className="mt-3 flex flex-wrap gap-4">
-            {setting.speedRecord && <div>
-              <dt className="text-xs text-slate-600">ヘッドスピード（MAX）</dt>
-              <dd className="font-bold">{setting.headSpeed}</dd>
-              <dd><a className="text-xs text-emerald-800 underline" href={setting.speedRecord.url} target="_blank" rel="noopener noreferrer">{setting.speedRecord.context}</a></dd>
-            </div>}
-            {statCards.map(card=><div key={card.label}><dt className="text-xs text-slate-600">{card.label}</dt><dd className="font-bold">{card.value}</dd></div>)}
-          </dl>
-          <div className="mt-3 flex flex-wrap gap-2 md:mt-4">
-            <button
-              onClick={() => navigate(`/pros?category=${setting.category}`)}
-              className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-black text-emerald-900 transition hover:bg-emerald-100 md:text-sm"
-            >
-              {setting.categoryLabel}
-            </button>
-            <button
-              onClick={() => navigate(listPath)}
-              className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-black text-emerald-900 transition hover:bg-emerald-100 md:text-sm"
-            >
-              一覧で探す
-            </button>
-            {relatedArticles.length > 0 && (
-              <button
-                onClick={openRelatedArticles}
-                className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-black text-emerald-900 transition hover:bg-emerald-100 md:text-sm"
-              >
-                関連記事を開く
-              </button>
-            )}
-          </div>
+      <section className="my-3 rounded-xl border border-slate-200 bg-white px-3 pb-3 md:px-5">
+        <div className="flex min-h-11 items-center justify-between gap-1">
+          <h2 className="text-sm font-bold text-emerald-900">プロフィール・スコア</h2>
+          {relatedArticles.length > 0 && <button type="button" onClick={openRelatedArticles}
+            className="min-h-11 text-sm font-bold text-emerald-800 hover:underline">関連記事 ↓</button>}
         </div>
-
+        <p className="text-sm text-slate-600">{setting.kanaName}　{setting.type} {setting.age ? setting.age+'歳' : ''}</p>
+        {!!setting.clubs.length && setting.summary !== highlight?.text && <p className="mt-1 text-sm leading-6">{setting.summary}</p>}
+        <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-2 border-t border-slate-100 pt-2 md:gap-x-8">
+          {[...profileFacts,...statCards].map(fact=>
+            <div key={fact.label}>
+              <dt className="text-xs text-slate-600">{fact.label}</dt>
+              <dd className="text-sm font-bold leading-5 text-slate-900">{fact.value}</dd>
+            </div>)}
+          {setting.speedRecord && <div>
+            <dt className="text-xs text-slate-600">ヘッドスピード（MAX）</dt>
+            <dd className="flex flex-wrap items-baseline gap-x-2">
+              <span className="text-sm font-bold">{setting.headSpeed}</span>
+              <a className="text-xs text-emerald-800 underline" href={setting.speedRecord.url} target="_blank" rel="noopener noreferrer">{setting.speedRecord.context}</a>
+            </dd>
+          </div>}
+        </dl>
       </section>
       {observations.length > 0 && (
         <details className="mb-3 rounded-lg bg-emerald-50 px-3 text-emerald-950" open={!setting.clubs.length}>
@@ -716,7 +694,6 @@ export const ProSettingDetailPage = () => {
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-black md:text-2xl">{setting.seasonYear ? setting.seasonYear+'年の' : ''}クラブセッティング</h2>
-            {useEstimates && youtubeSource && <a className="py-1 text-sm font-bold text-emerald-800 underline" href={youtubeSource.url} target="_blank" rel="noopener noreferrer">本人の解説動画 ↗</a>}
             {hasCarry && hasTotal && (
             <div className="inline-flex self-start rounded-full bg-slate-100 p-1 ring-1 ring-slate-200">
               {[
@@ -757,6 +734,7 @@ export const ProSettingDetailPage = () => {
                 aria-pressed={showShafts} onClick={()=>setShowShafts(!showShafts)}>
                 {showShafts?'シャフトを隠す':'シャフトを一覧表示'}
               </button>}
+            {useEstimates && youtubeSource && <a className="inline-flex min-h-11 items-center py-1 text-sm font-bold text-emerald-800 underline" href={youtubeSource.url} target="_blank" rel="noopener noreferrer">本人の解説動画 ↗</a>}
             {featured ? <Link to={'/articles/'+featured.article}
               className="inline-flex min-h-11 items-center gap-2 py-1 leading-5 hover:underline"
               onClick={()=>trackEvent('article_journey_click',{source_page:'pro_setting_detail',profile_slug:setting.slug,
@@ -858,7 +836,7 @@ export const ProSettingDetailPage = () => {
                         onClick={event => {
                           const row = event.currentTarget;
                           toggleClubDetails(clubKey);
-                          if (!isExpanded && numberSearch && window.matchMedia('(max-width:767px)').matches) {
+                          if (!isExpanded && compact && window.matchMedia('(max-width:767px)').matches) {
                             // Keep the selected row below the header and the shop choices above the bottom nav.
                             requestAnimationFrame(() => {
                               if (row.getAttribute('aria-expanded') !== 'true') return;
