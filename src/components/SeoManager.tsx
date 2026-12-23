@@ -1,3 +1,4 @@
+import {playerSeo} from '../lib/profileHighlights.mjs';
 import { catalogDescription } from '../lib/driverCatalog.mjs';
 import buy from '../data/qi4d-buy.json';
 import { driverGuides } from '../lib/driverGuides.mjs';
@@ -213,10 +214,8 @@ export const SeoManager = () => {
         if (!slug) return;
         const profile = await fetchPublishedSettingProfileBySlug(slug);
         if (cancelled || !profile) return;
-        const yearLabel = profile.seasonYear ? `${profile.seasonYear}年` : '';
         applySeo({
-          title: profile.clubs.length ? `${profile.name} クラブセッティング ${yearLabel}｜掲載クラブと出典` : profile.name + ' プロフィール',
-          description: profile.summary,
+          ...playerSeo(profile),
           path: `/pros/${slug}`,
           keywords: [
             `${profile.name} クラブセッティング`,

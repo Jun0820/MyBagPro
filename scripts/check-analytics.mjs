@@ -1,3 +1,4 @@
+import {playerSeo} from '../src/lib/profileHighlights.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -53,6 +54,7 @@ async function seoFixture(path, fetchContent) {
   const document={title:''};
   const location={pathname:path,key:'navigation-1'};
   const context={exports:{}, document, window:{setTimeout: fn=>{timers.set(++timerId,fn);return timerId;},clearTimeout:id=>timers.delete(id)}, require:id=>({
+    '../lib/profileHighlights.mjs':{playerSeo},
     '../lib/driverCatalog.mjs':{catalogDescription:'Drivers'},
     '../lib/driverGuides.mjs':{driverGuides:[]},
     '../data/qi4d-buy.json':{default:{path:'/clubs/drivers/qi4d-buy'}},
@@ -73,6 +75,10 @@ async function seoFixture(path, fetchContent) {
 }
 const article=await seoFixture('/articles/example',async()=>({title:'Actual article',excerpt:'Description'})); await article.flush();
 assert.equal(article.sends.length,1); assert.equal(article.sends[0][1],'Actual article | MyBagPro');
+const player=await seoFixture('/pros/example',async()=>({name:'選手',slug:'example',seasonYear:2026,summary:'テスト',clubs:[{category:'Driver',model:'G440 MAX',brand:'PING',specLabel:'1W'}]}));
+await player.flush();
+assert.equal(player.sends.length,1);
+assert.equal(player.sends[0][1],'選手 クラブセッティング 2026年｜1WはPING G440 MAX | MyBagPro');
 const failed=await seoFixture('/pros/example',async()=>{throw Error('offline')}); await failed.flush(); assert.equal(failed.sends.length,1);
 let resolve;
 const stale=await seoFixture('/articles/old',()=>new Promise(r=>{resolve=r})); stale.cleanup(); resolve({title:'Old article'}); await stale.flush(); assert.equal(stale.sends.length,0); assert.equal(stale.timers.size,0);

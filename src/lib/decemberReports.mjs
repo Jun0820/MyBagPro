@@ -4,6 +4,29 @@ import { tourReports } from './tourReports.mjs';
 export const decemberReports = {
   ...tourReports,
   ...videoReports,
+  'hideki-matsuyama': {
+    period: '2026年11月19日',
+    event: 'ダンロップフェニックス初日',
+    year: 2026,
+    checked: '2026-12-23T06:49:00Z',
+    ball: 'SRIXON Z-STAR XV（2025）',
+    title: '松山英樹がZXi MBに替えたのは何番？ ダンロップフェニックスの14本',
+    summary: '2026年11月のダンロップフェニックス初日、松山英樹は4番から9番までをZ-FORGED IIからZXi MBに変更。9番の次はセットのPWを入れず、48°のRTX4 フォージドにつなぎました。',
+    detail: '## 4番から9番まで、ソール形状はどう変わった？\n\nGDOの現地取材によると、前のZ-FORGED IIはソールを平らに仕上げた試作品でした。新しいZXi MBもフラットなソールを採用。背面のくぼみがなくなった一方で、地面に接する部分には共通点があります。\n\n## 9番の下は4°刻み\n\n48°、52°、56°、60°の4本がクリーブランド RTX4 フォージドです。アイアンから56°まではダイナミックゴールド ツアーイシューのS400。60°だけはX100です。\n\n## 1Wから4番アイアンまでのつなぎ方\n\n1WはZXi RKT LS（9.5°）。3WはQi10（15°）、5WはZXi RKT D（18°）で、次が4番アイアンです。3Wと5Wはヘッドのメーカーが異なりますが、シャフトはいずれもツアーAD DIのTXです。\n\n## 取材時点について\n\n春の練習日に撮影された入れ替え候補を含む構成から、11月19日の試合で確認された14本へ更新しました。距離とシャフトのモデル番号は以前の記録から引き継いでいません。',
+    sources: [
+      ['article','GDO｜ダンロップフェニックス初日の14本（2026年11月20日公開）','https://news.golfdigest.co.jp/news/tgt/jgto/article/197373/1/'],
+      ['article','みんなのゴルフダイジェスト｜変更前のWMフェニックス練習日（2026年3月28日公開）','https://www.golfdigest-minna.jp/_ct/17830112']
+    ],
+    clubNotes: {'1W':'シャフトはプロトタイプ。モデル番号は未確認です。','3W':'ブラックカラーのツアーAD DI。','5W':'ディープフェースのD仕様。'},
+    clubs: [
+      ['1W','SRIXON','ZXi RKT LS','9.5°','Tour AD FI','TX'],
+      ['3W','TaylorMade','Qi10','15°','Tour AD DI','TX'],
+      ['5W','SRIXON','ZXi RKT D','18°','Tour AD DI','TX'],
+      ...[4,5,6,7,8,9].map(n=>[n+'I','SRIXON','ZXi MB',null,'Dynamic Gold Tour Issue','S400']),
+      ...['48°','52°','56°','60°'].map(n=>[n,'Cleveland','RTX4 フォージド',n,'Dynamic Gold Tour Issue',n==='60°'?'X100':'S400']),
+      ['PT','Scotty Cameron','タイムレス プロトタイプ']
+    ],
+  },
   'yuji-igarashi': {
     period: "2025年5月1日",
     event: "ALBA取材記事",

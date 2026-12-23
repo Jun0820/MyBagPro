@@ -1,4 +1,4 @@
-import {profileHighlight} from '../lib/profileHighlights.mjs';
+import {profileHighlight,playerSeo} from '../lib/profileHighlights.mjs';
 import {DriverProductLink} from '../components/DriverProductLink';
 import { clubLabel, shaftSummary, ballLabel } from '../lib/equipmentDisplay.mjs';
 import {ProductPhotos} from '../components/ProductPhotos';
@@ -379,12 +379,10 @@ export const ProSettingDetailPage = () => {
       return;
     }
 
-    const seasonLabel = setting.seasonYear ? `${setting.seasonYear}年` : '';
     const seoClubNames = setting.clubs
       .map((club) => [club.brand, club.model].filter(Boolean).join(' '))
       .filter(Boolean);
-    const seoTitle = !setting.clubs.length ? setting.name + " プロフィール" : `${setting.name} クラブセッティング ${seasonLabel}｜${highlight?.suffix || '掲載クラブと出典'}`;
-    const seoDescription = highlight ? setting.name+'のクラブセッティング。'+highlight.text : setting.summary;
+    const {title:seoTitle,description:seoDescription}=playerSeo(setting);
     const seoImage = getProfileVisuals(setting.slug, setting.instagramHandle).hero;
 
     applySeo({

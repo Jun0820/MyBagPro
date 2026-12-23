@@ -1,3 +1,4 @@
+import {clubLabel} from './equipmentDisplay.mjs';
 // Only use these headlines for the reviewed source editions.
 import {december18} from './december18.mjs';
 const editions = {
@@ -61,4 +62,25 @@ export function profileHighlight(slug,year,summary){
 }
 export function bagLink(article,slug){
   return (Object.hasOwn(editions,slug)||Object.hasOwn(december18,slug)) && article===slug+'-2026-setting-update';
+}
+
+// Use the same title for the initial HTML, the detail component and route changes.
+export function playerSeo({slug,name,seasonYear,summary,clubs}) {
+  const highlight=profileHighlight(slug,seasonYear,summary);
+  const description=highlight ? name+'のクラブセッティング。'+highlight.text : summary || '使用クラブ確認中';
+  if (!clubs.length) return {title:name+' プロフィール',description};
+  const year=seasonYear ? ' '+seasonYear+'年' : '';
+  let suffix=highlight?.suffix;
+  if(!suffix && seasonYear && !/推定|媒体間で相違|候補|型番未確認|1W未確認/.test(summary)){
+    const drivers=clubs.filter(c=>c.category==='Driver' && ['','1W'].includes(c.specLabel??c.spec_label??''));
+    if(drivers.length===1){
+      const label=clubLabel(drivers[0]);
+      if(label.model && !/mini|ミニ|不明|未確認|非公表|相違|調査中|^[-ー]$/i.test(label.full)){
+        suffix='1Wは'+label.full;
+        if(slug==='hideki-matsuyama' && label.model==='ZXi RKT LS' && clubs.length===14 && summary.startsWith('2026年11月のダンロップフェニックス初日'))suffix='ZXi RKT LSとZXi MBの14本';
+        if(slug==='aoki-serena' && summary.includes('開幕戦では9W'))suffix='開幕戦の9Wと3本のUT';
+      }
+    }
+  }
+  return {title:name+' クラブセッティング'+year+'｜'+(suffix||'掲載クラブと出典'),description};
 }

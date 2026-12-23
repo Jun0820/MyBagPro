@@ -195,6 +195,8 @@ function reviewedQuery(slug,c){
 }
 
 export function retailNotice(slug,c){
+  if(slug==='hideki-matsuyama' && (c.model==='ZXi MB' || c.model.includes('プロトタイプ') || c.model==='ZXi RKT D'))
+    return '試合と同じ仕様の市販品を確認できないため、購入先は掲載していません。';
   if(slug==='aoki-serena' && c.brand==='SRIXON' && c.model.includes('型番未確認'))
     return '型番を確認できていないため、購入先の掲載を保留しています。';
   if(slug==='ko-kurabayashi' && c.category==='Wedge' && c.specLabel==='58°')return 'バウンスを本人用に調整したため、市販品へのリンクは掲載していません。';
