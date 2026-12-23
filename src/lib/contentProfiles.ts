@@ -210,6 +210,16 @@ const typeLabelMap: Record<SettingProfileRow['profile_type'], PublicSettingProfi
 type SpeedRecord = { mps: number; context: string; url: string };
 const mphToMps = (mph: number) => Number((mph * 0.44704).toFixed(1));
 const speedRecords = new Map<string, SpeedRecord>([
+  ['mikumu-horikawa', {
+    mps: 50.5,
+    context: '2022年1月公開・本人の練習動画内の最高値（14分17秒）',
+    url: 'https://www.youtube.com/watch?v=Z2kaPMK86EE&t=857s',
+  }],
+  ['tony-finau', {
+    mps: mphToMps(138),
+    context: '2020年4月公開・過去1年の通常長ドライバー（本人談）',
+    url: 'https://golf.com/news/tony-finau-longest-driver-pga-tour/',
+  }],
   ['taiga-semikawa', {
     mps: 56,
     context: '2022年・JGAナショナルチームの練習時',
