@@ -78,6 +78,7 @@ for(const [model,id] of [['G440 MAX','10878168001'],['G440 K','10901500701'],['G
   assert.equal(url.searchParams.get('vc_url'),'https://www.supersports.com/ja-jp/golf/products/B-'+id+'/');
   assert.equal(item.pixel,partnerOffers(host).Victoria.pixel);
   assert.match(item.note,/ALTA J CB BLUE/);
+  assert.ok(item.text.endsWith(model+'の現在の価格を見る'));
   for(const loft of ['9°','','10.5°(+1°)'])assert.equal(driverProduct(host,'PING',model,loft),null);
   assert.equal(driverProduct('golfid.jp','PING',model,'10.5°'),null);
 }
@@ -95,6 +96,7 @@ for(const [model,id] of [
   const term=model+' 2025 ゴルフボール';
   assert.equal(comparisonItem(host,term).url,'https://item.rakuten.co.jp/himaraya/'+id+'/');
   assert.equal(comparisonItem(host,term).spec,'12球');
+  assert.match(comparisonItem(host,term).label,/12球入りの現在の価格を見る$/);
   assert.equal(comparisonItem('golfid.jp',term),null);
   for(const year of ['',' 2023',' 2027',' レフトダッシュ 2025'])
     assert.equal(comparisonItem(host,model+year+' ゴルフボール'),null);
@@ -102,6 +104,7 @@ for(const [model,id] of [
 for(const spec of ['52-10-SG','54-10-CG','58-10-CG']){
   const item=comparisonItem(host,'Callaway X FORGED ウェッジ 2026 '+spec.slice(0,2)+'°');
   assert.equal(item.spec,spec);
+  assert.ok(item.label.endsWith(spec.slice(0,2)+'°の現在の価格を見る'));
   assert.equal(item.url,'https://item.rakuten.co.jp/callawaygolf/bp_012141_ns950/');
 }
 assert.equal(comparisonItem(host,'Callaway X FORGED ウェッジ 2026 56°'),null);

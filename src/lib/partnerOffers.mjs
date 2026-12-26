@@ -45,7 +45,7 @@ export function driverProduct(host,brand,model,loft){
   if(!partners)return null;
   if(brand==='TaylorMade' && model==='Qi4D' && ['9°','10.5°'].includes(loft)){
     const item=officialProduct(host,'Driver','TaylorMade Qi4D Core');
-    return {...item,text:'テーラーメイド公式でQi4D ドライバーを見る',
+    return {...item,text:'テーラーメイド公式でQi4D ドライバーの現在の価格を見る',
       note:'公式サイトで'+loft+'を選び、左右とシャフトをご確認ください。'};
   }
   const code=victoriaDrivers.get(model);
@@ -53,7 +53,7 @@ export function driverProduct(host,brand,model,loft){
   const {shop,label,pixel}=partners.Victoria;
   return {shop,label,pixel,title:model,
     href:'//ck.jp.ap.valuecommerce.com/servlet/referral?sid=3789994&pid=892777827&vc_url=https%3A%2F%2Fwww.supersports.com%2Fja-jp%2Fgolf%2Fproducts%2FB-'+code+'%2F',
-    text:'ヴィクトリアゴルフで'+model+'を見る',
+    text:'ヴィクトリアゴルフで'+model+'の現在の価格を見る',
     note:'市販例　10.5°・ALTA J CB BLUE。左右と硬さは商品ページでご確認ください。'};
 }
 
@@ -75,12 +75,12 @@ export function comparisonItem(host,term){
     if(!id)return null;
     return {url:'https://item.rakuten.co.jp/himaraya/'+id+'/',kind:'golf_ball',spec:'12球',
       note:'2025年モデル・12球入り。ダース箱が付かない場合があります。',
-      label:'ヒマラヤ楽天市場店で12球入りを見る'};
+      label:'ヒマラヤ楽天市場店で12球入りの現在の価格を見る'};
   }
   const loft=term.match(/^Callaway X FORGED ウェッジ 2026 (52°|54°|58°)$/)?.[1];
   const spec=grinds.get(loft);
   if(!spec)return null;
   return {url:'https://item.rakuten.co.jp/callawaygolf/bp_012141_ns950/',kind:'wedge',spec,
     note:'右用・N.S.PRO 950GH neo（S）。商品ページで「'+spec+'」を選んでください。',
-    label:'キャロウェイ公式 楽天市場店で'+loft+'を選ぶ'};
+    label:'キャロウェイ公式 楽天市場店で'+loft+'の現在の価格を見る'};
 }

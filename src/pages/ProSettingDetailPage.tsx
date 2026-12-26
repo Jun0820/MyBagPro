@@ -940,7 +940,7 @@ export const ProSettingDetailPage = () => {
                               onClick={()=>trackEvent('click_affiliate_shop',{...search.params,profile_slug:setting.slug,
                                 shop_layout:layout,source_page:'pro_setting_detail_fairway',shop_id:'RAKUTEN',shop_name:'楽天市場',
                                 model_name:club.model,club_category:club.category,destination_type:'product'})}>
-                              キャロウェイ公式 楽天市場店で{club.specLabel}を見る ↗
+                              キャロウェイ公式 楽天市場店で{club.specLabel}の現在の価格を見る ↗
                             </a>
                           </div>}
                             {isDriver && club === driverClub && driverDetail ? (

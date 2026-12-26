@@ -172,7 +172,7 @@ export const RakutenProductCard: React.FC<RakutenProductCardProps> = ({
 
                 <div className="pt-2 inline-flex items-center gap-1 rounded-full bg-[#166534]/10 px-2 py-1 text-xs font-black text-[#166534]">
                     <ShoppingBag size={12} />
-                    楽天で見る
+                    楽天市場で現在の価格を見る
                 </div>
             </div>
         </a>

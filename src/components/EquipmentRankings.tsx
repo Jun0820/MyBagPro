@@ -97,7 +97,7 @@ function RankRow({name,list,kind,rank,peak}:{name:string;list:PublicSettingProfi
             href={official.href} target="_blank" rel="sponsored nofollow noopener"
             onClick={e=>trackShopLink(e.currentTarget,{...fields,shop_id:official.shop,shop_name:official.label,destination_type:'product',club_spec:option||'unspecified'})}>
             <img src={official.pixel} width="0" height="1" alt=""/>
-            <span>テーラーメイド公式で<wbr/>{official.title}を見る ↗</span>
+            <span>テーラーメイド公式で<wbr/>{official.title}の現在の価格を見る ↗</span>
           </a>
           {option && <p className="mt-1 text-xs leading-5 text-slate-600">公式サイトで{option}を選び直してください。</p>}
         </div>}

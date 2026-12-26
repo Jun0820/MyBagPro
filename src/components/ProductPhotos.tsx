@@ -39,8 +39,8 @@ export function ProductPhotos({article,profile,model}:Props) {
     {article==='g440-max-105-shaft-length' && <p className="text-center text-xs leading-5 text-slate-600">市販ヘッドの写真です。リンク先でロフトとシャフトを確認してください。</p>}
     {article==='zxi-ls-9-vs-10-5-pros' && <p className="text-center text-xs leading-5 text-slate-600">市販モデルのソール写真。ロフト別の検索は記事下にあります。</p>}
     <div className={profile || visible.length===1?'mx-auto max-w-[212px]':visible.length===3?'mx-auto grid grid-cols-3':'mx-auto grid max-w-[608px] grid-cols-2'}>
-      {visible.map(name=><figure key={name} className="min-w-0 text-center">
-        <div className="aspect-square p-0.5 [&_a]:block [&_img]:mx-auto [&_img]:h-auto [&_img]:max-w-full" role="group" aria-label={name+'の製品写真。楽天市場の商品ページを開く'}
+      {visible.map(name=><figure key={name} className="relative min-w-0 text-center">
+        <div className="aspect-square p-0.5 [&_a]:block [&_a]:after:absolute [&_a]:after:inset-0 [&_a]:after:z-10 [&_a]:after:content-[''] [&_a]:focus-visible:after:ring-2 [&_img]:mx-auto [&_img]:h-auto [&_img]:max-w-full" role="group" aria-label={name+'の製品写真。楽天市場で現在の価格を見る'}
           onErrorCapture={()=>setFailed(true)}
           onClick={e=>{
             if(!(e.target instanceof Element && e.target.closest('a'))) return;
@@ -52,7 +52,9 @@ export function ProductPhotos({article,profile,model}:Props) {
             });
           }}
           dangerouslySetInnerHTML={{__html:photos[name].trim()}} />
-        <figcaption className="pb-2 text-xs font-bold text-slate-900 min-[380px]:text-sm md:text-base">{name}</figcaption>
+        <figcaption className="pb-2 text-xs font-bold text-slate-900 min-[380px]:text-sm md:text-base">{name}
+          <span className="block py-1 text-xs leading-5 text-emerald-900 underline underline-offset-4">現在の価格を見る</span>
+        </figcaption>
       </figure>)}
     </div>
     {profile && <p className="pb-2 text-center text-xs leading-5 text-slate-600">市販モデルの写真。選手の使用仕様とは異なる場合があります。</p>}
