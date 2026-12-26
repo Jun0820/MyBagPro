@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { trackEvent, trackShopLink } from '../lib/analytics';
-import { getAffiliateUrl } from '../utils/affiliate';
+import { getAffiliateUrl, type driverListing } from '../utils/affiliate';
 
 const shops = [
   ['RAKUTEN', '楽天市場', 'bg-[#bf0000]'],
@@ -12,6 +12,7 @@ type Props = {
   brand: string;
   term: string;
   compact: boolean;
+  listing?: ReturnType<typeof driverListing>;
   fields: Record<string, string>;
 };
 
@@ -33,8 +34,8 @@ function driverCopy() {
   return fallbackCopy;
 }
 
-export function ClubShopLinks({ brand, term, compact, fields }: Props) {
-  const [copy] = useState(() => !compact && fields.club_category === 'Driver' &&
+export function ClubShopLinks({ brand, term, compact, fields, listing }: Props) {
+  const [copy] = useState(() => !listing && !compact && fields.club_category === 'Driver' &&
     /^(www\.)?mybagpro\.jp$/.test(window.location.hostname) ? driverCopy() : null);
   const action = copy === 'price' ? 'で価格を調べる' : 'で検索';
   const group = useRef<HTMLDivElement>(null);
@@ -54,21 +55,25 @@ export function ClubShopLinks({ brand, term, compact, fields }: Props) {
     return () => observer.disconnect();
   }, [fields, copy]);
 
-  return <div ref={group} data-club-shops="" role="group" aria-label="販売店で検索"
-    className={compact ? 'mt-2 grid grid-cols-3 gap-1.5' : 'mt-3 grid gap-2 sm:grid-cols-3'}>
-    {shops.map(([id, name, color]) => (
-      <a key={id} href={getAffiliateUrl(brand, term, id)}
+  return <div ref={group} data-club-shops="" role="group" aria-label={listing?'市販モデルの購入先':'販売店で検索'}
+    className={listing ? 'mt-2 grid gap-2 sm:grid-cols-3' : compact ? 'mt-2 grid grid-cols-3 gap-1.5' : 'mt-3 grid gap-2 sm:grid-cols-3'}>
+    {shops.map(([id, name, color]) => {
+      const direct = listing?.[id];
+      return (
+      <a key={id} href={direct || getAffiliateUrl(brand, term, id)}
         target="_blank" rel="sponsored noopener noreferrer"
-        aria-label={name+action+'（'+brand+' '+term+'の検索結果）'}
+        aria-label={direct ? name+'で'+fields.model_name+' 10.5°の現在の価格を見る' : name+action+'（'+brand+' '+term+'の検索結果）'}
         onClick={e=>{
-          const params = { ...fields, source_page: placement(), shop_id: id, shop_name: name };
+          const params = { ...fields, source_page: placement(), shop_id: id, shop_name: name,
+            ...(direct ? { destination_type:'product', club_loft:'10.5°', search_mode:'retail_example' } : {}) };
           trackShopLink(e.currentTarget, params);
+          if (listing) trackEvent('retail_' + listing.key + (direct ? '_product' : '_search'), params);
           if (copy) trackEvent('driver_' + copy + '_click', params);
         }}
         className={'inline-flex min-h-12 items-center justify-center rounded-lg text-xs font-bold ' +
-          (compact ? 'border border-emerald-800/30 bg-white px-1 text-emerald-900 hover:bg-emerald-50' : color+' px-2 py-2.5 text-white')}>
-        {compact ? (id==='YAHOO' ? 'Yahoo!' : name) : name+action}
+          (!listing && compact ? 'border border-emerald-800/30 bg-white px-1 text-emerald-900 hover:bg-emerald-50' : color+' px-2 py-2.5 text-white')}>
+        {direct ? <span className="text-center">{name}<span className="block">現在の価格を見る ↗</span></span> : listing ? name+'で検索 ↗' : compact ? (id==='YAHOO' ? 'Yahoo!' : name) : name+action}
       </a>
-    ))}
+    );})}
   </div>;
 }

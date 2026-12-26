@@ -18,7 +18,7 @@ import { getProfileVisuals } from '../lib/profileVisuals';
 import { saveRecentlyViewed } from '../lib/recentlyViewed';
 import { applySeo, getSeoPath, removeStructuredData, setStructuredData, toAbsoluteUrl } from '../lib/seo';
 import { ClubShopLinks } from '../components/ClubShopLinks';
-import { getRakutenAffiliateUrl } from '../utils/affiliate';
+import { driverListing, getRakutenAffiliateUrl } from '../utils/affiliate';
 
 const EMPTY_LABEL = '-';
 
@@ -770,7 +770,8 @@ export const ProSettingDetailPage = () => {
                     'in-gee-chun','kanazawa-shina','nanoko-hayashi','nelly-korda'].includes(setting.slug);
                 const compact = numberSearch || (!notice && club.category !== 'Wedge' &&
                   ['momoka-miura','erina-hara','katsumasa-miyamoto'].includes(setting.slug));
-                const layout = numberSearch ? 'number_choice_20261222' : compact ? 'spec_first_20261222' : 'standard';
+                const listing = isExpanded && !notice ? driverListing(club) : undefined;
+                const layout = listing ? 'retail_20261226' : numberSearch ? 'number_choice_20261222' : compact ? 'spec_first_20261222' : 'standard';
                 const products = isExpanded && <>
                   {equipmentSlug==='g440-max-vs-k-driver' && variant &&
                     <ProductPhotos key={variant.model} profile={setting.slug} model={variant.model}/>}
@@ -903,11 +904,15 @@ export const ProSettingDetailPage = () => {
                           {notice ? <p className="mt-3 text-sm leading-6 text-slate-700">{notice}</p> : club.category === 'Wedge' ? (
                             <EquipmentShops slug={setting.slug} name={setting.name} club={club}/>
                           ) : <>
-                          <p className="mt-3 text-sm font-bold text-slate-800">{compact ? '市販モデルの価格・在庫を探す' : '販売店で検索'}<ShopDisclosure/></p>
+                          <p className="mt-3 text-sm font-bold text-slate-800">{listing ? '市販モデルの価格を見る' : compact ? '市販モデルの価格・在庫を探す' : '販売店で検索'}<ShopDisclosure/></p>
+                          {listing ? <p className="mt-1 text-xs leading-5 text-slate-600">
+                            市販例は10.5°。選手と同じ仕様とは限りません。{listing.note} 左右・ロフト・硬さをご確認ください。
+                          </p> : <>
                           {numberSearch && !search.spec && <p className="mt-1 text-xs text-slate-600">モデル名で検索します。販売店で番手やロフトを選んでください。</p>}
                           {(compact || variant) && !search.spec && <p className="mt-1 text-sm">{shopBrand} {term}</p>}
                           <p className="mt-1 text-xs leading-5 text-slate-600">同じ仕様の在庫は未確認です。番手・左右・ロフト・シャフトと硬さ、ヘッド単体かをご確認ください。</p>
-                          {!compact && products}
+                          </>}
+                          {!compact && !listing && products}
                           {useReviewedTerm && club.category==='Iron' && !search.spec &&
                             <p className="mt-2 text-sm leading-6">アイアンセットの検索です。{club.specLabel}が含まれるか、単品かセットかを確認してください。</p>}
                           {setting.slug==='max-homa' && club.brand==='Cobra' && search.spec && useReviewedTerm &&
@@ -925,13 +930,20 @@ export const ProSettingDetailPage = () => {
                             </div>
                           )}
                           {compact && search.spec && <p aria-live="polite" className="mt-1 text-xs font-bold leading-5 text-golf-700">検索語　{shopBrand} {term}</p>}
-                          {!compact && searchChoice}
-                          <ClubShopLinks compact={compact} brand={shopBrand} term={term}
+                          {!compact && !listing && searchChoice}
+                          <ClubShopLinks key={layout} listing={listing} compact={compact} brand={shopBrand} term={term}
                             fields={{...search.params, shop_layout:layout, profile_slug:setting.slug,
                               profile_name:setting.name, brand:club.brand || '', model_name:club.model,
                               club_category:club.category}}/>
-                          {compact && !numberSearch && searchChoice}
-                          {compact && products}
+                          {listing && <details className="mt-2 text-sm">
+                            <summary className="cursor-pointer py-3 font-bold text-emerald-900">ほかの仕様や販売店を検索</summary>
+                            {searchChoice}
+                            <ClubShopLinks compact brand={shopBrand} term={term}
+                              fields={{...search.params,shop_layout:'retail_fallback',profile_slug:setting.slug,
+                                profile_name:setting.name,brand:club.brand||'',model_name:club.model,club_category:club.category}}/>
+                          </details>}
+                          {compact && !listing && !numberSearch && searchChoice}
+                          {(compact || listing) && products}
                           {!broad && miuraFairway(setting.slug,club) && <div className="my-3 border-y py-2">
                             <p className="text-sm leading-6">三浦選手の{club.specLabel}はDiamana WB 53。市販例はメンズ右用のSPDSTAR 40です。商品ページで{club.specLabel==='3W'?'#3（16°）':'#5（19°）'}の取り扱いをご確認ください。</p>
                             <a href={getRakutenAffiliateUrl('https://item.rakuten.co.jp/callawaygolf/bp_011728_ss40/')}

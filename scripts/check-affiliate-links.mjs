@@ -15,6 +15,26 @@ for(const hostname of ['mybagpro.jp','www.mybagpro.jp','golfid.jp','www.golfid.j
   const {getAffiliateUrl,campaignUrl}=ctx.exports;
   const tag=golf?'golfidjp-22':'mybagprojp-22';
   assert.equal(new URL(campaignUrl('AMAZON')).searchParams.get('tag'),tag);
+  for(const [brand,model,asin,store,yahoo] of [
+    ['PING','G440 MAX','B0DT5RB5Z5','victoriagolf/108781680014',null],
+    ['Srixon','ZXi LS','B0DGJWPR9D','golfplaza72/zxilsdr-diamanazxi50s','aprice/4907913414800'],
+    ['Callaway','QUANTUM MAX FAST','B0GF1455KS','r-golf/6010861416','alpen-group/6010861416'],
+  ]){
+    const base={brand,model:model+' Driver',loft:'10.5°',category:'Driver',specLabel:'1W'};
+    const lookup=ctx.exports.driverListing;
+    for(const bad of [{loft:'9°'},{loft:''},{category:'Fairway Wood'},{brand:'other'},{model:model+' Prototype'},{specLabel:'3W'}])
+      assert.equal(lookup({...base,...bad}),undefined);
+    const item=lookup(base);
+    if(golf){assert.equal(item,undefined);continue;}
+    assert.equal(item.AMAZON,'https://www.amazon.co.jp/dp/'+asin+'?tag='+tag);
+    const r=new URL(item.RAKUTEN);
+    for(const param of ['pc','m'])assert.equal(r.searchParams.get(param),'https://item.rakuten.co.jp/'+store+'/');
+    if(!yahoo){assert.equal(item.YAHOO,null);continue;}
+    const y=new URL(item.YAHOO);
+    assert.equal(y.searchParams.get('vc_url'),'https://store.shopping.yahoo.co.jp/'+yahoo+'.html');
+    assert.equal(y.searchParams.get('sid'),'3789994');
+    assert.equal(y.searchParams.get('pid'),'892759777');
+  }
   let n=0;
   for (const {profile,bagItems} of profiles) for(const c of bagItems){
     const club={brand:c.brand,category:c.category,model:c.model_name,specLabel:c.spec_label,loft:c.loft_label};

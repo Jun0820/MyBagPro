@@ -79,3 +79,38 @@ export function campaignUrl(shop:'RAKUTEN'|'YAHOO'|'AMAZON'){
     const {sid,pid}=getYahooTracking();
     return 'https://ck.jp.ap.valuecommerce.com/servlet/referral?sid='+sid+'&pid='+pid+'&vc_url='+encodeURIComponent('https://shopping.yahoo.co.jp/promotion/sale/ppf/');
 }
+
+// Reviewed 2026-12-26. Retail examples only. Never generalise to another loft or generation.
+const driverListings = [
+    {
+        brand: 'PING', model: 'G440 MAX', key: 'g440_max',
+        rakuten: 'victoriagolf/108781680014', amazon: 'B0DT5RB5Z5', yahoo: null,
+        note: 'ALTA J CB BLUE。楽天市場は10.5°を選択、AmazonはS。Yahoo!は検索結果です。',
+    },
+    {
+        brand: 'SRIXON', model: 'ZXi LS', key: 'zxi_ls',
+        rakuten: 'golfplaza72/zxilsdr-diamanazxi50s', amazon: 'B0DGJWPR9D', yahoo: 'aprice/4907913414800',
+        note: '楽天市場はDiamana ZXi 50（S）の10.5°を選択。AmazonはVENTUS ZXi（S）、Yahoo!はVENTUS ZXi 6（S）。',
+    },
+    {
+        brand: 'CALLAWAY', model: 'QUANTUM MAX FAST', key: 'quantum_max_fast',
+        rakuten: 'r-golf/6010861416', amazon: 'B0GF1455KS', yahoo: 'alpen-group/6010861416',
+        note: 'SPDSTAR 40。AmazonはSR、楽天市場とYahoo!は硬さを選択できます。',
+    },
+] as const;
+
+export function driverListing(club: {category:string; brand?:string; model:string; loft?:string; specLabel?:string}) {
+    if (!/^(www\.)?mybagpro\.jp$/i.test(window.location.hostname) ||
+        club.category !== 'Driver' || (club.specLabel && club.specLabel !== '1W') || club.loft !== '10.5°') return;
+    const item = driverListings.find(row => row.brand === club.brand?.toUpperCase() &&
+        (club.model === row.model || club.model === row.model+' Driver'));
+    if (!item) return;
+    const {sid,pid} = getYahooTracking();
+    return {
+        key: item.key, note: item.note,
+        RAKUTEN: rakutenAffiliateUrl('https://item.rakuten.co.jp/'+item.rakuten+'/'),
+        AMAZON: 'https://www.amazon.co.jp/dp/'+item.amazon+'?tag='+getAmazonTag(),
+        YAHOO: item.yahoo ? 'https://ck.jp.ap.valuecommerce.com/servlet/referral?sid='+sid+'&pid='+pid+
+            '&vc_url='+encodeURIComponent('https://store.shopping.yahoo.co.jp/'+item.yahoo+'.html') : null,
+    };
+}
