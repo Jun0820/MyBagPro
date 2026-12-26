@@ -105,12 +105,72 @@ export function driverListing(club: {category:string; brand?:string; model:strin
     const item = driverListings.find(row => row.brand === club.brand?.toUpperCase() &&
         (club.model === row.model || club.model === row.model+' Driver'));
     if (!item) return;
+    return retailLinks(item, '10.5°', '10.5°');
+}
+
+type Offer = {
+    key:string; note:string; rakuten:string|null; amazon:string|null; yahoo:string|null;
+};
+
+function retailLinks(item:Offer, spec:string, loft?:string) {
+    if (!/^(www\.)?mybagpro\.jp$/i.test(window.location.hostname)) return;
     const {sid,pid} = getYahooTracking();
     return {
-        key: item.key, note: item.note,
-        RAKUTEN: rakutenAffiliateUrl('https://item.rakuten.co.jp/'+item.rakuten+'/'),
-        AMAZON: 'https://www.amazon.co.jp/dp/'+item.amazon+'?tag='+getAmazonTag(),
+        key:item.key, note:item.note, spec, loft,
+        RAKUTEN: item.rakuten ? rakutenAffiliateUrl('https://item.rakuten.co.jp/'+item.rakuten+'/') : null,
+        AMAZON: item.amazon ? 'https://www.amazon.co.jp/dp/'+item.amazon+'?tag='+getAmazonTag() : null,
         YAHOO: item.yahoo ? 'https://ck.jp.ap.valuecommerce.com/servlet/referral?sid='+sid+'&pid='+pid+
             '&vc_url='+encodeURIComponent('https://store.shopping.yahoo.co.jp/'+item.yahoo+'.html') : null,
     };
+}
+
+// 2026-12-26. One ASIN selects one variant. Shared marketplace pages require a number choice.
+type Wood = {
+    brand:string; model:string; category:string; shaft:string; key:string;
+    rakuten:string|null; yahoo:string|null;
+    options:Record<string, [loft:string, asin:string|null, flex?:string]>;
+};
+const woods:Wood[] = [
+    {brand:'PING', model:'G440 MAX Fairway Wood', category:'Fairway Wood', shaft:'ALTA J CB BLUE', key:'g440_max',
+        rakuten:'alpen/6110610115', yahoo:'golfshop-champ/g440max-fw-alta-skn',
+        options:{'3W':['15°',null], '4W':['17°',null], '5W':['19°','B0DTHS6TC6','SR'], '7W':['21°',null]}},
+    {brand:'SRIXON', model:'ZXi Fairway Wood', category:'Fairway Wood', shaft:'Diamana ZXi', key:'zxi',
+        rakuten:null, yahoo:null,
+        options:{'3W':['15°','B0DGJGNS4L','SR'], '5W':['18°','B0DGJP1P4Q','S']}},
+    {brand:'CALLAWAY', model:'QUANTUM MAX FAST Fairway Wood', category:'Fairway Wood', shaft:'SPDSTAR 40', key:'quantum_fast',
+        rakuten:'callawaygolf/bp_011728_ss40', yahoo:'alpen-group/6110861416',
+        options:{'3W':['16°',null], '5W':['19°','B0GF15TWGP','SR']}},
+    {brand:'CALLAWAY', model:'QUANTUM MAX FAST Hybrid', category:'Utility', shaft:'SPDSTAR 50', key:'quantum_fast',
+        rakuten:'callawaygolf/bp_011746_ss50', yahoo:'puresuto/cal-ut-quam6',
+        options:{'4U':['22°','B0GF13ZYNJ','SR'], '5U':['25°','B0GF1DKMYP','S']}},
+];
+
+export function woodListing(club:{category:string; brand?:string; model:string; loft?:string; specLabel?:string; sourceNote?:string}) {
+    const spec=club.specLabel;
+    if (!spec || /プロト|試作|左用|レフティ|支給品/.test(club.sourceNote||'')) return;
+    const row=woods.find(r=>r.category===club.category && r.brand===club.brand?.toUpperCase() && r.model===club.model);
+    if (!row || !Object.hasOwn(row.options,spec)) return;
+    const [loft,amazon,flex]=row.options[spec];
+    if (club.loft && club.loft!==loft) return;
+    const number=spec.replace('U','H');
+    const choice=row.rakuten ? '楽天・Yahoo!では'+number+'（#'+spec[0]+'）を選択。' : '';
+    const note=row.shaft+'。'+choice+(flex?'Amazonは'+flex+'。':'');
+    return retailLinks({...row, amazon, key:row.key+'_'+spec.toLowerCase(), note}, spec+'（'+loft+'）',loft);
+}
+
+const dozens = [
+    {model:'TITLEIST PRO V1X', year:'2025', key:'pro_v1x_25', note:'Amazon・Yahoo!はハイナンバーです。',
+        rakuten:'himaraya/0001241737set',amazon:'B0DVLJVFSD',yahoo:'joylandgolfshop/tl25-pv1x-wt-hn1'},
+    {model:'SRIXON Z-STAR XV', year:'2025', key:'zstar_xv_25', note:'',
+        rakuten:'himaraya/0001237649set',amazon:'B0DKMZKGQY',yahoo:'golftown/dun-20250117-003'},
+    {model:'CALLAWAY CHROME TOUR X', year:'2026', key:'chrome_tour_x_26', note:'楽天市場では色とラインの有無を選べます。',
+        rakuten:'ogawagolf/cw-b-ctx-2026',amazon:'B0FX38GY76',yahoo:'arigaen/029-26-chrmtrx-wht'},
+];
+
+export function ballListing(term:string) {
+    const name=term.toUpperCase().replace(/^スリクソン /,'SRIXON ').replace(/ ゴルフボール$/,'');
+    const item=dozens.find(r=>name===r.model || name===r.model+' '+r.year);
+    if (!item) return;
+    const note=(name===item.model?'選手の使用年式は未確認です。':'')+item.note;
+    return retailLinks({...item,note},item.year+'年モデル・1ダース（12球）');
 }

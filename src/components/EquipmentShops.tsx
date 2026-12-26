@@ -2,7 +2,8 @@ import {ComparisonItem} from './ComparisonItem';
 import {ShopDisclosure} from './ShopDisclosure';
 import {useState} from 'react';
 import { trackEvent, trackShopLink } from '../lib/analytics';
-import {getAffiliateUrl} from '../utils/affiliate';
+import {ClubShopLinks} from './ClubShopLinks';
+import {ballListing,getAffiliateUrl} from '../utils/affiliate';
 import {ballSearch,wedgeSearch} from '../lib/equipmentSearch.mjs';
 import type {PublicBagClub} from '../lib/contentProfiles';
 
@@ -24,6 +25,20 @@ export function EquipmentShops({slug,name,ball,club}:{slug:string;name:string;ba
     search_mode:spec?(club?'spec':'dozen'):'model',
     ...(club?{brand:club.brand||'',club_category:club.category,club_loft:club.loft||'unknown',club_spec:club.specLabel||'unknown'}:{}),
   };
+  const listing=!club && spec ? ballListing(search.term) : undefined;
+  if (listing) {
+    const ballFields={...fields,model_name:ball||'',source_page:'pro_setting_detail_ball_fact'};
+    return <section className="mt-3 rounded-xl border border-slate-200 bg-white p-3 text-left">
+      <h3 className="text-sm font-bold">市販例　{listing.spec}<ShopDisclosure/></h3>
+      {listing.note && <p className="mt-1 text-sm leading-6 text-slate-600">{listing.note}</p>}
+      <ClubShopLinks listing={listing} compact={false} brand="" term={query}
+        fields={{...ballFields,shop_layout:'retail_dozen'}}/>
+      <details className="mt-2 text-sm">
+        <summary className="cursor-pointer py-3 font-bold text-emerald-900">ほかの販売店で1ダースを検索</summary>
+        <ClubShopLinks compact brand="" term={query} fields={{...ballFields,shop_layout:'retail_fallback'}}/>
+      </details>
+    </section>;
+  }
   return <section className="mt-3 rounded-xl border border-slate-200 bg-white p-3 text-left">
     <h3 className="text-sm font-bold text-slate-900">{club?'ウェッジ':'ボール'}の購入前に</h3>
     <p className="mt-1 text-sm leading-6 text-slate-600">{search.note} 同じ仕様の在庫は未確認です。</p>

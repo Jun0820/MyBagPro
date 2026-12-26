@@ -35,6 +35,45 @@ for(const hostname of ['mybagpro.jp','www.mybagpro.jp','golfid.jp','www.golfid.j
     assert.equal(y.searchParams.get('sid'),'3789994');
     assert.equal(y.searchParams.get('pid'),'892759777');
   }
+  const {woodListing,ballListing}=ctx.exports;
+  const woods=[
+    ['PING','G440 MAX Fairway Wood','3W','15°',null],
+    ['PING','G440 MAX Fairway Wood','4W','17°',null],
+    ['PING','G440 MAX Fairway Wood','5W','19°','B0DTHS6TC6'],
+    ['PING','G440 MAX Fairway Wood','7W','21°',null],
+    ['Srixon','ZXi Fairway Wood','3W','15°','B0DGJGNS4L'],
+    ['Srixon','ZXi Fairway Wood','5W','18°','B0DGJP1P4Q'],
+    ['Callaway','QUANTUM MAX FAST Fairway Wood','3W','16°',null],
+    ['Callaway','QUANTUM MAX FAST Fairway Wood','5W','19°','B0GF15TWGP'],
+    ['Callaway','QUANTUM MAX FAST Hybrid','4U','22°','B0GF13ZYNJ'],
+    ['Callaway','QUANTUM MAX FAST Hybrid','5U','25°','B0GF1DKMYP']
+  ];
+  function verify(row,asin,marketplaces=true){
+    if(golf){assert.equal(row,undefined);return;}
+    assert.equal(row.AMAZON,asin?'https://www.amazon.co.jp/dp/'+asin+'?tag='+tag:null);
+    if(!marketplaces){assert.equal(row.RAKUTEN,null);assert.equal(row.YAHOO,null);return;}
+    const y=new URL(row.YAHOO),r=new URL(row.RAKUTEN);
+    assert.equal(y.searchParams.get('sid'),'3789994');
+    assert.equal(y.searchParams.get('pid'),'892759777');
+    assert.equal(new URL(y.searchParams.get('vc_url')).hostname,'store.shopping.yahoo.co.jp');
+    assert.equal(new URL(r.searchParams.get('pc')).hostname,'item.rakuten.co.jp');
+    assert.equal(r.searchParams.get('m'),r.searchParams.get('pc'));
+  }
+  for(const [brand,model,specLabel,loft,asin] of woods){
+    const c={brand,model,specLabel,loft,category:specLabel.endsWith('U')?'Utility':'Fairway Wood'};
+    verify(woodListing(c),asin,brand!=='Srixon');
+    for(const bad of [{category:'Driver'},{loft:'13.5°'},{specLabel:'1W'},{sourceNote:'左用'},{model:model+' Prototype'}])
+      assert.equal(woodListing({...c,...bad}),undefined);
+  }
+  for(const [model,year,asin] of [['Titleist Pro V1x','2025','B0DVLJVFSD'],['Srixon Z-STAR XV','2025','B0DKMZKGQY'],['Callaway CHROME TOUR X','2026','B0FX38GY76']]){
+    for(const suffix of ['',' '+year]){
+      const row=ballListing(model+suffix+' ゴルフボール');
+      verify(row,asin);
+      if(!golf){assert.equal(row.note.includes('未確認'),!suffix);assert.match(row.spec,/1ダース/);}
+    }
+    for(const suffix of [' 2023',' 2027',' レフトダッシュ','+',' イエロー'])
+      assert.equal(ballListing(model+suffix+' ゴルフボール'),undefined);
+  }
   let n=0;
   for (const {profile,bagItems} of profiles) for(const c of bagItems){
     const club={brand:c.brand,category:c.category,model:c.model_name,specLabel:c.spec_label,loft:c.loft_label};

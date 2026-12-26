@@ -47,7 +47,7 @@ export function ClubShopLinks({ brand, term, compact, fields, listing }: Props) 
       if (seen.current || document.hidden || !entries.some(e => e.isIntersecting && e.intersectionRatio >= 0.5)) return;
       seen.current = true;
       observer.disconnect();
-      const params = { ...fields, source_page: placement() };
+      const params = { ...fields, source_page: fields.source_page || placement() };
       trackEvent('view_club_shop_links', params);
       if (copy) trackEvent('driver_' + copy + '_view', params);
     }, { threshold: 0.5 });
@@ -62,10 +62,10 @@ export function ClubShopLinks({ brand, term, compact, fields, listing }: Props) 
       return (
       <a key={id} href={direct || getAffiliateUrl(brand, term, id)}
         target="_blank" rel="sponsored noopener noreferrer"
-        aria-label={direct ? name+'で'+fields.model_name+' 10.5°の現在の価格を見る' : name+action+'（'+brand+' '+term+'の検索結果）'}
+        aria-label={direct ? name+'で'+fields.model_name+' '+listing.spec+'の現在の価格を見る' : name+action+'（'+brand+' '+term+'の検索結果）'}
         onClick={e=>{
-          const params = { ...fields, source_page: placement(), shop_id: id, shop_name: name,
-            ...(direct ? { destination_type:'product', club_loft:'10.5°', search_mode:'retail_example' } : {}) };
+          const params = { ...fields, source_page: fields.source_page || placement(), shop_id: id, shop_name: name,
+            ...(direct ? { destination_type:'product', ...(listing.loft ? {club_loft:listing.loft} : {}), search_mode:'retail_example' } : {}) };
           trackShopLink(e.currentTarget, params);
           if (listing) trackEvent('retail_' + listing.key + (direct ? '_product' : '_search'), params);
           if (copy) trackEvent('driver_' + copy + '_click', params);
