@@ -109,6 +109,7 @@ export function driverListing(club: {category:string; brand?:string; model:strin
 }
 
 type Offer = {
+    amazonUsed?:boolean; query?:string;
     key:string; note:string; rakuten:string|null; amazon:string|null; yahoo:string|null;
 };
 
@@ -116,7 +117,7 @@ function retailLinks(item:Offer, spec:string, loft?:string) {
     if (!/^(www\.)?mybagpro\.jp$/i.test(window.location.hostname)) return;
     const {sid,pid} = getYahooTracking();
     return {
-        key:item.key, note:item.note, spec, loft,
+        key:item.key, note:item.note, spec, loft, amazonUsed:item.amazonUsed, query:item.query,
         RAKUTEN: item.rakuten ? rakutenAffiliateUrl('https://item.rakuten.co.jp/'+item.rakuten+'/') : null,
         AMAZON: item.amazon ? 'https://www.amazon.co.jp/dp/'+item.amazon+'?tag='+getAmazonTag() : null,
         YAHOO: item.yahoo ? 'https://ck.jp.ap.valuecommerce.com/servlet/referral?sid='+sid+'&pid='+pid+
@@ -173,4 +174,50 @@ export function ballListing(term:string) {
     if (!item) return;
     const note=(name===item.model?'選手の使用年式は未確認です。':'')+item.note;
     return retailLinks({...item,note},item.year+'年モデル・1ダース（12球）');
+}
+
+// Retail examples checked 2026-12-27. Do not infer a grind from a player's loft.
+export function shortGameListing(club:{category:string;brand?:string;model:string;loft?:string;specLabel?:string;sourceNote?:string}, slug:string) {
+    const {category,model,loft,specLabel:spec,sourceNote}=club;
+    const brand=club.brand?.toUpperCase();
+    if (/左用|レフティ|left.hand|ツアーラック|tour rack|カスタムグラインド/i.test(sourceNote||'')) return;
+    if (category==='Putter' && brand==='ODYSSEY' && (!spec || spec==='PT') &&
+        ['DAMASCUS MILLED SEVEN CH','オデッセイ DAMASCUS MILLED #7 CHパター'].includes(model)) {
+        return retailLinks({key:'seven_ch34',query:'DAMASCUS MILLED SEVEN CH パター',
+            note:'右用。長さとネック形状をご確認ください。',rakuten:'callawaygolf/bp_011567_stl90',
+            amazon:'B0GWCLSB45',yahoo:'alpen-group/6503861816'},'SEVEN CH 34インチ');
+    }
+    if (brand==='SRIXON') {
+        if (category==='Iron' && model==='ZX5 Mk II Iron' && spec==='6I〜PW' && slug==='erina-hara')
+            return retailLinks({key:'zx5mk2_set',query:'ZX5 Mk II アイアン セット',
+                note:'掲載構成に5番を加えた右用。Amazonは確認時に中古で、シャフトは950GH neo DST（S）です。',
+                rakuten:null,amazon:'B0BG67CJ8T',amazonUsed:true,yahoo:null},'5番〜PWの6本セット');
+        if (category==='Iron' && ['ZXi7 Iron','ZXi7'].includes(model) && spec==='4I' && (!loft||loft==='22°') &&
+            ['kohei-okada','yosuke-tsukada'].includes(slug))
+            return retailLinks({key:'zxi7_4i',query:'ZXi7 アイアン 単品 4番',
+                note:'右用、MODUS³ TOUR 105（S）。Amazonは確認時に中古です。',
+                rakuten:null,amazon:'B0DGJXMW6X',amazonUsed:true,yahoo:'cocoadvance/yam241010-26'},'4番単品（22°）','22°');
+        if (slug==='kohei-okada' && model==='Z-Forged II Iron' &&
+            ((category==='Iron' && /^[5-9]I$/.test(spec||'')) || (category==='Wedge' && spec==='PW')))
+            return retailLinks({key:'zforged2_set',query:'Z-FORGED II アイアン セット',
+                note:'右用、Dynamic Gold DST。単品販売ではありません。',
+                rakuten:'auc-ovdgolf/zfg2-5p-dgd-',amazon:null,yahoo:null},'5番〜PWの6本セット');
+    }
+    if (category!=='Wedge' || !loft || !spec || (spec!==loft && !/^[AGLS]W$/.test(spec)) ||
+        /プロト|prototype|調整|曲げ|特注|削り|グラインド|grind/i.test(sourceNote||'')) return;
+    if (brand==='CLEVELAND' && ['RTZ','RTZ Wedge'].includes(model) && /^(46|48|50|52|54|56|58|60)°$/.test(loft)) {
+        const asin:Record<string,string>={'56°':'B0DKNVK28C','58°':'B0DGK4FNJB','60°':'B0DGK4RDD4'};
+        const full=loft==='56°'||loft==='58°';
+        const yahoo=full?'jypers/201700678357':loft==='60°'?'golfersinn/rtz950ghneo':
+            ['48°','52°'].includes(loft)?'tsuruya-sp/010208030030941':null;
+        return retailLinks({key:'rtz_'+loft.slice(0,2),query:'RTZ ウェッジ '+loft.replace('°','度'),
+            note:'右用、MID 10°（950GH neo）。'+(full?'Yahoo!のみFULL 12°（Dynamic Gold）。':'')+'販売店でロフトとソールを選んでください。',
+            rakuten:'dunlopdch/rtztsneo',amazon:asin[loft]||null,yahoo},'RTZ '+loft,loft);
+    }
+    if (brand==='CALLAWAY' && model==='X FORGED Wedge' && spec===loft && /^(48|52|54|58)°$/.test(loft)) {
+        const grind=['48°','52°'].includes(loft)?'SG':'CG';
+        return retailLinks({key:'xforged_'+loft.slice(0,2),query:'X FORGED ウェッジ 2026 '+loft.replace('°','度'),
+            note:'右用、MODUS³ TOUR 105（S）。販売店でロフトとソールを選んでください。',
+            rakuten:'callawaygolf/bp_012141_tr105',amazon:null,yahoo:null},'2026年モデル '+loft+'（10° '+grind+'）',loft);
+    }
 }

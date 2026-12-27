@@ -74,6 +74,17 @@ for(const hostname of ['mybagpro.jp','www.mybagpro.jp','golfid.jp','www.golfid.j
     for(const suffix of [' 2023',' 2027',' レフトダッシュ','+',' イエロー'])
       assert.equal(ballListing(model+suffix+' ゴルフボール'),undefined);
   }
+  const find=ctx.exports.shortGameListing;
+  const rtz={brand:'Cleveland',category:'Wedge',model:'RTZ Wedge',specLabel:'56°',loft:'56°'};
+  const seven={brand:'Odyssey',category:'Putter',model:'DAMASCUS MILLED SEVEN CH'};
+  const iron={brand:'Srixon',category:'Iron',model:'ZXi7 Iron',specLabel:'4I'};
+  assert.equal(find(rtz,'kohei-okada')?.AMAZON,golf?undefined:'https://www.amazon.co.jp/dp/B0DKNVK28C?tag='+tag);
+  assert.equal(find(seven,'momoka-miura')?.AMAZON,golf?undefined:'https://www.amazon.co.jp/dp/B0GWCLSB45?tag='+tag);
+  assert.equal(find(iron,'kohei-okada')?.amazonUsed,golf?undefined:true);
+  for (const bad of [{loft:'58°'},{specLabel:'56-12'},{model:'RTZ Tour Rack'},{sourceNote:'特注'}])
+    assert.equal(find({...rtz,...bad},'kohei-okada'),undefined);
+  assert.equal(find({...iron,specLabel:'5I'},'kohei-okada'),undefined);
+  assert.equal(find({...seven,model:'DAMASCUS MILLED SEVEN DB'},'momoka-miura'),undefined);
   let n=0;
   for (const {profile,bagItems} of profiles) for(const c of bagItems){
     const club={brand:c.brand,category:c.category,model:c.model_name,specLabel:c.spec_label,loft:c.loft_label};

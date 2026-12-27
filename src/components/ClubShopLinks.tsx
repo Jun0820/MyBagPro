@@ -59,10 +59,11 @@ export function ClubShopLinks({ brand, term, compact, fields, listing }: Props) 
     className={listing ? 'mt-2 grid gap-2 sm:grid-cols-3' : compact ? 'mt-2 grid grid-cols-3 gap-1.5' : 'mt-3 grid gap-2 sm:grid-cols-3'}>
     {shops.map(([id, name, color]) => {
       const direct = listing?.[id];
+      const label = direct && id==='AMAZON' && listing.amazonUsed ? 'Amazon（中古）' : name;
       return (
       <a key={id} href={direct || getAffiliateUrl(brand, term, id)}
         target="_blank" rel="sponsored noopener noreferrer"
-        aria-label={direct ? name+'で'+fields.model_name+' '+listing.spec+'の現在の価格を見る' : name+action+'（'+brand+' '+term+'の検索結果）'}
+        aria-label={direct ? label+'で'+fields.model_name+' '+listing.spec+'の現在の価格を見る' : name+action+'（'+brand+' '+term+'の検索結果）'}
         onClick={e=>{
           const params = { ...fields, source_page: fields.source_page || placement(), shop_id: id, shop_name: name,
             ...(direct ? { destination_type:'product', ...(listing.loft ? {club_loft:listing.loft} : {}), search_mode:'retail_example' } : {}) };
@@ -72,7 +73,7 @@ export function ClubShopLinks({ brand, term, compact, fields, listing }: Props) 
         }}
         className={'inline-flex min-h-12 items-center justify-center rounded-lg text-xs font-bold ' +
           (!listing && compact ? 'border border-emerald-800/30 bg-white px-1 text-emerald-900 hover:bg-emerald-50' : color+' px-2 py-2.5 text-white')}>
-        {direct ? <span className="text-center">{name}<span className="block">現在の価格を見る ↗</span></span> : listing ? name+'で検索 ↗' : compact ? (id==='YAHOO' ? 'Yahoo!' : name) : name+action}
+        {direct ? <span className="text-center">{label}<span className="block">現在の価格を見る ↗</span></span> : listing ? name+'で検索 ↗' : compact ? (id==='YAHOO' ? 'Yahoo!' : name) : name+action}
       </a>
     );})}
   </div>;
