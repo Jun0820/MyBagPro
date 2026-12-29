@@ -129,12 +129,14 @@ function retailLinks(item:Offer, spec:string, loft?:string) {
 type Wood = {
     brand:string; model:string; category:string; shaft:string; key:string;
     rakuten:string|null; yahoo:string|null;
-    options:Record<string, [loft:string, asin:string|null, flex?:string]>;
+    options:Record<string, [loft:string, asin:string|null, flex?:string, amazonShaft?:string]>;
 };
 const woods:Wood[] = [
     {brand:'PING', model:'G440 MAX Fairway Wood', category:'Fairway Wood', shaft:'ALTA J CB BLUE', key:'g440_max',
         rakuten:'alpen/6110610115', yahoo:'golfshop-champ/g440max-fw-alta-skn',
-        options:{'3W':['15°',null], '4W':['17°',null], '5W':['19°','B0DTHS6TC6','SR'], '7W':['21°',null]}},
+        options:{'3W':['15°','B0DTHSJC5P','S','PING TOUR 2.0 CHROME 65'],
+            '4W':['17°','B0DTHQ7C8C','SR'], '5W':['19°','B0DTHS6TC6','SR'],
+            '7W':['21°','B0DTHSKKW8','X','PING TOUR 2.0 BLACK 75']}},
     {brand:'SRIXON', model:'ZXi Fairway Wood', category:'Fairway Wood', shaft:'Diamana ZXi', key:'zxi',
         rakuten:null, yahoo:null,
         options:{'3W':['15°','B0DGJGNS4L','SR'], '5W':['18°','B0DGJP1P4Q','S']}},
@@ -151,15 +153,19 @@ export function woodListing(club:{category:string; brand?:string; model:string; 
     if (!spec || /プロト|試作|左用|レフティ|支給品/.test(club.sourceNote||'')) return;
     const row=woods.find(r=>r.category===club.category && r.brand===club.brand?.toUpperCase() && r.model===club.model);
     if (!row || !Object.hasOwn(row.options,spec)) return;
-    const [loft,amazon,flex]=row.options[spec];
+    const [loft,amazon,flex,amazonShaft]=row.options[spec];
     if (club.loft && club.loft!==loft) return;
     const number=spec.replace('U','H');
     const choice=row.rakuten ? '楽天・Yahoo!では'+number+'（#'+spec[0]+'）を選択。' : '';
-    const note=row.shaft+'。'+choice+(flex?'Amazonは'+flex+'。':'');
+    const note=amazonShaft
+        ? '右用。Amazonは'+amazonShaft+'（'+flex+'）、楽天・Yahoo!は'+row.shaft+'の'+number+'を選択。'
+        : row.shaft+'。'+choice+(flex?'Amazonは'+flex+'。':'');
     return retailLinks({...row, amazon, key:row.key+'_'+spec.toLowerCase(), note}, spec+'（'+loft+'）',loft);
 }
 
 const dozens = [
+    {model:'BRIDGESTONE TOUR B X',year:'2026',key:'tour_b_x_26',note:'販売店で色を選択してください。',
+        rakuten:'atomicgolf/2601-emih',amazon:null,yahoo:'tommy-golf/bs-tourb-26x'},
     {model:'TITLEIST PRO V1X', year:'2025', key:'pro_v1x_25', note:'Amazon・Yahoo!はハイナンバーです。',
         rakuten:'himaraya/0001241737set',amazon:'B0DVLJVFSD',yahoo:'joylandgolfshop/tl25-pv1x-wt-hn1'},
     {model:'SRIXON Z-STAR XV', year:'2025', key:'zstar_xv_25', note:'',
@@ -206,12 +212,14 @@ export function shortGameListing(club:{category:string;brand?:string;model:strin
     if (category!=='Wedge' || !loft || !spec || (spec!==loft && !/^[AGLS]W$/.test(spec)) ||
         /プロト|prototype|調整|曲げ|特注|削り|グラインド|grind/i.test(sourceNote||'')) return;
     if (brand==='CLEVELAND' && ['RTZ','RTZ Wedge'].includes(model) && /^(46|48|50|52|54|56|58|60)°$/.test(loft)) {
-        const asin:Record<string,string>={'56°':'B0DKNVK28C','58°':'B0DGK4FNJB','60°':'B0DGK4RDD4'};
+        const used:Record<string,string>={'48°':'B0DKNWZ881','50°':'B0DKNWP46J','54°':'B0DKNWP471'};
+        const asin:Record<string,string>={...used,'56°':'B0DKNVK28C','58°':'B0DGK4FNJB','60°':'B0DGK4RDD4'};
         const full=loft==='56°'||loft==='58°';
         const yahoo=full?'jypers/201700678357':loft==='60°'?'golfersinn/rtz950ghneo':
             ['48°','52°'].includes(loft)?'tsuruya-sp/010208030030941':null;
         return retailLinks({key:'rtz_'+loft.slice(0,2),query:'RTZ ウェッジ '+loft.replace('°','度'),
-            note:'右用、MID 10°（950GH neo）。'+(full?'Yahoo!のみFULL 12°（Dynamic Gold）。':'')+'販売店でロフトとソールを選んでください。',
+            amazonUsed:!!used[loft],
+            note:'右用、MID 10°（950GH neo）。'+(used[loft]?'Amazonは確認時に中古です。':'')+(full?'Yahoo!のみFULL 12°（Dynamic Gold）。':'')+'販売店でロフトとソールを選んでください。',
             rakuten:'dunlopdch/rtztsneo',amazon:asin[loft]||null,yahoo},'RTZ '+loft,loft);
     }
     if (brand==='CALLAWAY' && model==='X FORGED Wedge' && spec===loft && /^(48|52|54|58)°$/.test(loft)) {

@@ -37,10 +37,10 @@ for(const hostname of ['mybagpro.jp','www.mybagpro.jp','golfid.jp','www.golfid.j
   }
   const {woodListing,ballListing}=ctx.exports;
   const woods=[
-    ['PING','G440 MAX Fairway Wood','3W','15°',null],
-    ['PING','G440 MAX Fairway Wood','4W','17°',null],
+    ['PING','G440 MAX Fairway Wood','3W','15°','B0DTHSJC5P'],
+    ['PING','G440 MAX Fairway Wood','4W','17°','B0DTHQ7C8C'],
     ['PING','G440 MAX Fairway Wood','5W','19°','B0DTHS6TC6'],
-    ['PING','G440 MAX Fairway Wood','7W','21°',null],
+    ['PING','G440 MAX Fairway Wood','7W','21°','B0DTHSKKW8'],
     ['Srixon','ZXi Fairway Wood','3W','15°','B0DGJGNS4L'],
     ['Srixon','ZXi Fairway Wood','5W','18°','B0DGJP1P4Q'],
     ['Callaway','QUANTUM MAX FAST Fairway Wood','3W','16°',null],
@@ -74,8 +74,16 @@ for(const hostname of ['mybagpro.jp','www.mybagpro.jp','golfid.jp','www.golfid.j
     for(const suffix of [' 2023',' 2027',' レフトダッシュ','+',' イエロー'])
       assert.equal(ballListing(model+suffix+' ゴルフボール'),undefined);
   }
+  verify(ballListing('Bridgestone TOUR B X 2026 ゴルフボール'),null);
+  for(const suffix of ['S',' 2024',' ロストボール'])
+    assert.equal(ballListing('Bridgestone TOUR B X'+suffix+' ゴルフボール'),undefined);
   const find=ctx.exports.shortGameListing;
   const rtz={brand:'Cleveland',category:'Wedge',model:'RTZ Wedge',specLabel:'56°',loft:'56°'};
+  for(const [loft,id] of [['48°','B0DKNWZ881'],['50°','B0DKNWP46J'],['54°','B0DKNWP471'],['52°',null]]){
+    const item=find({...rtz,specLabel:loft,loft},'kohei-okada');
+    assert.equal(item?.AMAZON,golf?undefined:id?'https://www.amazon.co.jp/dp/'+id+'?tag='+tag:null);
+    if(!golf) assert.equal(item.amazonUsed,!!id);
+  }
   const seven={brand:'Odyssey',category:'Putter',model:'DAMASCUS MILLED SEVEN CH'};
   const iron={brand:'Srixon',category:'Iron',model:'ZXi7 Iron',specLabel:'4I'};
   assert.equal(find(rtz,'kohei-okada')?.AMAZON,golf?undefined:'https://www.amazon.co.jp/dp/B0DKNVK28C?tag='+tag);
