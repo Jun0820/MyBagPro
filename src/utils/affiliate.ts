@@ -196,6 +196,10 @@ const dozens = [
         note:'Amazonはハイナンバー、楽天はローナンバーです。',rakuten:'ogawagolf/tl-prov1-2025',amazon:'B0DVLBVZ7F',yahoo:null},
     {model:'TITLEIST PRO V1X', year:'2025', key:'pro_v1x_25', note:'Amazon・Yahoo!はハイナンバーです。',
         rakuten:'himaraya/0001241737set',amazon:'B0DVLJVFSD',yahoo:'joylandgolfshop/tl25-pv1x-wt-hn1'},
+    {model:'SRIXON Z-STAR', year:'2025', key:'zstar_25', note:'Amazonはホワイトです。',
+        rakuten:'himaraya/0001237648set',amazon:'B0DKMX1NWX',yahoo:null},
+    {model:'SRIXON Z-STAR DIAMOND', year:'2025', key:'zstar_diamond_25', note:'Amazonはホワイトです。',
+        rakuten:'himaraya/0001237650set',amazon:'B0DKN57K4T',yahoo:null},
     {model:'SRIXON Z-STAR XV', year:'2025', key:'zstar_xv_25', note:'',
         rakuten:'himaraya/0001237649set',amazon:'B0DKMZKGQY',yahoo:'golftown/dun-20250117-003'},
     {model:'CALLAWAY CHROME TOUR X', year:'2026', key:'chrome_tour_x_26', note:'楽天市場では色とラインの有無を選べます。',
@@ -203,7 +207,8 @@ const dozens = [
 ];
 
 export function ballListing(term:string) {
-    const name=term.toUpperCase().replace(/^スリクソン /,'SRIXON ').replace(/ ゴルフボール$/,'');
+    const name=term.toUpperCase().replace(/^スリクソン /,'SRIXON ').replace(/ ゴルフボール$/,'')
+        .replace(/^SRIXON Z-STAR ダイ[アヤ]モンド(?= |$)/,'SRIXON Z-STAR DIAMOND');
     const item=dozens.find(r=>(!r.exactYear && name===r.model) || name===r.model+' '+r.year);
     if (!item) return;
     const note=(name===item.model?'選手の使用年式は未確認です。':'')+item.note;
@@ -262,7 +267,8 @@ export function shortGameListing(club:{category:string;brand?:string;model:strin
 // Match the complete editorial product label before reusing a numbered player listing.
 export function articleAmazonOffer(brand:string, model:string) {
     const term=brand+' '+model;
-    if (['Titleist Pro V1 2025 ゴルフボール','Titleist Pro V1x 2025 ゴルフボール','スリクソン Z-STAR XV 2025 ゴルフボール'].includes(term)) {
+    if (['Titleist Pro V1 2025 ゴルフボール','Titleist Pro V1x 2025 ゴルフボール','スリクソン Z-STAR XV 2025 ゴルフボール',
+        'スリクソン Z-STAR 2025 ゴルフボール','スリクソン Z-STAR ダイヤモンド 2025 ゴルフボール'].includes(term)) {
         const listing=ballListing(term);
         if (!listing?.AMAZON) return;
         return {url:listing.AMAZON,description:listing.spec+(brand==='Titleist'?'・ハイナンバー':'')};

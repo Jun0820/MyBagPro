@@ -112,6 +112,19 @@ for(const hostname of ['mybagpro.jp','www.mybagpro.jp','golfid.jp','www.golfid.j
   }
   assert.equal(find({...set,specLabel:'4I'},'kohei-okada'),undefined);
   const offer=ctx.exports.articleAmazonOffer;
+  for(const [model,id,item] of [['Z-STAR','B0DKMX1NWX','0001237648set'],['Z-STAR ダイヤモンド','B0DKN57K4T','0001237650set']]){
+    const expected=golf?undefined:'https://www.amazon.co.jp/dp/'+id+'?tag='+tag;
+    assert.equal(offer('スリクソン',model+' 2025 ゴルフボール')?.url,expected);
+    const row=ballListing('Srixon '+model.replace('ダイヤモンド','Diamond')+' ゴルフボール');
+    assert.equal(row?.AMAZON,expected);
+    if(!golf){
+      assert.match(row.note,/未確認/);
+      assert.ok(decodeURIComponent(row.RAKUTEN).includes('himaraya/'+item));
+      assert.equal(row.YAHOO,null);
+    }
+    for(const suffix of [' 2023',' イエロー',' DIVIDE',' 2027',' ロストボール'])
+      assert.equal(ballListing('スリクソン '+model+suffix+' ゴルフボール'),undefined);
+  }
   assert.equal(offer('キャロウェイ','QUANTUM MAX FAST ユーティリティ 5H メンズ')?.url,
     golf?undefined:'https://www.amazon.co.jp/dp/B0GF1DKMYP?tag='+tag);
   assert.equal(offer('PING','G440 LST フェアウェイウッド 5W'),undefined);
