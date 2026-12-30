@@ -192,6 +192,11 @@ export function reviewProfile(row) {
 }
 
 export function reviewArticle(row) {
+  if (row.slug==='katsumasa-miyamoto-2026-setting-update' &&
+      row.title==='宮本勝昌の使用クラブ｜試作のBX2HTと4番からの200CB＋' &&
+      row.body?.includes('2026年9月24日') && row.body.includes('初出は2026-04-10')) {
+    return reportArticle({...row,published_at:'2026-04-10'},'katsumasa-miyamoto');
+  }
   if(row.slug==='hideki-matsuyama-2026-setting-update' && row.title==='松山英樹のクラブセッティングを更新｜Tour AD FI投入を反映'){
     return reportArticle(row,'hideki-matsuyama');
   }

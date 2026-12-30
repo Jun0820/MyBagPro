@@ -4,7 +4,7 @@ import {Link,useLocation,useSearchParams} from 'react-router-dom';
 import type {PublicSettingProfile} from '../lib/contentProfiles';
 import {officialProduct} from '../lib/partnerOffers.mjs';
 import {ShopDisclosure} from './ShopDisclosure';
-import {getAffiliateUrl} from '../utils/affiliate';
+import {ballListing,getAffiliateUrl} from '../utils/affiliate';
 import { trackEvent, trackShopLink } from '../lib/analytics';
 import {usageRanking,rankingSearch} from '../lib/usageRanking.mjs';
 
@@ -53,7 +53,7 @@ function RankRow({name,list,kind,rank,peak}:{name:string;list:PublicSettingProfi
   const [panel,setPanel]=useState<'players'|'shops'|undefined>(
     kind==='Driver' && state?.rankingModel===name?'players':undefined
   );
-  const [option,setOption]=useState('');
+  const [option,setOption]=useState(kind==='Ball'?'1ダース':'');
   const id=useId();
   const row=useRef<HTMLDivElement>(null);
   useEffect(()=>{
@@ -61,6 +61,7 @@ function RankRow({name,list,kind,rank,peak}:{name:string;list:PublicSettingProfi
   },[panel]);
   const search=useMemo(()=>rankingSearch(kind,name,list),[kind,name,list]);
   const official=panel==='shops'?officialProduct(window.location.hostname,kind,name,option):null;
+  const dozen=kind==='Ball' && panel==='shops' && search ? ballListing(search.term,'ranking') : undefined;
   const query=[search?.term,option].filter(Boolean).join(' ');
   const fields={source_page:'rankings',model_name:name,club_category:kind,model_rank:rank,player_count:list.length};
   function toggle(next:'players'|'shops'){
@@ -89,7 +90,7 @@ function RankRow({name,list,kind,rank,peak}:{name:string;list:PublicSettingProfi
       {panel==='shops' && search && <section className="mb-4 rounded-lg bg-slate-50 p-3 text-sm">
         <h3 className="font-bold">販売店で価格を調べる<ShopDisclosure/></h3>
         <p className="mt-2 leading-6 text-slate-600">選手と同じ仕様の在庫は未確認です。{search.note}</p>
-        {search.options.length>0 && <div role="group" aria-label="検索条件" className="mt-2 flex flex-wrap gap-1">
+        {kind!=='Ball' && search.options.length>0 && <div role="group" aria-label="検索条件" className="mt-2 flex flex-wrap gap-1">
           {['',...search.options].map(v=><button key={v} aria-pressed={option===v} className="min-h-11 min-w-11 rounded-lg border bg-white px-2 font-bold aria-pressed:bg-emerald-900 aria-pressed:text-white" onClick={()=>setOption(v)}>{v||'指定なし'}</button>)}
         </div>}
         {official && <div className="mt-3 border-b border-slate-200 pb-3">
@@ -101,12 +102,16 @@ function RankRow({name,list,kind,rank,peak}:{name:string;list:PublicSettingProfi
           </a>
           {option && <p className="mt-1 text-xs leading-5 text-slate-600">公式サイトで{option}を選び直してください。</p>}
         </div>}
-        <p aria-live="polite" className="my-3 font-bold">検索語　{query}</p>
-        <div className="grid gap-2 md:grid-cols-3">{retailers.map(([shop,label])=>
+        <p aria-live="polite" className="my-3 font-bold">{dozen ? name+' '+dozen.spec : '検索語　'+query}</p>
+        {dozen && <p className="mb-3 text-sm leading-6">市販品の一例です。{dozen.note}</p>}
+        <div className="grid gap-2 md:grid-cols-3">{retailers.map(([shop,label])=>{
+          const direct=dozen?.[shop];
+          return (
           <a key={shop} className="flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-1 text-center font-bold text-emerald-900 hover:underline"
-            href={getAffiliateUrl('',query,shop)} target="_blank" rel="sponsored noopener noreferrer"
-            onClick={e=>trackShopLink(e.currentTarget,{...fields,shop_id:shop,shop_name:label,destination_type:'shop_search',search_mode:option?'spec':'model',club_spec:option||'unspecified'})}>
-            {label}で検索 ↗</a>)}</div>
+            href={direct||getAffiliateUrl('',query,shop)} target="_blank" rel="sponsored noopener noreferrer"
+            onClick={e=>trackShopLink(e.currentTarget,{...fields,shop_id:shop,shop_name:label,destination_type:direct?'product':'shop_search',search_mode:option?'spec':'model',club_spec:direct?dozen.spec:option||'unspecified'})}>
+            {label}で{direct?'現在の価格を見る':'検索'} ↗</a>);
+        })}</div>
       <SaleGuide model={name} kind={kind}/>
       </section>}
     </div>

@@ -71,12 +71,12 @@ export function rankingSearch(kind,name,players){
       }
     }
   }
-  if(kind==='Ball')options.add('1ダース');
+
   if(kind==='Wedge' && /^SRIXON ZXi[57]$/.test(name)){
     return {term:name+' アイアン PW',options:[],note:'セットのPWです。単品かセットかを確認してください。'};
   }
   const note={
-    Ball:'年式・個数・新品かロストボールかを確認してください。',
+    Ball:'ランキングは年式と色を合算しています。購入先は1ダース単位です。',
     Shaft:'モデル番号・硬さ・長さ・スリーブを確認してください。',
     Wedge:'掲載ロフトには選手の調整値も含みます。市販のロフト・バンス・グラインドをご確認ください。',
     Iron:'単品かセットか、含まれる番手を確認してください。',

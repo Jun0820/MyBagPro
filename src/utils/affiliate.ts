@@ -206,12 +206,12 @@ const dozens = [
         rakuten:'ogawagolf/cw-b-ctx-2026',amazon:'B0FX38GY76',yahoo:'arigaen/029-26-chrmtrx-wht'},
 ];
 
-export function ballListing(term:string) {
+export function ballListing(term:string, context:'player'|'ranking'='player') {
     const name=term.toUpperCase().replace(/^スリクソン /,'SRIXON ').replace(/ ゴルフボール$/,'')
         .replace(/^SRIXON Z-STAR ダイ[アヤ]モンド(?= |$)/,'SRIXON Z-STAR DIAMOND');
     const item=dozens.find(r=>(!r.exactYear && name===r.model) || name===r.model+' '+r.year);
     if (!item) return;
-    const note=(name===item.model?'選手の使用年式は未確認です。':'')+item.note;
+    const note=(context==='player' && name===item.model?'選手の使用年式は未確認です。':'')+item.note;
     return retailLinks({...item,note},item.year+'年モデル・1ダース（12球）');
 }
 

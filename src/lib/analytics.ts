@@ -101,6 +101,12 @@ export function trackShopLink(link: HTMLAnchorElement, fields: AnalyticsParams) 
   }
   const status = amazonTagStatus(link.href);
   trackEvent('click_affiliate_shop', { ...fields, amazon_tag_status: status });
+  // Diagnostic breakdown only. Count click_affiliate_shop once for total outbound clicks.
+  if (siteBrand === 'mybagpro' && status === 'match') {
+    const path = new URL(link.href).pathname;
+    const kind = /^\/dp\/[A-Z0-9]{10}\/?$/.test(path) ? 'product' : path === '/s' ? 'search' : 'other';
+    trackEvent('amazon_out_' + kind, { source_page: fields.source_page });
+  }
   // Fixed event names make the check visible even without a custom dimension.
   trackEvent('amazon_tag_' + status, {
     source_page: fields.source_page,

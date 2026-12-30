@@ -97,10 +97,16 @@ for (const [host, expected] of [['www.mybagpro.jp','mybagprojp-22'],['mybagpro.j
   ]){
     calls.length=0;
     api.trackShopLink({href},{shop_id:'AMAZON',source_page:'test'});
-    assert.deepEqual(calls.map(c=>c[1]),['click_affiliate_shop','amazon_tag_'+status]);
+    const breakdown=status==='match' && expected==='mybagprojp-22'?['amazon_out_search']:[];
+    assert.deepEqual(calls.map(c=>c[1]),['click_affiliate_shop',...breakdown,'amazon_tag_'+status]);
     assert.equal(calls[0][2].amazon_tag_status,status);
     assert.doesNotMatch(JSON.stringify(calls),/private-query|unexpected-value|amazon\.co\.jp/);
   }
+  calls.length=0;
+  api.trackShopLink({href:'https://www.amazon.co.jp/dp/B0DKMX1NWX?tag='+expected},{shop_id:'AMAZON'});
+  assert.equal(calls.filter(c=>c[1]==='amazon_out_product').length,expected==='mybagprojp-22'?1:0);
+  assert.equal(calls.filter(c=>c[1]==='click_affiliate_shop').length,1);
+  assert.doesNotMatch(JSON.stringify(calls),/B0DKMX1NWX/);
   calls.length=0;
   api.trackShopLink({href:'https://example.org/'},{shop_id:'YAHOO'});
   assert.deepEqual(calls.map(c=>c[1]),['click_affiliate_shop']);

@@ -8,7 +8,7 @@ const sample=profiles.map(({profile:p,bagItems,sources})=>({
 }));
 import {build} from 'esbuild';
 const bundle=await build({entryPoints:['src/utils/affiliate.ts'],bundle:true,format:'esm',write:false,define:{'import.meta.env':'{}'}});
-const {getAffiliateUrl}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'));
+const {getAffiliateUrl,ballListing}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'));
 globalThis.window={location:{hostname:'www.mybagpro.jp'}};
 let links=0,models=0;
 for(const k of ['Driver','Fairway Wood','Utility','Iron','Wedge','Putter','Shaft','Ball']){
@@ -18,7 +18,15 @@ for(const k of ['Driver','Fairway Wood','Utility','Iron','Wedge','Putter','Shaft
     const search=rankingSearch(k,name,players);
     if(!search)continue;
     models++;
-    for(const spec of ['',...search.options]){
+    if(k==='Ball'){
+      assert.deepEqual(search.options,[]);
+      const dozen=ballListing(search.term);
+      if(dozen){
+        assert.match(dozen.AMAZON,/^https:\/\/www\.amazon\.co\.jp\/dp\/[A-Z0-9]{10}\?tag=mybagprojp-22$/);
+        assert.match(dozen.spec,/1ダース/);
+      }
+    }
+    for(const spec of k==='Ball'?['1ダース']:['',...search.options]){
       const q=[search.term,spec].filter(Boolean).join(' ');
       const r=new URL(getAffiliateUrl('',q,'RAKUTEN'));
       const a=new URL(getAffiliateUrl('',q,'AMAZON'));
