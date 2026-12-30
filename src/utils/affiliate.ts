@@ -132,6 +132,9 @@ type Wood = {
     options:Record<string, [loft:string, asin:string|null, flex?:string, amazonShaft?:string]>;
 };
 const woods:Wood[] = [
+    {brand:'TAYLORMADE',model:'STEALTH Rescue',category:'Utility',shaft:'',key:'stealth_rescue',
+        rakuten:null,yahoo:null,options:{'4U':['22°','B09PTK7GDM',undefined,'スチール（硬さ未確認）'],
+            '6U':['28°','B09PTVT2WV','S','TENSEI RED TM60']}},
     {brand:'PING', model:'G440 MAX Fairway Wood', category:'Fairway Wood', shaft:'ALTA J CB BLUE', key:'g440_max',
         rakuten:'alpen/6110610115', yahoo:'golfshop-champ/g440max-fw-alta-skn',
         options:{'3W':['15°','B0DTHSJC5P','S','PING TOUR 2.0 CHROME 65'],
@@ -142,7 +145,7 @@ const woods:Wood[] = [
         options:{'3W':['15°','B0DGJGNS4L','SR'], '5W':['18°','B0DGJP1P4Q','S']}},
     {brand:'CALLAWAY', model:'QUANTUM MAX FAST Fairway Wood', category:'Fairway Wood', shaft:'SPDSTAR 40', key:'quantum_fast',
         rakuten:'callawaygolf/bp_011728_ss40', yahoo:'alpen-group/6110861416',
-        options:{'3W':['16°',null], '5W':['19°','B0GF15TWGP','SR']}},
+        options:{'3W':['16°','B0GDZXWC65','SR'], '5W':['19°','B0GF15TWGP','SR']}},
     {brand:'CALLAWAY', model:'QUANTUM MAX FAST Hybrid', category:'Utility', shaft:'SPDSTAR 50', key:'quantum_fast',
         rakuten:'callawaygolf/bp_011746_ss50', yahoo:'puresuto/cal-ut-quam6',
         options:{'4U':['22°','B0GF13ZYNJ','SR'], '5U':['25°','B0GF1DKMYP','S']}},
@@ -151,10 +154,16 @@ const woods:Wood[] = [
 export function woodListing(club:{category:string; brand?:string; model:string; loft?:string; specLabel?:string; sourceNote?:string}) {
     const spec=club.specLabel;
     if (!spec || /プロト|試作|左用|レフティ|支給品/.test(club.sourceNote||'')) return;
-    const row=woods.find(r=>r.category===club.category && r.brand===club.brand?.toUpperCase() && r.model===club.model);
+    const model=club.model==='Stealth Rescue'?'STEALTH Rescue':club.model;
+    const row=woods.find(r=>r.category===club.category && r.brand===club.brand?.toUpperCase() && r.model===model);
     if (!row || !Object.hasOwn(row.options,spec)) return;
     const [loft,amazon,flex,amazonShaft]=row.options[spec];
     if (club.loft && club.loft!==loft) return;
+    if (row.key==='stealth_rescue') {
+        if (!amazonShaft || !club.loft) return;
+        const note='初代モデル。Amazonは'+amazonShaft+(flex?'（'+flex+'）':'')+'。販売状況をご確認ください。';
+        return retailLinks({...row,amazon,note,key:row.key+'_'+spec.toLowerCase()},spec+'（'+loft+'）',loft);
+    }
     const number=spec.replace('U','H');
     const choice=row.rakuten ? '楽天・Yahoo!では'+number+'（#'+spec[0]+'）を選択。' : '';
     const note=amazonShaft
@@ -206,8 +215,8 @@ export function shortGameListing(club:{category:string;brand?:string;model:strin
         if (slug==='kohei-okada' && model==='Z-Forged II Iron' &&
             ((category==='Iron' && /^[5-9]I$/.test(spec||'')) || (category==='Wedge' && spec==='PW')))
             return retailLinks({key:'zforged2_set',query:'Z-FORGED II アイアン セット',
-                note:'右用、Dynamic Gold DST。単品販売ではありません。',
-                rakuten:'auc-ovdgolf/zfg2-5p-dgd-',amazon:null,yahoo:null},'5番〜PWの6本セット');
+                note:'右用。楽天はDynamic Gold DST、AmazonはKBS TOUR（S）。単品販売ではありません。',
+                rakuten:'auc-ovdgolf/zfg2-5p-dgd-',amazon:'B0BQ2R18L2',yahoo:null},'5番〜PWの6本セット');
     }
     if (category!=='Wedge' || !loft || !spec || (spec!==loft && !/^[AGLS]W$/.test(spec)) ||
         /プロト|prototype|調整|曲げ|特注|削り|グラインド|grind/i.test(sourceNote||'')) return;
@@ -229,3 +238,28 @@ export function shortGameListing(club:{category:string;brand?:string;model:strin
             rakuten:'callawaygolf/bp_012141_tr105',amazon:null,yahoo:null},'2026年モデル '+loft+'（10° '+grind+'）',loft);
     }
 }
+
+
+// Match the complete editorial product label before reusing a numbered player listing.
+export function articleAmazonOffer(brand:string, model:string) {
+    const item=articleWoods.get(brand+' '+model);
+    if (!item) return;
+    const [key,specLabel]=item;
+    const wood=woods.find(row=>row.key===key && Object.hasOwn(row.options,specLabel));
+    if (!wood) return;
+    const [loft,,flex,shaft]=wood.options[specLabel];
+    const listing=woodListing({...wood,specLabel,loft});
+    if (!listing?.AMAZON) return;
+    return {url:listing.AMAZON,shaft:(shaft||wood.shaft)+(flex?'（'+flex+'）':'')};
+}
+
+const articleWoods=new Map<string,[string,string]>([
+    ['テーラーメイド ステルス レスキュー 6U 28度',['stealth_rescue','6U']],
+    ['スリクソン ZXi フェアウェイウッド 5W 18度',['zxi','5W']],
+    ['Callaway QUANTUM MAX FAST フェアウェイウッド 5W メンズ',['quantum_fast','5W']],
+    ['Callaway QUANTUM MAX FAST ユーティリティ 4H メンズ',['quantum_fast','4U']],
+    ['キャロウェイ QUANTUM MAX FAST ユーティリティ 4H メンズ',['quantum_fast','4U']],
+    ['キャロウェイ QUANTUM MAX FAST ユーティリティ 5H メンズ',['quantum_fast','5U']],
+    ...['3W','4W','5W','7W'].map((spec):[string,[string,string]]=>
+        ['PING G440 MAX フェアウェイウッド '+spec,['g440_max',spec]]),
+]);

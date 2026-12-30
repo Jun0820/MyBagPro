@@ -7,7 +7,7 @@ import {ShopDisclosure} from '../components/ShopDisclosure';
 import { nextReads } from '../lib/reading.mjs';
 import { Fragment } from 'react';
 import { articleProducts } from '../data/editorialArticles';
-import { AFFILIATE_SHOPS, getAffiliateUrl } from '../utils/affiliate';
+import { AFFILIATE_SHOPS, getAffiliateUrl, articleAmazonOffer } from '../utils/affiliate';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, CalendarDays, FileText } from 'lucide-react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -544,11 +544,13 @@ export const ArticleDetailPage = () => {
         {['xxio-14-5w-7w-or-hybrid','quantum-max-fast-5u-pros'].includes(article.slug) &&
           <CarryGaps key={article.slug} wood={article.slug==='xxio-14-5w-7w-or-hybrid'}/>}
         {articleProducts[article.slug] && (
-          <section className="mt-8 border-t border-slate-200 pt-6" aria-label="記事で比較した商品の検索先">
+          <section className="mt-8 border-t border-slate-200 pt-6" aria-label="記事で比較した商品の購入先">
             <h2 className="text-xl font-black text-trust-navy">比較したモデルを<span className="whitespace-nowrap">販売店で探す<ShopDisclosure/></span></h2>
-            <p className="mt-2 text-sm leading-7 text-slate-600">「検索」から各店の検索結果が開きます。同じ仕様の在庫は未確認です。年式・新品中古・送料をそろえて比べてください。</p>
+            <p className="mt-2 text-sm leading-7 text-slate-600">市販品の仕様や在庫は販売店でご確認ください。年式・新品中古・送料をそろえて比べてください。</p>
             <div className={articleProducts[article.slug].length===1 ? "mt-4" : "mt-4 grid gap-4 md:grid-cols-2"}>
-              {articleProducts[article.slug].map((product) => <div key={product.model} className="min-w-0 rounded-lg bg-slate-50 p-4">
+              {articleProducts[article.slug].map((product) => {
+                const amazon=articleAmazonOffer(product.brand,product.model);
+                return <div key={product.model} className="min-w-0 rounded-lg bg-slate-50 p-4">
                 <h3 className="font-black text-trust-navy">{product.brand} {product.model}</h3>
                 <p className="mt-2 text-sm text-slate-600">{product.spec}</p>
                 <ComparisonItem term={product.brand+' '+product.model} article={article.slug}/>
@@ -556,11 +558,21 @@ export const ArticleDetailPage = () => {
                   model={product.driver?.model ?? product.model.replace(/ ドライバー$/,'')} loft={product.driver?.loft ?? '10.5°'}
                   context={{source_page:'article_product_comparison',article_slug:article.slug}}/>}
                 <div className="mt-4 grid gap-2">
-                  {AFFILIATE_SHOPS.filter((shop) => ['RAKUTEN', 'YAHOO', 'AMAZON'].includes(shop.id)).map((shop) => <a key={shop.id} href={getAffiliateUrl(product.brand, product.model, shop.id)} target="_blank" rel="sponsored noopener noreferrer" className="flex min-h-12 items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-golf-700" onClick={e=>trackShopLink(e.currentTarget, { source_page: 'article_product_comparison', destination_type: 'shop_search', article_slug: article.slug, product_name: `${product.brand} ${product.model}`, shop_id: shop.id, shop_name: shop.name })}>
-                    {shop.name}で検索 <ArrowRight size={16} className="shrink-0" />
-                  </a>)}
+                  {AFFILIATE_SHOPS.filter(shop=>['RAKUTEN','YAHOO','AMAZON'].includes(shop.id)).map(shop=>{
+                    const offer=shop.id==='AMAZON' ? amazon : undefined;
+                    return <a key={shop.id} href={offer?.url ?? getAffiliateUrl(product.brand,product.model,shop.id)}
+                      target="_blank" rel="sponsored noopener noreferrer"
+                      className="flex min-h-12 items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-golf-700"
+                      onClick={e=>trackShopLink(e.currentTarget,{source_page:'article_product_comparison',
+                        destination_type:offer?'product':'shop_search',article_slug:article.slug,
+                        product_name:product.brand+' '+product.model,shop_id:shop.id,shop_name:shop.name})}>
+                      <span>{offer && <span className="block text-xs font-normal text-slate-600">市販例　{offer.shaft}</span>}
+                        {shop.name}{offer?'で現在の価格を見る':'で検索'}</span>
+                      <ArrowRight size={16} className="shrink-0" />
+                    </a>;
+                  })}
                 </div>
-              </div>)}
+              </div>})}
             </div>
           </section>
         )}
