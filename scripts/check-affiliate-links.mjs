@@ -79,13 +79,21 @@ for(const hostname of ['mybagpro.jp','www.mybagpro.jp','golfid.jp','www.golfid.j
     assert.equal(ballListing('Bridgestone TOUR B X'+suffix+' ゴルフボール'),undefined);
   const find=ctx.exports.shortGameListing;
   const stealth={brand:'TaylorMade',category:'Utility',model:'STEALTH Rescue'};
-  for(const [specLabel,loft,asin] of [['4U','22°','B09PTK7GDM'],['6U','28°','B09PTVT2WV']]){
+  for(const [specLabel,loft,asin] of [['4U','22°','B09PTK7GDM'],['5U','25°','B09PTXRLTV'],['6U','28°','B09PTKMY7K']]){
     verify(woodListing({...stealth,specLabel,loft}),asin,false);
-    for(const bad of [{model:'STEALTH 2 Rescue'},{loft:'25°'},{loft:undefined},{sourceNote:'左用'}])
+    for(const bad of [{model:'STEALTH 2 Rescue'},{loft:'24°'},{loft:undefined},{sourceNote:'左用'}])
       assert.equal(woodListing({...stealth,specLabel,loft,...bad}),undefined);
   }
   verify(woodListing({...stealth,model:'Stealth Rescue',specLabel:'4U',loft:'22°'}),'B09PTK7GDM',false);
-  assert.equal(woodListing({...stealth,specLabel:'5U',loft:'25°'}),undefined);
+  assert.equal(woodListing({...stealth,specLabel:'5U',loft:'25°'})?.amazonUsed,golf?undefined:true);
+  for(const [model,specLabel,loft,id] of [['G430 Hybrid','4U','22°','B09259SD72'],
+    ['G430 HYBRID','5U','26°','B09259HN6R'],['G425 Hybrid','4U','22°','B09W4CSQW3']]){
+    const c={brand:'PING',category:'Utility',model,specLabel,loft};
+    verify(woodListing(c),id,false);
+    verify(woodListing({...c,specLabel:specLabel.replace('U','H')}),id,false);
+    for(const bad of [{category:'Fairway Wood'},{brand:'Srixon'},{model:'G440 Hybrid'},{loft:undefined},
+      {loft:'23°'},{specLabel:'3U'},{sourceNote:'レフティ'}])assert.equal(woodListing({...c,...bad}),undefined);
+  }
   const set={brand:'Srixon',model:'Z-Forged II Iron',category:'Iron'};
   for(const specLabel of ['5I','6I','7I','8I','9I','PW']){
     const item=find({...set,specLabel,category:specLabel==='PW'?'Wedge':'Iron'},'kohei-okada');
@@ -96,7 +104,9 @@ for(const hostname of ['mybagpro.jp','www.mybagpro.jp','golfid.jp','www.golfid.j
   assert.equal(offer('キャロウェイ','QUANTUM MAX FAST ユーティリティ 5H メンズ')?.url,
     golf?undefined:'https://www.amazon.co.jp/dp/B0GF1DKMYP?tag='+tag);
   assert.equal(offer('PING','G440 LST フェアウェイウッド 5W'),undefined);
-  assert.equal(offer('テーラーメイド','ステルス レスキュー 5U 25度'),undefined);
+  assert.equal(offer('テーラーメイド','ステルス レスキュー 5U 25度')?.url,
+    golf?undefined:'https://www.amazon.co.jp/dp/B09PTXRLTV?tag='+tag);
+  assert.equal(offer('テーラーメイド','ステルス2 レスキュー 5U 25度'),undefined);
   const rtz={brand:'Cleveland',category:'Wedge',model:'RTZ Wedge',specLabel:'56°',loft:'56°'};
   for(const [loft,id] of [['48°','B0DKNWZ881'],['50°','B0DKNWP46J'],['54°','B0DKNWP471'],['52°',null]]){
     const item=find({...rtz,specLabel:loft,loft},'kohei-okada');

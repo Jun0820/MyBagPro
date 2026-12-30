@@ -134,7 +134,13 @@ type Wood = {
 const woods:Wood[] = [
     {brand:'TAYLORMADE',model:'STEALTH Rescue',category:'Utility',shaft:'',key:'stealth_rescue',
         rakuten:null,yahoo:null,options:{'4U':['22°','B09PTK7GDM',undefined,'スチール（硬さ未確認）'],
-            '6U':['28°','B09PTVT2WV','S','TENSEI RED TM60']}},
+            '5U':['25°','B09PTXRLTV','R','TENSEI RED TM60'],
+            '6U':['28°','B09PTKMY7K',undefined,'スチール（硬さ未確認）']}},
+    {brand:'PING',model:'G430 Hybrid',category:'Utility',shaft:'',key:'g430_hybrid',
+        rakuten:null,yahoo:null,options:{'4U':['22°','B09259SD72','S','PING TOUR 2.0 CHROME 85'],
+            '5U':['26°','B09259HN6R',undefined,'N.S.PRO 950GH neo（硬さ未確認）']}},
+    {brand:'PING',model:'G425 Hybrid',category:'Utility',shaft:'',key:'g425_hybrid',
+        rakuten:null,yahoo:null,options:{'4U':['22°','B09W4CSQW3',undefined,'ALTA J CB SLATE（硬さ未確認）']}},
     {brand:'PING', model:'G440 MAX Fairway Wood', category:'Fairway Wood', shaft:'ALTA J CB BLUE', key:'g440_max',
         rakuten:'alpen/6110610115', yahoo:'golfshop-champ/g440max-fw-alta-skn',
         options:{'3W':['15°','B0DTHSJC5P','S','PING TOUR 2.0 CHROME 65'],
@@ -152,17 +158,22 @@ const woods:Wood[] = [
 ];
 
 export function woodListing(club:{category:string; brand?:string; model:string; loft?:string; specLabel?:string; sourceNote?:string}) {
-    const spec=club.specLabel;
+    const pingHybrid=club.brand?.toUpperCase()==='PING' && /^G4(25|30) Hybrid$/i.test(club.model);
+    const spec=pingHybrid ? club.specLabel?.replace(/^([45])H$/,'$1U') : club.specLabel;
     if (!spec || /プロト|試作|左用|レフティ|支給品/.test(club.sourceNote||'')) return;
-    const model=club.model==='Stealth Rescue'?'STEALTH Rescue':club.model;
+    const model=pingHybrid ? club.model.toUpperCase().replace('HYBRID','Hybrid') : club.model==='Stealth Rescue'?'STEALTH Rescue':club.model;
     const row=woods.find(r=>r.category===club.category && r.brand===club.brand?.toUpperCase() && r.model===model);
     if (!row || !Object.hasOwn(row.options,spec)) return;
     const [loft,amazon,flex,amazonShaft]=row.options[spec];
     if (club.loft && club.loft!==loft) return;
-    if (row.key==='stealth_rescue') {
+    if (row.key==='stealth_rescue' || pingHybrid) {
         if (!amazonShaft || !club.loft) return;
-        const note='初代モデル。Amazonは'+amazonShaft+(flex?'（'+flex+'）':'')+'。販売状況をご確認ください。';
-        return retailLinks({...row,amazon,note,key:row.key+'_'+spec.toLowerCase()},spec+'（'+loft+'）',loft);
+        const amazonUsed=row.key==='stealth_rescue' && spec==='5U';
+        const note=(pingHybrid?'':'初代モデル。')+'Amazonは'+amazonShaft+(flex?'（'+flex+'）':'')+
+            (amazonUsed?'、確認時は右用の中古です。':'。')+
+            '商品ページで'+spec[0]+'番・'+loft+'と左右を確認してください。';
+        return retailLinks({...row,amazon,amazonUsed,note,key:row.key+'_'+spec.toLowerCase()},
+            club.specLabel+'（'+loft+'）',loft);
     }
     const number=spec.replace('U','H');
     const choice=row.rakuten ? '楽天・Yahoo!では'+number+'（#'+spec[0]+'）を選択。' : '';
@@ -250,10 +261,12 @@ export function articleAmazonOffer(brand:string, model:string) {
     const [loft,,flex,shaft]=wood.options[specLabel];
     const listing=woodListing({...wood,specLabel,loft});
     if (!listing?.AMAZON) return;
-    return {url:listing.AMAZON,shaft:(shaft||wood.shaft)+(flex?'（'+flex+'）':'')};
+    return {url:listing.AMAZON,shaft:(listing.amazonUsed?'確認時は中古・右用　':'')+(shaft||wood.shaft)+(flex?'（'+flex+'）':'')};
 }
 
 const articleWoods=new Map<string,[string,string]>([
+    ['PING G430 ハイブリッド 5U 26度',['g430_hybrid','5U']],
+    ['テーラーメイド ステルス レスキュー 5U 25度',['stealth_rescue','5U']],
     ['テーラーメイド ステルス レスキュー 6U 28度',['stealth_rescue','6U']],
     ['スリクソン ZXi フェアウェイウッド 5W 18度',['zxi','5W']],
     ['Callaway QUANTUM MAX FAST フェアウェイウッド 5W メンズ',['quantum_fast','5W']],
