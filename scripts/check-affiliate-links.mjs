@@ -74,8 +74,19 @@ for(const hostname of ['mybagpro.jp','www.mybagpro.jp','golfid.jp','www.golfid.j
     for(const suffix of [' 2023',' 2027',' レフトダッシュ','+',' イエロー'])
       assert.equal(ballListing(model+suffix+' ゴルフボール'),undefined);
   }
-  verify(ballListing('Bridgestone TOUR B X 2026 ゴルフボール'),null);
-  for(const suffix of ['S',' 2024',' ロストボール'])
+  for(const year of ['',' 2026'])verify(ballListing('Bridgestone TOUR B X'+year+' ゴルフボール'),'B0GGHFM65L');
+  for(const [term,asin] of [['TOUR B X 2024','B0CSPHLK9J'],['TOUR B XS','B0GGHF12TC'],['TOUR B XS イエロー','B0GGHW9162']])
+    verify(ballListing('Bridgestone '+term+' ゴルフボール'),asin,false);
+  for(const year of ['',' 2025']){
+    const v=ballListing('Titleist Pro V1'+year+' ゴルフボール');
+    if(golf){assert.equal(v,undefined);continue;}
+    assert.equal(v.AMAZON,'https://www.amazon.co.jp/dp/B0DVLBVZ7F?tag='+tag);
+    assert.equal(new URL(v.RAKUTEN).searchParams.get('pc'),'https://item.rakuten.co.jp/ogawagolf/tl-prov1-2025/');
+    assert.equal(v.YAHOO,null);
+  }
+  for(const name of ['Titleist Pro V1 Left Dot','Titleist Pro V1 2023','Bridgestone TOUR B XS 2024','Bridgestone TOUR B XS Just-in Alignment'])
+    assert.equal(ballListing(name+' ゴルフボール'),undefined);
+  for(const suffix of ['S 2023',' 2025',' コーポレート',' ロストボール'])
     assert.equal(ballListing('Bridgestone TOUR B X'+suffix+' ゴルフボール'),undefined);
   const find=ctx.exports.shortGameListing;
   const stealth={brand:'TaylorMade',category:'Utility',model:'STEALTH Rescue'};

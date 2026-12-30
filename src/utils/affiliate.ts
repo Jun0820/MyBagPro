@@ -184,8 +184,16 @@ export function woodListing(club:{category:string; brand?:string; model:string; 
 }
 
 const dozens = [
-    {model:'BRIDGESTONE TOUR B X',year:'2026',key:'tour_b_x_26',note:'販売店で色を選択してください。',
-        rakuten:'atomicgolf/2601-emih',amazon:null,yahoo:'tommy-golf/bs-tourb-26x'},
+    {model:'BRIDGESTONE TOUR B X',year:'2026',key:'tour_b_x_26',note:'Amazonはホワイト。TOUR B Xの表記と球数をご確認ください。',
+        rakuten:'atomicgolf/2601-emih',amazon:'B0GGHFM65L',yahoo:'tommy-golf/bs-tourb-26x'},
+    {model:'BRIDGESTONE TOUR B X',year:'2024',key:'tour_b_x_24',exactYear:true,
+        note:'Amazonはパールホワイト。',rakuten:null,amazon:'B0CSPHLK9J',yahoo:null},
+    {model:'BRIDGESTONE TOUR B XS',year:'2026',key:'tour_b_xs_26',
+        note:'Amazonはホワイト。TOUR B XSの表記と球数をご確認ください。',rakuten:null,amazon:'B0GGHF12TC',yahoo:null},
+    {model:'BRIDGESTONE TOUR B XS イエロー',year:'2026',key:'tour_b_xs_yellow_26',
+        note:'Amazonはイエロー。TOUR B XSの表記と球数をご確認ください。',rakuten:null,amazon:'B0GGHW9162',yahoo:null},
+    {model:'TITLEIST PRO V1',year:'2025',key:'pro_v1_25',
+        note:'Amazonはハイナンバー、楽天はローナンバーです。',rakuten:'ogawagolf/tl-prov1-2025',amazon:'B0DVLBVZ7F',yahoo:null},
     {model:'TITLEIST PRO V1X', year:'2025', key:'pro_v1x_25', note:'Amazon・Yahoo!はハイナンバーです。',
         rakuten:'himaraya/0001241737set',amazon:'B0DVLJVFSD',yahoo:'joylandgolfshop/tl25-pv1x-wt-hn1'},
     {model:'SRIXON Z-STAR XV', year:'2025', key:'zstar_xv_25', note:'',
@@ -196,7 +204,7 @@ const dozens = [
 
 export function ballListing(term:string) {
     const name=term.toUpperCase().replace(/^スリクソン /,'SRIXON ').replace(/ ゴルフボール$/,'');
-    const item=dozens.find(r=>name===r.model || name===r.model+' '+r.year);
+    const item=dozens.find(r=>(!r.exactYear && name===r.model) || name===r.model+' '+r.year);
     if (!item) return;
     const note=(name===item.model?'選手の使用年式は未確認です。':'')+item.note;
     return retailLinks({...item,note},item.year+'年モデル・1ダース（12球）');
@@ -253,7 +261,13 @@ export function shortGameListing(club:{category:string;brand?:string;model:strin
 
 // Match the complete editorial product label before reusing a numbered player listing.
 export function articleAmazonOffer(brand:string, model:string) {
-    const item=articleWoods.get(brand+' '+model);
+    const term=brand+' '+model;
+    if (['Titleist Pro V1 2025 ゴルフボール','Titleist Pro V1x 2025 ゴルフボール','スリクソン Z-STAR XV 2025 ゴルフボール'].includes(term)) {
+        const listing=ballListing(term);
+        if (!listing?.AMAZON) return;
+        return {url:listing.AMAZON,description:listing.spec+(brand==='Titleist'?'・ハイナンバー':'')};
+    }
+    const item=articleWoods.get(term);
     if (!item) return;
     const [key,specLabel]=item;
     const wood=woods.find(row=>row.key===key && Object.hasOwn(row.options,specLabel));
@@ -261,7 +275,7 @@ export function articleAmazonOffer(brand:string, model:string) {
     const [loft,,flex,shaft]=wood.options[specLabel];
     const listing=woodListing({...wood,specLabel,loft});
     if (!listing?.AMAZON) return;
-    return {url:listing.AMAZON,shaft:(listing.amazonUsed?'確認時は中古・右用　':'')+(shaft||wood.shaft)+(flex?'（'+flex+'）':'')};
+    return {url:listing.AMAZON,description:(listing.amazonUsed?'確認時は中古・右用　':'')+(shaft||wood.shaft)+(flex?'（'+flex+'）':'')};
 }
 
 const articleWoods=new Map<string,[string,string]>([

@@ -566,7 +566,7 @@ export const ArticleDetailPage = () => {
                       onClick={e=>trackShopLink(e.currentTarget,{source_page:'article_product_comparison',
                         destination_type:offer?'product':'shop_search',article_slug:article.slug,
                         product_name:product.brand+' '+product.model,shop_id:shop.id,shop_name:shop.name})}>
-                      <span>{offer && <span className="block text-xs font-normal text-slate-600">市販例　{offer.shaft}</span>}
+                      <span>{offer && <span className="block text-xs font-normal text-slate-600">市販例　{offer.description}</span>}
                         {shop.name}{offer?'で現在の価格を見る':'で検索'}</span>
                       <ArrowRight size={16} className="shrink-0" />
                     </a>;

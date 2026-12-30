@@ -59,7 +59,7 @@ export function driverProduct(host,brand,model,loft){
 
 // Retail listings checked 2026-12-17. Keep the model year and variants explicit.
 const dozens=new Map([
-  ['TITLEIST PRO V1','0001241736set'],
+
   ['TITLEIST PRO V1X','0001241737set'],
   ['SRIXON Z-STAR','0001237648set'],
   ['SRIXON Z-STAR XV','0001237649set'],
@@ -71,6 +71,9 @@ export function comparisonItem(host,term){
   const ball=term.match(/^(.+) 2025 ゴルフボール$/);
   if(ball){
     const key=ball[1].toUpperCase().replace(/^スリクソン /,'SRIXON ').replace(/ ダイヤモンド$/,' DIAMOND');
+    if(key==='TITLEIST PRO V1')return {url:'https://item.rakuten.co.jp/ogawagolf/tl-prov1-2025/',
+      kind:'golf_ball',spec:'12球',note:'2025年モデル・ローナンバー。色を選択してください。',
+      label:'オガワゴルフ楽天市場店で12球入りの現在の価格を見る'};
     const id=dozens.get(key);
     if(!id)return null;
     return {url:'https://item.rakuten.co.jp/himaraya/'+id+'/',kind:'golf_ball',spec:'12球',
