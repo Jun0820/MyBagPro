@@ -1,3 +1,4 @@
+import { CarryChart } from '../components/CarryChart';
 import {CarryGaps} from '../components/CarryGaps';
 import {bagLink} from '../lib/profileHighlights.mjs';
 import {ComparisonItem} from '../components/ComparisonItem';
@@ -402,6 +403,7 @@ export const ArticleDetailPage = () => {
           </figcaption>
         </figure>}
         {article.excerpt && <p className="text-base font-medium leading-8 text-slate-800 md:text-lg md:leading-9">{article.excerpt}</p>}
+        {article.slug === "club-setting-carry-chart" && <CarryChart/>}
         {article.relatedProfileSlug && article.relatedProfileName &&
           (bagLink(article.slug,article.relatedProfileSlug) ?
           <Link className="mt-3 flex min-h-12 items-center justify-between rounded-lg bg-emerald-50 px-3 text-sm font-bold text-emerald-900"
@@ -542,7 +544,10 @@ export const ArticleDetailPage = () => {
           })}
         </div>
         {['xxio-14-5w-7w-or-hybrid','quantum-max-fast-5u-pros'].includes(article.slug) &&
-          <CarryGaps key={article.slug} wood={article.slug==='xxio-14-5w-7w-or-hybrid'}/>}
+          <><CarryGaps key={article.slug} wood={article.slug==='xxio-14-5w-7w-or-hybrid'}/>
+          <Link className="inline-flex min-h-12 items-center font-bold text-emerald-800 underline" to="/articles/club-setting-carry-chart">ほかの番手も加えて飛距離表を作る</Link></>}
+        {article.slug==='iron-set-from-6-or-7-iron-amateur-2026' &&
+          <Link className="inline-flex min-h-12 items-center font-bold text-emerald-800 underline" to="/articles/club-setting-carry-chart">5U・6番・7番の飛距離差を自分の数字で確認する</Link>}
         {articleProducts[article.slug] && (
           <section className="mt-8 border-t border-slate-200 pt-6" aria-label="記事で比較した商品の購入先">
             <h2 className="text-xl font-black text-trust-navy">比較したモデルを<span className="whitespace-nowrap">販売店で探す<ShopDisclosure/></span></h2>

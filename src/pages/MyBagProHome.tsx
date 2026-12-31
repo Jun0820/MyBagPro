@@ -105,8 +105,9 @@ export function MyBagProHome(){
     <section className="diagnosis">
       <ScanLine className="ic"/><div><h2>今のドライバー、どこを変える？</h2>
       <p>ミスの傾向から試したい候補を絞れます。シャフトだけの見直しもできます。</p></div>
-      <div className="tools"><Link className="action" to="/diagnosis/driver" onClick={()=>trackEvent('start_ai_diagnosis',{source_page:'home_compare',destination:'driver'})}>ドライバー診断 <ArrowRight size={16}/></Link>
-      <Link to="/ball-diagnosis">ボールも診断</Link></div>
+      <div className="tools max-w-full flex-wrap"><Link className="action" to="/diagnosis/driver" onClick={()=>trackEvent('start_ai_diagnosis',{source_page:'home_compare',destination:'driver'})}>ドライバー診断 <ArrowRight size={16}/></Link>
+      <Link to="/ball-diagnosis">ボールも診断</Link>
+      <Link to="/articles/club-setting-carry-chart">飛距離表を作る</Link></div>
     </section>
     <div className="lower">
       <section>
