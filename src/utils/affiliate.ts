@@ -189,6 +189,11 @@ export function rankedClubListing(kind:string,name:string,option:string) {
         const item=driverListings.find(r=>r.brand+' '+r.model===name);
         if(item)return driverListing({...item,category:kind,loft:option});
     }
+    if(kind==='Wedge' && name==='Cleveland RTZ' && /^(46|48|50|52|54|56|58|60)度$/.test(option)){
+        const loft=option.replace('度','°');
+        return shortGameListing({brand:'Cleveland',category:kind,model:'RTZ',specLabel:loft,loft},'');
+    }
+    if(kind==='Iron' && name==='SRIXON ZXi7' && option==='4番単品')return zxi7Single();
     if(kind==='Fairway Wood'){
         const item=woods.find(r=>r.category===kind && r.brand+' '+r.model.replace(/ Fairway Wood$/,'')===name);
         if(item && Object.hasOwn(item.options,option))return woodListing({...item,specLabel:option});
@@ -227,6 +232,12 @@ export function ballListing(term:string, context:'player'|'ranking'='player') {
     return retailLinks({...item,note},item.year+'年モデル・1ダース（12球）');
 }
 
+function zxi7Single(){
+    return retailLinks({key:'zxi7_4i',query:'ZXi7 アイアン 単品 4番',
+        note:'右用、MODUS³ TOUR 105（S）。Amazonは確認時に中古です。',
+        rakuten:null,amazon:'B0DGJXMW6X',amazonUsed:true,yahoo:'cocoadvance/yam241010-26'},'4番単品（22°）','22°');
+}
+
 // Retail examples checked 2026-12-27. Do not infer a grind from a player's loft.
 export function shortGameListing(club:{category:string;brand?:string;model:string;loft?:string;specLabel?:string;sourceNote?:string}, slug:string) {
     const {category,model,loft,specLabel:spec,sourceNote}=club;
@@ -245,9 +256,7 @@ export function shortGameListing(club:{category:string;brand?:string;model:strin
                 rakuten:null,amazon:'B0BG67CJ8T',amazonUsed:true,yahoo:null},'5番〜PWの6本セット');
         if (category==='Iron' && ['ZXi7 Iron','ZXi7'].includes(model) && spec==='4I' && (!loft||loft==='22°') &&
             ['kohei-okada','yosuke-tsukada'].includes(slug))
-            return retailLinks({key:'zxi7_4i',query:'ZXi7 アイアン 単品 4番',
-                note:'右用、MODUS³ TOUR 105（S）。Amazonは確認時に中古です。',
-                rakuten:null,amazon:'B0DGJXMW6X',amazonUsed:true,yahoo:'cocoadvance/yam241010-26'},'4番単品（22°）','22°');
+            return zxi7Single();
         if (slug==='kohei-okada' && model==='Z-Forged II Iron' &&
             ((category==='Iron' && /^[5-9]I$/.test(spec||'')) || (category==='Wedge' && spec==='PW')))
             return retailLinks({key:'zforged2_set',query:'Z-FORGED II アイアン セット',

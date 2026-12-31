@@ -105,7 +105,9 @@ function RankRow({name,list,kind,rank,peak}:{name:string;list:PublicSettingProfi
           </a>
           {option && <p className="mt-1 text-xs leading-5 text-slate-600">公式サイトで{option}を選び直してください。</p>}
         </div>}
-        <p aria-live="polite" className="my-3 font-bold">{listing ? name+' '+listing.spec : '検索語　'+query}</p>
+        {kind==='Wedge' && name==='Cleveland RTZ' &&
+          <Link className="mt-2 flex min-h-11 items-center text-emerald-900 underline" to="/articles/rtz-wedge-loft-gaps">52°と54°、どちらを選ぶ？ プロ3人の組み合わせを見る →</Link>}
+        <p aria-live="polite" className="my-3 font-bold">{listing ? (kind==='Wedge'?'Cleveland':name)+' '+listing.spec : '検索語　'+query}</p>
         {listing && <p className="mb-3 text-sm leading-6">市販品の一例です。{listing.note}</p>}
         <div className="grid gap-2 md:grid-cols-3">{retailers.map(([shop,label])=>{
           const direct=listing?.[shop];
@@ -113,7 +115,7 @@ function RankRow({name,list,kind,rank,peak}:{name:string;list:PublicSettingProfi
           <a key={shop} className="flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-1 text-center font-bold text-emerald-900 hover:underline"
             href={direct||getAffiliateUrl('',query,shop)} target="_blank" rel="sponsored noopener noreferrer"
             onClick={e=>trackShopLink(e.currentTarget,{...fields,shop_id:shop,shop_name:label,destination_type:direct?'product':'shop_search',search_mode:option?'spec':'model',club_spec:direct?listing.spec:option||'unspecified'})}>
-            {label}で{direct?'現在の価格を見る':'検索'} ↗</a>);
+            {label}で{direct?(shop==='AMAZON' && listing.amazonUsed?'中古の価格を見る':'現在の価格を見る'):'検索'} ↗</a>);
         })}</div>
       <SaleGuide model={name} kind={kind}/>
       </section>}

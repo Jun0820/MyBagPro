@@ -321,12 +321,44 @@ function PeerLinks({setting}:{setting:PublicSettingProfile}){
     });
     return ()=>{active=false;};
   },[setting]);
+  const panel=useRef<HTMLElement>(null);
+  const counted=useRef(false);
+  const used=useRef(false);
+  const seen=useRef(false);
+  const recordSeen=()=>{
+    if(seen.current)return;
+    seen.current=true;
+    trackEvent('pro_peer_view',{profile_slug:setting.slug});
+  };
+  useEffect(()=>{
+    const element=panel.current;
+    if(!element || !peers.length)return;
+    if(!counted.current){
+      counted.current=true;
+      trackEvent('pro_peer_available',{profile_slug:setting.slug});
+    }
+    if(!('IntersectionObserver' in window))return;
+    const observer=new IntersectionObserver(([entry])=>{
+      if(entry.isIntersecting && entry.intersectionRatio>=0.5){
+        recordSeen();
+        observer.disconnect();
+      }
+    },{threshold:0.5});
+    observer.observe(element);
+    return ()=>observer.disconnect();
+  },[peers,setting.slug]);
   if(!peers.length)return null;
-  return <nav aria-label="同じモデルを使う選手" className="mt-4 rounded-xl border border-emerald-100 bg-white p-4">
+  return <nav ref={panel} aria-label="同じモデルを使う選手" className="mt-4 rounded-xl border border-emerald-100 bg-white p-4">
     <h2 className="font-bold text-trust-navy">同じモデルを使う選手の番手表</h2>
     <div className="mt-2 grid gap-2 md:grid-cols-2">{peers.map(peer=>
       <Link key={peer.slug} to={'/pros/'+peer.slug+'#clubs'}
-        onClick={()=>trackEvent('pro_peer_click',{profile_slug:setting.slug,destination:'/pros/'+peer.slug,model_name:peer.model,club_spec:peer.spec})}
+        onClick={()=>{
+          recordSeen();
+          if(!used.current){
+            used.current=true;
+            trackEvent('pro_peer_used',{profile_slug:setting.slug});
+          }
+          trackEvent('pro_peer_click',{profile_slug:setting.slug,destination:'/pros/'+peer.slug,model_name:peer.model,club_spec:peer.spec});}}
         className="flex min-h-14 items-center justify-between gap-2 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-950 hover:bg-emerald-100">
         <span className="min-w-0"><b>{peer.name}</b>　{peer.year}年
           <span className="block break-words">{peer.spec}　{peer.model} {peer.loft}</span>
@@ -658,6 +690,11 @@ export const ProSettingDetailPage = () => {
         </div>
       </header>
       {highlight && <p className="mt-3 text-sm leading-6 text-slate-700 md:text-base md:leading-7">{highlight.text}</p>}
+      {highlight && ['yumeno-masada','nelly-korda'].includes(setting.slug) &&
+        <Link to={'/articles/'+setting.slug+'-2026-setting-update'} className="flex min-h-11 items-center gap-2 py-2 text-sm font-bold text-emerald-900 underline"
+          onClick={()=>trackEvent('article_journey_click',{profile_slug:setting.slug,article_slug:setting.slug+'-2026-setting-update',source_page:'pro_setting_detail'})}>
+          {setting.slug==='yumeno-masada'?'5Uから11Wへ。約170ヤードをどう狙う？':'NK Protoとウェッジを9月・12月の公式資料で比較'} →
+        </Link>}
       {!setting.clubs.length && <p className="my-4 text-sm leading-6">{setting.summary}</p>}
       {setting.ball && setting.ball !== EMPTY_LABEL && (
         <details key={'ball-'+setting.slug} open={result?.ballMatch} className="my-2 rounded-xl border border-emerald-200 bg-emerald-50/50 px-3 pb-0 open:pb-3"

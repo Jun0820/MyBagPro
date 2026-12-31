@@ -1,6 +1,6 @@
 import { applyShaftReport } from './shaftReports.mjs';
 import {datedArticle,datedBag} from './december18.mjs';
-import {heroScheffler,septemberKorda,revisedBagArticle} from './confirmedBags.mjs';
+import {heroScheffler,decemberKorda,revisedBagArticle} from './confirmedBags.mjs';
 import { equipmentNotes, observedArticle, observedPackage } from './equipmentNotes.mjs';
 import { videoNote } from './videoReports.mjs';
 import { applyReport, reportArticle } from './settingReports.mjs';
@@ -192,6 +192,32 @@ export function reviewProfile(row) {
 }
 
 export function reviewArticle(row) {
+  if(row.slug==='iron-set-from-6-or-7-iron-amateur-2026' && row.title==='アイアンは何番から入れる？6番・7番スタートの考え方'
+      && row.body?.includes('## まず結論') && row.body.includes('## プロのセッティングから学ぶこと')){
+    const intro=row.body.slice(0,row.body.indexOf('アイアンセットは5番から入れるもの'));
+    const middle=row.body.slice(row.body.indexOf('## 5番アイアンを抜く判断基準'),row.body.indexOf('## プロのセッティングから学ぶこと'));
+    return {...row,title:'アイアンは何番から？ 5番を抜いて6番・7番から組むときのUTと7Wの選び方',
+      excerpt:'5番と6番の飛距離が変わらないとき、次に試すのはUTか7Wか。芝から各5球を打ち、キャリーと止まり方でアイアンを何番から入れるか判断します。',
+      body:intro+`## 5番・6番・7番を芝から5球ずつ打つ
+
+たとえばキャリーの中央値が7番で140ヤード、6番で150ヤード、5番で152ヤードなら、6番と5番の差は2ヤードです。これは判断のための仮の数字です。自分の記録でも同じように距離が重なるなら、5番を抜いた枠でUTと7Wを試してみましょう。
+
+| 芝から打った結果 | 一番長いアイアンの候補 | 比べるクラブ |
+| --- | --- | --- |
+| 5番と6番で落下地点が分かれる | 5番 | 今の5番と同じ距離を狙うUT |
+| 5番が6番とほぼ同じ場所に落ちる | 6番 | UTと7W |
+| 6番も7番に近く、球が低い | 7番 | 高ロフトのUTと9W |
+
+ミスも含めて短い順に並べ、3球目の距離を使います。転がって届く球と、手前の池を越えてグリーンに止まる球は分けて記録してください。
+
+`+middle+`## 5Uの下に何を入れる？ 実際の2例
+
+[政田夢乃の2026年開幕戦](/pros/yumeno-masada)では、5U（25°）の次は6番アイアン。[金田久美子の2024年の本人動画で紹介された14本](/pros/kaneda-kumiko)では、5U（26°）の下に6U（30°）を入れ、アイアンは8番からです。
+
+同じ5Uでも、その下に必要なクラブは変わります。最後に、いちばん長いアイアンとその上の候補を交互に打ち、狙う距離を打ち分けられるか確かめてください。
+
+[G430の5Uとアイアンの組み合わせを比較する](/articles/g430-hybrid-26-pros)`};
+  }
   if (row.slug==='katsumasa-miyamoto-2026-setting-update' &&
       row.title==='宮本勝昌の使用クラブ｜試作のBX2HTと4番からの200CB＋' &&
       row.body?.includes('2026年9月24日') && row.body.includes('初出は2026-04-10')) {
@@ -299,7 +325,10 @@ function reviewSetting(entry) {
       entry.sources.some(s=>s.source_url?.includes('/772379/')))return heroScheffler(entry);
   entry=datedBag(entry);
   const { profile } = entry;
-  if(profile.slug==='nelly-korda' && profile.season_year===2026 && profile.summary?.startsWith('ネリー・コルダの2026年クラブセッティングを、2026年6月のTaylorMade公式'))return septemberKorda(entry);
+  if(profile.slug==='nelly-korda' && profile.season_year===2026 && (
+      profile.summary?.startsWith('ネリー・コルダの2026年クラブセッティングを、2026年6月のTaylorMade公式') ||
+      (profile.summary?.startsWith('2026年9月10日のテーラーメイド公式発表で確認できた12本') &&
+       entry.sources.some(s=>s.source_url?.includes('/1802821-')))))return decemberKorda(entry);
   if(profile.slug==='riki-kawamoto' && profile.season_year===2026 && profile.summary?.startsWith('東建ホームメイトカップ時点で確認できた河本 力')){
     return {...entry,bagItems:entry.bagItems.map(c=>c.category==='Driver' && c.spec_label==='1W' &&
       c.model_name==='ELYTE(エリート) MINI ドライバー' && c.loft_label==='13.5°' ? {...c,spec_label:'Mini'} : c)};

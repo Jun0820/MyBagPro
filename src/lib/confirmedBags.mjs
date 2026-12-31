@@ -1,10 +1,11 @@
+const decemberSource='https://www.taylormadegolf.com/clubhouse/1932245-five-team-taylormade-athletes-earn-player-of-the-year-honors-in-2026.html?lang=en_US';
 const nellySource='https://www.taylormadegolf.com/clubhouse/1802821-nelly-charley-esther-julia-witb-usa-europe.html?lang=en_US';
-const checked='2026-12-17T10:54:00Z';
+const checked='2026-12-31T14:09:00Z';
 
 // Build a single dated list. No shafts, distances or extra clubs from the April interview.
-export function septemberKorda({profile:p}){
-  const profile={...p,summary:'2026年9月10日のテーラーメイド公式発表で確認できた12本とボールです。未掲載の番手は空けています。',
-    feature_1:'9月の公式一覧に12本',feature_2:'3Wと7Wはステルス2',feature_3:'5番と6番でアイアンを変更',
+export function decemberKorda({profile:p}){
+  const profile={...p,summary:'2026年12月21日公開のテーラーメイド年間総括に掲載された12本と使用球です。9月の一覧とはウェッジのモデル表記が異なります。',
+    feature_1:'12月の公式一覧に12本',feature_2:'3Wと7Wはステルス2',feature_3:'5番と6番でアイアンを変更',
     ball_name:'TaylorMade TP5x',verified_at:checked};
   const bagItems=[
     ['Driver','Qi4D Driver','1W','10.5°'],
@@ -12,39 +13,41 @@ export function septemberKorda({profile:p}){
     ['Fairway Wood','Stealth 2 Fairway Wood','7W','21°'],
     ['Iron','P770 Iron','5I'],
     ...['6I','7I','8I','9I','PW'].map(s=>['Iron','P7CB Iron',s]),
-    ['Wedge','Milled Grind 5 Wedge','50°','50°'],
-    ['Wedge','Milled Grind 5 Wedge','54°','54°'],
+    ['Wedge','MG4 SB Wedge','50°','50°'],
+    ['Wedge','MG5 Proto HB Wedge','54°','54°'],
     ['Putter','NK Proto']
   ].map(([category,model_name,spec_label=null,loft_label=null],i)=>({
     profile_id:p.id,category,brand:'TaylorMade',model_name,spec_label,loft_label,slot_order:i+1,
     shaft_brand:i?null:'Graphite Design',shaft_model:i?null:'Tour AD FI 6',shaft_flex:i?null:'S',
     shaft_weight:null,carry_distance:null,total_distance:null,
-    source_note:i?'2026年9月10日 テーラーメイド公式一覧':'10.5°はヘッド表記。スリーブ設定はUpright 1 Toward Higher。'
+    source_note:i?'2026年12月21日 テーラーメイド公式一覧':'ヘッド表記10.5°。スリーブは公式資料の本文と仕様表で記載が異なるため、調整位置は未確定です。'
   }));
-  return {profile,bagItems,sources:[{profile_id:p.id,source_type:'official',source_url:nellySource,
-    source_title:'テーラーメイド公式｜ネリー・コルダの使用クラブ（2026年9月10日）',checked_at:checked,
+  return {profile,bagItems,sources:[{profile_id:p.id,source_type:'official',source_url:decemberSource,
+    source_title:'テーラーメイド公式｜ネリー・コルダの使用クラブ（2026年12月21日）',checked_at:checked,
     notes:'NELLY KORDA WITBとドライバー仕様欄。UTと58°の記載はありません。'}]};
 }
 
 export function revisedBagArticle(row){
-  if(row.slug==='nelly-korda-2026-setting-update' && row.title.startsWith('ネリー・コルダの2026年クラブセッティングを更新しました｜6月')){
-    return {...row,title:'ネリー・コルダの7Wと5番アイアン｜パターはNK Proto、9月の公式一覧を読む',
-      excerpt:'ステルス2の3Wと7Wは6°差。5番のP770と6番のP7CBをどうつなぐか、9月の公式資料で確認します。',
-      body:`## 7Wの次に何を入れる？
+  if(row.slug==='nelly-korda-2026-setting-update' && (
+    row.title.startsWith('ネリー・コルダの2026年クラブセッティングを更新しました｜6月') ||
+    row.title==='ネリー・コルダの7Wと5番アイアン｜パターはNK Proto、9月の公式一覧を読む')){
+    return {...row,title:'ネリー・コルダのパターはNK Proto｜7Wと5番アイアン、ウェッジの組み合わせ',
+      excerpt:'テーラーメイドが12月に公表した12本を9月の記録と比較。NK Protoとステルス2の7Wは両方に掲載され、50°と54°のモデル表記は変わりました。',
+      body:`## NK Protoは市販されている？
 
-ネリー・コルダの3Wは15°、7Wは21°。どちらもステルス2です。9月の公式一覧で次に掲載されているのはP770の5番。6番からPWまではP7CBに替わります。
+[12月21日のテーラーメイド公式資料](${decemberSource})に載っているパターはNK Protoです。[9月10日の公式一覧](${nellySource})にも同じ名前が出ています。いずれも試作品の表記で、市販品と同じ仕様かは確認できません。
 
-自分のバッグで7Wと5番の間を考えるなら、まず芝からそれぞれ5球打ち、真ん中のキャリーを比べてみてください。距離が重なる場合は、グリーンで止めやすい高さが出る方を残すのも一案です。
+## 7Wの下は5番と6番でモデルを分ける
 
-## Qi4Dは10.5°のヘッド。パターは試作品
+3Wは15°、7Wは21°で、どちらもステルス2です。公式一覧で次に出てくる5番はP770。6番からPWまではP7CBです。UTの記載がないため、7Wのすぐ下に必ず5番アイアンを入れるとは限りません。
 
-ドライバーのシャフトはTour AD FI 6、硬さはS。スリーブは「Upright 1 Toward Higher」で、10.5°はヘッドの表示です。パターのNK Protoは市販品との同一性を確認できないため、購入先の案内を控えています。
+自分のバッグで試すなら、7Wと5番を芝から打ち、グリーンに落ちてからの転がりも見てください。キャリーの差が小さくても、手前から転がす場面と奥の浅いグリーンを狙う場面で役割を分けられます。
 
-## 4月のUTと58°はどうなった？
+## 50°と54°はどう変わった？
 
-[4月のGolfWRX取材](https://www.golfwrx.com/777089/nelly-korda-witb-2026-april/)にはG425（26°を25°に調整）とボーケイ SM11（58°）が登場します。[9月10日のテーラーメイド公式一覧](${nellySource})にはこの2本の記載がなく、使用をやめたかは分かりません。ウェッジはMG5の50°と54°が掲載されています。ボールはTP5xです。
+9月の一覧は2本ともMG5。12月の年間総括は50°がMG4のSB、54°がMG5 ProtoのHBです。資料の公開日から、実際に入れ替えた日までは特定できません。12月の一覧は12本で、58°の有無も未確認です。
 
-2026年12月17日改訂。4月と6月の情報が混在していた番手表を、9月の公式資料で確認できる12本にそろえました。`};
+[ネリー・コルダのクラブセッティングを見る](/pros/nelly-korda)`};
   }
   if(row.slug==='scottie-scheffler-2026-setting-update' && row.title==='スコッティ・シェフラー クラブセッティング 2026年版 14本と使用ドライバー'){
     return {...row,title:'シェフラーの7WはQi4D、3WはQi10｜2026年1月の優勝時の14本',

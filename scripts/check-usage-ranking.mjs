@@ -62,6 +62,18 @@ for(const [kind,model,spec,asin] of [
   assert.equal(rankedClubListing(kind,model+' Prototype',spec),undefined);
   assert.equal(rankedClubListing('Utility',model,spec),undefined);
 }
+for(const [spec,asin] of Object.entries({'46':null,'48':'B0DKNWZ881','50':'B0DKNWP46J','52':null,'54':'B0DKNWP471','56':'B0DKNVK28C','58':'B0DGK4FNJB','60':'B0DGK4RDD4'})){
+  const row=rankedClubListing('Wedge','Cleveland RTZ',spec+'度');
+  assert.equal(row.AMAZON,asin?'https://www.amazon.co.jp/dp/'+asin+'?tag=mybagprojp-22':null);
+  assert.equal(row.amazonUsed,['48','50','54'].includes(spec));
+  assert.ok(row.RAKUTEN);
+  assert.equal(Boolean(row.YAHOO),['48','52','56','58','60'].includes(spec));
+}
+assert.ok(rankedClubListing('Iron','SRIXON ZXi7','4番単品').AMAZON.includes('B0DGJXMW6X'));
+assert.equal(rankedClubListing('Iron','SRIXON ZXi7',''),undefined);
+assert.equal(rankedClubListing('Iron','SRIXON ZXi5','4番単品'),undefined);
+assert.equal(rankedClubListing('Wedge','Cleveland RTZ','57度'),undefined);
+assert.equal(rankedClubListing('Wedge','Cleveland RTZ Tour Rack','52度'),undefined);
 delete globalThis.window;
 assert.equal(rankingSearch('Driver','PING Prototype',[]),undefined);
 assert.equal(rankingSearch('Wedge','SRIXON ZXi7',[]).term,'SRIXON ZXi7 アイアン PW');
