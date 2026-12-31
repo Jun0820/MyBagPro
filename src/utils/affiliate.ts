@@ -183,6 +183,18 @@ export function woodListing(club:{category:string; brand?:string; model:string; 
     return retailLinks({...row, amazon, key:row.key+'_'+spec.toLowerCase(), note}, spec+'（'+loft+'）',loft);
 }
 
+// A ranking groups multiple builds. Only resolve a product after an explicit choice.
+export function rankedClubListing(kind:string,name:string,option:string) {
+    if(kind==='Driver' && option==='10.5°'){
+        const item=driverListings.find(r=>r.brand+' '+r.model===name);
+        if(item)return driverListing({...item,category:kind,loft:option});
+    }
+    if(kind==='Fairway Wood'){
+        const item=woods.find(r=>r.category===kind && r.brand+' '+r.model.replace(/ Fairway Wood$/,'')===name);
+        if(item && Object.hasOwn(item.options,option))return woodListing({...item,specLabel:option});
+    }
+}
+
 const dozens = [
     {model:'BRIDGESTONE TOUR B X',year:'2026',key:'tour_b_x_26',note:'Amazonはホワイト。TOUR B Xの表記と球数をご確認ください。',
         rakuten:'atomicgolf/2601-emih',amazon:'B0GGHFM65L',yahoo:'tommy-golf/bs-tourb-26x'},

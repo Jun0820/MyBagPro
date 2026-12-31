@@ -1,6 +1,6 @@
 import { applyShaftReport } from './shaftReports.mjs';
 import {datedArticle,datedBag} from './december18.mjs';
-import {septemberKorda,revisedBagArticle} from './confirmedBags.mjs';
+import {heroScheffler,septemberKorda,revisedBagArticle} from './confirmedBags.mjs';
 import { equipmentNotes, observedArticle, observedPackage } from './equipmentNotes.mjs';
 import { videoNote } from './videoReports.mjs';
 import { applyReport, reportArticle } from './settingReports.mjs';
@@ -295,6 +295,8 @@ export function reviewPackage(entry) {
 }
 
 function reviewSetting(entry) {
+  if(entry.profile.slug==='scottie-scheffler' && entry.profile.summary?.startsWith('スコッティ・シェフラーの2026年クラブセッティングを、優勝時WITB') &&
+      entry.sources.some(s=>s.source_url?.includes('/772379/')))return heroScheffler(entry);
   entry=datedBag(entry);
   const { profile } = entry;
   if(profile.slug==='nelly-korda' && profile.season_year===2026 && profile.summary?.startsWith('ネリー・コルダの2026年クラブセッティングを、2026年6月のTaylorMade公式'))return septemberKorda(entry);

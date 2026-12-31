@@ -1,3 +1,4 @@
+import {peerBags} from '../src/lib/peerBags.mjs';
 import {playerSeo} from '../src/lib/profileHighlights.mjs';
 import { catalogFields, clubLabel, guideShaft } from '../src/lib/equipmentDisplay.mjs';
 import { nextReads } from '../src/lib/reading.mjs';
@@ -84,6 +85,10 @@ const generateProsHtml = () => {
   const shell = readShell(pages['/pros']);
   let count = 0;
 
+  const peerInputs=profiles.map(({profile:p,bagItems,sources})=>({
+    slug:p.slug,name:p.display_name,year:p.season_year,pro:p.profile_type==='tour_pro',
+    clubs:bagItems,sourced:sources.some(s=>s.source_url)
+  }));
   for (const profilePackage of profiles) {
     const profile = profilePackage.profile || {};
     if (!profile.slug || !profile.display_name) continue;
@@ -92,7 +97,11 @@ const generateProsHtml = () => {
     const canonical = `${siteUrl}/pros/${profile.slug}`;
     const html = applySeo(shell, { title, description, canonical, image: `${siteUrl}/article-visuals/clubs-grass.jpg` });
     const relatedGuides = driverGuides.filter(g=>(g.model || g===tournament || shaftGuides.includes(g)) && g.rows.some(r=>r.slug===profile.slug));
-    writeHtml(`/pros/${profile.slug}`, snapshot(html,title,playerBody(profilePackage)+relatedGuides.map(g=>'<p>'+guideLink(g)+'</p>').join(''),siteUrl,{
+    const peers=peerBags(peerInputs.find(p=>p.slug===profile.slug),peerInputs);
+    const peerHtml=peers.length?'<nav><h2>同じモデルを使う選手の番手表</h2>'+peers.map(p=>
+      '<p><a href="'+siteUrl+'/pros/'+encodeURIComponent(p.slug)+'#clubs">'+escapeHtml([p.name,p.year+'年',p.spec,p.model,p.loft].filter(Boolean).join(' '))+'</a></p>'
+    ).join('')+'</nav>':'';
+    writeHtml(`/pros/${profile.slug}`, snapshot(html,title,playerBody(profilePackage)+peerHtml+relatedGuides.map(g=>'<p>'+guideLink(g)+'</p>').join(''),siteUrl,{
       '@type':'ProfilePage', name:title, url:canonical, description,
       mainEntity:{'@type':'Person',name:profile.display_name},
     }));

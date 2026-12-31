@@ -77,3 +77,28 @@ export function revisedBagArticle(row){
 [GDOの2026年ダイキンオーキッドレディス取材](https://news.golfdigest.co.jp/players/setting/6807/2026/1/)`};
   }
 }
+
+// Replace only the dated American Express snapshot. Its yardages belong to another report.
+const heroSource='https://golfwrx.com/790904/scottie-scheffler-witb-2026-december/';
+export function heroScheffler({profile:p}){
+  const verified='2026-12-31T13:30:00Z';
+  const profile={...p,summary:'2026年12月のヒーローワールドチャレンジ優勝時の14本。1月の7Wに代わり3番のZU85が入り、フェアウェイウッドは3Wの1本です。',
+    feature_1:'2026年12月の優勝時',feature_2:'Qi4DとQi10の3W',feature_3:'ZU85は3番と4番',
+    ball_name:'Titleist Pro V1',verified_at:verified};
+  const bagItems=[
+    ['Driver','TaylorMade','Qi4D Driver','1W','8°','Fujikura','VENTUS BLACK 7','X','ヘッド表記8°、使用時7.8°。長さ45インチ。'],
+    ['Fairway Wood','TaylorMade','Qi10 Fairway Wood','3W','15°','Fujikura','VENTUS BLACK 8','X','ヘッド表記15°、使用時13.5°。'],
+    ['Iron','Srixon','ZU85 Utility Iron','3I',null,'Nippon Shaft','N.S.PRO MODUS³ G.O.S.T. 10','X'],
+    ['Iron','Srixon','ZU85 Utility Iron','4I',null,'True Temper','Dynamic Gold Tour Issue','X100'],
+    ...['5I','6I','7I','8I','9I','PW'].map(s=>['Iron','TaylorMade','P7TW Iron',s,null,'True Temper','Dynamic Gold Tour Issue','X100']),
+    ['Wedge','Titleist','Vokey Design SM8 Wedge','50°','50°','True Temper','Dynamic Gold Tour Issue','S400','50-12F'],
+    ['Wedge','Titleist','Vokey Design SM8 Wedge','56°','56°','True Temper','Dynamic Gold Tour Issue','S400','56-14Fを55°に調整。'],
+    ['Wedge','Titleist','Vokey Design WedgeWorks SM9','60°','60°','True Temper','Dynamic Gold Tour Issue','S400','60-T'],
+    ['Putter','TaylorMade','Spider Tour X Putter','PT','3°',null,null,null,'Lネック、35.5インチ。']
+  ].map(([category,brand,model_name,spec_label,loft_label,shaft_brand,shaft_model,shaft_flex,source_note=null],i)=>({
+    profile_id:p.id,slot_order:i+1,category,brand,model_name,spec_label,loft_label,shaft_brand,shaft_model,shaft_flex,
+    source_note,shaft_weight:null,carry_distance:null,total_distance:null
+  }));
+  return {profile,bagItems,sources:[{profile_id:p.id,source_type:'article',source_url:heroSource,
+    source_title:'GolfWRX｜2026年12月 ヒーローワールドチャレンジ優勝時の14本',checked_at:verified,notes:'ロフト欄はヘッド表記。調整後の値は各番手の詳細に掲載。'}]};
+}

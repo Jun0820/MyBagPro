@@ -160,7 +160,7 @@ assert.equal(reviewedRows('riki-kawamoto')[1].specLabel,'Mini');
 import {profileHighlight} from '../src/lib/profileHighlights.mjs';
 for (const [slug,year,terms] of [
   ['nelly-korda',2026,['Qi4D ドライバー 10.5','ステルス2 フェアウェイウッド 7W','P770 アイアン 5番']],
-  ['scottie-scheffler',2026,['Qi10 ドライバー 8','Qi4D フェアウェイウッド 7W']],
+  ['scottie-scheffler',2026,['Qi4D ドライバー 8','Qi10 フェアウェイウッド 3W']],
   ['ai-suzuki',2026,['G440 LST フェアウェイウッド 3W','G440 MAX フェアウェイウッド 5W','G440 ハイブリッド 22']],
   ['nozomi-uetake',2023,['RMX 120 ドライバー 9.5','RMX VD ユーティリティ 25']]
 ]){

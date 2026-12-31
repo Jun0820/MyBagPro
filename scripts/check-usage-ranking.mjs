@@ -8,7 +8,7 @@ const sample=profiles.map(({profile:p,bagItems,sources})=>({
 }));
 import {build} from 'esbuild';
 const bundle=await build({entryPoints:['src/utils/affiliate.ts'],bundle:true,format:'esm',write:false,define:{'import.meta.env':'{}'}});
-const {getAffiliateUrl,ballListing}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'));
+const {getAffiliateUrl,ballListing,rankedClubListing}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'));
 globalThis.window={location:{hostname:'www.mybagpro.jp'}};
 let links=0,models=0;
 for(const k of ['Driver','Fairway Wood','Utility','Iron','Wedge','Putter','Shaft','Ball']){
@@ -51,6 +51,17 @@ const a={seasonYear:2026,type:'Tour Pro',slug:'a',sources:[{url:'https://example
 const group=[a,a,{...a,slug:'b'},{...a,slug:'c',sources:[]},{...a,slug:'d',seasonYear:2025}];
 assert.equal(usageRanking(group,'Iron').rows[0][1].length,2);
 
+for(const [kind,model,spec,asin] of [
+  ['Driver','PING G440 MAX','10.5°','B0DT5RB5Z5'],['Driver','SRIXON ZXi LS','10.5°','B0DGJWPR9D'],
+  ['Fairway Wood','PING G440 MAX','3W','B0DTHSJC5P'],['Fairway Wood','PING G440 MAX','4W','B0DTHQ7C8C'],
+  ['Fairway Wood','PING G440 MAX','5W','B0DTHS6TC6'],['Fairway Wood','PING G440 MAX','7W','B0DTHSKKW8'],
+  ['Fairway Wood','SRIXON ZXi','3W','B0DGJGNS4L'],['Fairway Wood','SRIXON ZXi','5W','B0DGJP1P4Q']
+]){
+  assert.equal(rankedClubListing(kind,model,spec)?.AMAZON,'https://www.amazon.co.jp/dp/'+asin+'?tag=mybagprojp-22');
+  for(const bad of ['','9W','9°','4U','toString'])assert.equal(rankedClubListing(kind,model,bad),undefined);
+  assert.equal(rankedClubListing(kind,model+' Prototype',spec),undefined);
+  assert.equal(rankedClubListing('Utility',model,spec),undefined);
+}
 delete globalThis.window;
 assert.equal(rankingSearch('Driver','PING Prototype',[]),undefined);
 assert.equal(rankingSearch('Wedge','SRIXON ZXi7',[]).term,'SRIXON ZXi7 アイアン PW');

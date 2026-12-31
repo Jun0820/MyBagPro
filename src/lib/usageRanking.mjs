@@ -59,6 +59,7 @@ export function rankingSearch(kind,name,players){
   const shaftBrand=/^(VENTUS|SPEEDER) /.test(model)?'フジクラ':/^Tour AD /.test(model)?'グラファイトデザイン':/^Diamana /.test(model)?'三菱ケミカル':'';
   const term=[kind==='Shaft'?shaftBrand:'',model,typeNames[kind]].filter(Boolean).join(' ');
   const options=new Set();
+  if(kind==='Driver' && ['PING G440 MAX','SRIXON ZXi LS'].includes(name))options.add('10.5°');
   if(['Fairway Wood','Utility','Wedge'].includes(kind)){
     for(const p of players)for(const c of p.clubs){
       if(rankedModel(c,kind)!==name)continue;

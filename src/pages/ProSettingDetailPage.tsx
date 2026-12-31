@@ -13,7 +13,8 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { getDriverDetailBySlug } from '../data/featuredSettings';
 import { trackEvent } from '../lib/analytics';
 import { fetchPublishedArticles, type PublicArticle } from '../lib/articles';
-import { fetchPublishedSettingProfileBySlug, type PublicSettingProfile } from '../lib/contentProfiles';
+import { peerBags } from '../lib/peerBags.mjs';
+import { fetchPublishedSettingProfiles, fetchPublishedSettingProfileBySlug, type PublicSettingProfile } from '../lib/contentProfiles';
 import { getProfileVisuals } from '../lib/profileVisuals';
 import { saveRecentlyViewed } from '../lib/recentlyViewed';
 import { applySeo, getSeoPath, removeStructuredData, setStructuredData, toAbsoluteUrl } from '../lib/seo';
@@ -307,6 +308,33 @@ const pickRecommendedArticles = (articles: PublicArticle[], profileName: string)
     .slice(0, 3);
 };
 
+const peerInput=(p:PublicSettingProfile)=>({
+  slug:p.slug,name:p.name,year:p.seasonYear,clubs:p.clubs,pro:p.type==='Tour Pro',sourced:p.sources.some(s=>s.url),
+});
+
+function PeerLinks({setting}:{setting:PublicSettingProfile}){
+  const [peers,setPeers]=useState<ReturnType<typeof peerBags>>([]);
+  useEffect(()=>{
+    let active=true;
+    fetchPublishedSettingProfiles().then(players=>{
+      if(active)setPeers(peerBags(peerInput(setting),players.map(peerInput)));
+    });
+    return ()=>{active=false;};
+  },[setting]);
+  if(!peers.length)return null;
+  return <nav aria-label="同じモデルを使う選手" className="mt-4 rounded-xl border border-emerald-100 bg-white p-4">
+    <h2 className="font-bold text-trust-navy">同じモデルを使う選手の番手表</h2>
+    <div className="mt-2 grid gap-2 md:grid-cols-2">{peers.map(peer=>
+      <Link key={peer.slug} to={'/pros/'+peer.slug+'#clubs'}
+        onClick={()=>trackEvent('pro_peer_click',{profile_slug:setting.slug,destination:'/pros/'+peer.slug,model_name:peer.model,club_spec:peer.spec})}
+        className="flex min-h-14 items-center justify-between gap-2 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-950 hover:bg-emerald-100">
+        <span className="min-w-0"><b>{peer.name}</b>　{peer.year}年
+          <span className="block break-words">{peer.spec}　{peer.model} {peer.loft}</span>
+        </span><ArrowRight size={16} className="shrink-0"/>
+      </Link>)}</div>
+  </nav>;
+}
+
 export const ProSettingDetailPage = () => {
   const navigate = useNavigate();
   const {state,hash} = useLocation();
@@ -339,6 +367,8 @@ export const ProSettingDetailPage = () => {
         setIsLoading(false);
         return;
       }
+      setExpandedClubKeys({});
+      setBroadSearch({});
       setIsLoading(true);
       const profile = await fetchPublishedSettingProfileBySlug(slug);
       if (isMounted) {
@@ -981,6 +1011,12 @@ export const ProSettingDetailPage = () => {
         </div>
       </section>}
 
+      {setting.slug==='scottie-scheffler' && setting.summary.startsWith('2026年12月のヒーロー') &&
+        <Link to="/articles/scottie-scheffler-2026-setting-update" className="mt-3 flex min-h-12 items-center justify-between gap-2 rounded-lg bg-white px-4 py-2 text-sm font-bold text-emerald-900 hover:underline"
+          onClick={()=>trackEvent('article_journey_click',{profile_slug:setting.slug,article_slug:'scottie-scheffler-2026-setting-update',source_page:'pro_setting_detail'})}>
+          1月の優勝時と比較する　Qi10の1WとQi4Dの7W <ArrowRight className="shrink-0" size={16}/>
+        </Link>}
+      {setting.clubs.length>0 && <PeerLinks key={setting.slug} setting={setting}/>}
       {setting.sources.length > 0 && (
         <section id="sources" className="mt-4 scroll-mt-24 md:mt-6">
           <div className="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200/80 md:p-5">

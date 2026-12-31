@@ -54,6 +54,9 @@ const editions = {
     '2026年の東建ホームメイトカップでGDOが取材した14本。QUANTUM ◆◆◆（10.5°）とELYTE MINI（13.5°）を併用し、次は18°の3UT。パターはオデッセイ DAMASCUS MILLED #7 CHです。']
 };
 export function profileHighlight(slug,year,summary){
+  if(slug==='scottie-scheffler' && year===2026 && summary?.startsWith('2026年12月のヒーローワールドチャレンジ優勝時'))return {
+    suffix:'Qi4Dの1WとZU85の3番・4番',
+    text:'2026年12月のヒーローワールドチャレンジ優勝時は、Qi4Dのドライバーを7.8°、Qi10の3Wを13.5°に調整。3番と4番はスリクソン ZU85、5番からPWはP7TWです。パターはSpider Tour Xを使用しました。'};
   const d=december18[slug];
   if(d && year===d.year && summary===d.summary)return {suffix:d.suffix,text:d.text};
   const edition=editions[slug];

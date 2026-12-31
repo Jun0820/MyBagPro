@@ -160,6 +160,7 @@ function reviewedQuery(slug,c){
     if(category==='Iron' && model==='P770 Iron' && s==='5I')return ['P770 アイアン','5番'];
   }
   if(brand==='TaylorMade' && slug==='scottie-scheffler'){
+    if(category==='Driver' && model==='Qi4D Driver' && loft==='8°')return ['Qi4D ドライバー',loft];
     if(category==='Driver' && model==='Qi10 Driver' && loft==='8°')return ['Qi10 ドライバー',loft];
     if(category==='Fairway Wood' && model==='Qi10 Fairway Wood' && s==='3W')return ['Qi10 フェアウェイウッド',s];
     if(category==='Fairway Wood' && model==='Qi4D Fairway Wood' && s==='7W')return ['Qi4D フェアウェイウッド',s];

@@ -132,6 +132,14 @@ for (const [slug,query,players] of [
   for(const player of players){
     assert.ok(a.body.includes('](/pros/'+player+')'));
     const clubs=profiles.find(x=>x.profile.slug===player).bagItems;
+    if(player==='scottie-scheffler' && slug==='qi4d-7w-9w-pros'){
+      assert.match(a.body,/2026年1月/);
+      assert.match(a.body,/12月の優勝時/);
+      assert.equal(clubs.length,14);
+      assert.ok(clubs.some(c=>c.spec_label==='3I' && c.model_name==='ZU85 Utility Iron'));
+      assert.ok(!clubs.some(c=>c.spec_label==='7W'||c.carry_distance||c.total_distance));
+      continue;
+    }
     assert.ok(clubs.some(c=>bagComparison({category:c.category,brand:c.brand,model:c.model_name,specLabel:c.spec_label,loft:c.loft_label},player)?.slug===slug),player);
   }
 }
@@ -140,3 +148,24 @@ assert.equal(bagComparison({category:'Utility',brand:'Callaway',model:'QUANTUM M
 for(const [brand,model,loft] of [['PING','G440 K','10.5°'],['PING','G440 MAX','9°'],['TaylorMade','Qi4D LS','9°'],['TaylorMade','Qi4D MAX','10.5°']]){
   assert.equal(bagComparison({category:'Driver',brand,model,loft}),undefined);
 }
+
+import {peerBags} from '../src/lib/peerBags.mjs';
+const bags=profiles.map(({profile:p,bagItems,sources})=>({
+  slug:p.slug,name:p.display_name,year:p.season_year,pro:p.profile_type==='tour_pro',
+  sourced:sources.some(s=>s.source_url),clubs:bagItems
+}));
+const peers=bags.map(p=>peerBags(p,bags));
+for(const [i,links] of peers.entries()){
+  assert.ok(links.length<=2);
+  assert.equal(new Set(links.map(p=>p.slug)).size,links.length);
+  for(const peer of links){
+    assert.notEqual(peer.slug,bags[i].slug);
+    assert.ok(bags.some(b=>b.slug===peer.slug && b.sourced && b.pro && b.year===peer.year));
+  }
+}
+const original={slug:'x',year:2026,sourced:true,pro:true,name:'x',clubs:[{category:'Driver',brand:'PING',model:'G440 MAX Driver',specLabel:'1W'}]};
+for(const change of [{sourced:false},{year:null},{pro:false},{clubs:[{...original.clubs[0],model:'G440 MAX Prototype'}]},
+  {clubs:[{...original.clubs[0],category:'Fairway Wood',specLabel:'3W'}]}]){
+  assert.deepEqual(peerBags(original,[{...original,slug:'y',...change}]),[]);
+}
+console.log('Peer profiles and links',peers.filter(arr=>arr.length).length,peers.flat().length);
